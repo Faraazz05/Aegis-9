@@ -1,0 +1,927 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Aegis-9 Sample Incidents Database",
+    "description": "Live operational incident data for real-time demo scenarios. Used by Orchestrator Agent for alert ingestion, Sentinel Agent for triage, and all downstream agents for coordinated response execution.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Aegis-9 Operations Center",
+      "email": "operations@aegis9.org"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Local Flask backend API server"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Incident": {
+        "type": "object",
+        "required": [
+          "incident_id",
+          "status",
+          "incident_type",
+          "alert_source",
+          "timestamp_received",
+          "location",
+          "severity_indicators",
+          "affected_infrastructure"
+        ],
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Unique incident identifier for tracking",
+            "pattern": "^INCIDENT-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$",
+            "example": "INCIDENT-2025-10-29-001"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current operational status in workflow",
+            "enum": [
+              "New",
+              "TriageInProgress",
+              "AwaitingApproval",
+              "Approved",
+              "PlanningInProgress",
+              "Scheduled",
+              "InProgress",
+              "Resolved",
+              "Closed",
+              "Cancelled"
+            ],
+            "example": "New"
+          },
+          "incident_type": {
+            "type": "string",
+            "description": "Classification of incident hazard type",
+            "enum": [
+              "EquipmentFailure",
+              "PowerOutage",
+              "TransformerFailure",
+              "SubstationDamage",
+              "TransmissionLineFailure",
+              "WeatherEvent",
+              "CyberIncident",
+              "CascadingFailure",
+              "HumanError",
+              "SupplyChainDisruption",
+              "MaintenanceRequired"
+            ],
+            "example": "TransformerFailure"
+          },
+          "incident_subtype": {
+            "type": "string",
+            "description": "More specific incident classification",
+            "example": "Thermal Hotspot Detected"
+          },
+          "alert_source": {
+            "type": "string",
+            "description": "Origin of the incident alert",
+            "enum": [
+              "SCADA",
+              "FieldReport",
+              "SensorMonitoring",
+              "CustomerCall",
+              "RoutineInspection",
+              "WeatherService",
+              "AutomaticDetection",
+              "ExternalAgency"
+            ],
+            "example": "SensorMonitoring"
+          },
+          "timestamp_received": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC timestamp when alert was received by Orchestrator",
+            "example": "2025-10-29T01:45:00Z"
+          },
+          "timestamp_last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC timestamp of last status change",
+            "example": "2025-10-29T01:45:00Z"
+          },
+          "location": {
+            "$ref": "#/components/schemas/IncidentLocation"
+          },
+          "severity_indicators": {
+            "$ref": "#/components/schemas/SeverityIndicators"
+          },
+          "affected_infrastructure": {
+            "type": "array",
+            "description": "Specific assets or facilities impacted",
+            "items": {
+              "type": "string"
+            },
+            "example": ["Substation B", "Transformer T-305"]
+          },
+          "description": {
+            "type": "string",
+            "description": "Natural language description of the incident",
+            "example": "SCADA monitoring detected elevated transformer temperature (95°C) at Substation B following afternoon peak load period during ongoing heat wave conditions."
+          },
+          "sensor_data": {
+            "type": "object",
+            "description": "Raw sensor readings if available",
+            "properties": {
+              "temperature_celsius": {
+                "type": "number",
+                "example": 95.0
+              },
+              "voltage_kv": {
+                "type": "number",
+                "example": 13.8
+              },
+              "current_amperes": {
+                "type": "number",
+                "example": 420.0
+              },
+              "load_percentage": {
+                "type": "number",
+                "example": 118.0
+              },
+              "pressure_psi": {
+                "type": "number",
+                "example": 10.2
+              },
+              "dga_h2_ppm": {
+                "type": "number",
+                "description": "Dissolved Gas Analysis - Hydrogen (parts per million)",
+                "example": 185
+              },
+              "oil_level_percentage": {
+                "type": "number",
+                "example": 92.0
+              }
+            }
+          },
+          "weather_context": {
+            "type": "object",
+            "description": "Current weather conditions relevant to incident",
+            "properties": {
+              "temperature_celsius": {
+                "type": "number",
+                "example": 38.0
+              },
+              "humidity_percent": {
+                "type": "number",
+                "example": 75
+              },
+              "wind_speed_kmh": {
+                "type": "number",
+                "example": 12
+              },
+              "precipitation_status": {
+                "type": "string",
+                "enum": ["None", "Light", "Moderate", "Heavy"],
+                "example": "None"
+              },
+              "active_weather_alert": {
+                "type": "string",
+                "example": "Heat Wave Warning - Day 6 of 10"
+              }
+            }
+          },
+          "impact_assessment": {
+            "$ref": "#/components/schemas/ImpactAssessment"
+          },
+          "triage_result": {
+            "$ref": "#/components/schemas/TriageResult"
+          },
+          "approval_record": {
+            "$ref": "#/components/schemas/ApprovalRecord"
+          },
+          "work_orders": {
+            "type": "array",
+            "description": "Work orders generated for this incident",
+            "items": {
+              "type": "string"
+            },
+            "example": ["WO-EMER-2025-1029-001", "WO-EMER-2025-1029-002"]
+          },
+          "assigned_crews": {
+            "type": "array",
+            "description": "Crews assigned to respond",
+            "items": {
+              "type": "string"
+            },
+            "example": ["TEAM-BETA", "TEAM-DELTA"]
+          },
+          "reserved_resources": {
+            "type": "array",
+            "description": "Parts and equipment reserved",
+            "items": {
+              "type": "object",
+              "properties": {
+                "resource_id": {
+                  "type": "string",
+                  "example": "TRANSFORMER-25KVA-002"
+                },
+                "resource_type": {
+                  "type": "string",
+                  "example": "Replacement Transformer"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "example": 1
+                }
+              }
+            }
+          },
+          "notifications_sent": {
+            "type": "array",
+            "description": "Stakeholder notifications issued",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recipient": {
+                  "type": "string",
+                  "example": "Operations Manager"
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": ["Email", "SMS", "Radio", "Dashboard"],
+                  "example": "Email"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time",
+                  "example": "2025-10-29T01:50:00Z"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["Sent", "Delivered", "Failed", "Pending"],
+                  "example": "Delivered"
+                }
+              }
+            }
+          },
+          "audit_trail_id": {
+            "type": "string",
+            "description": "Reference to complete audit trail in Auditor Agent",
+            "example": "AUDIT-2025-10-29-001"
+          },
+          "related_incidents": {
+            "type": "array",
+            "description": "IDs of related or cascading incidents",
+            "items": {
+              "type": "string"
+            },
+            "example": []
+          },
+          "tags": {
+            "type": "array",
+            "description": "Searchable keywords",
+            "items": {
+              "type": "string"
+            },
+            "example": ["heat-related", "transformer", "high-priority", "preventative-action"]
+          },
+          "estimated_resolution_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Projected resolution timestamp based on SLA",
+            "example": "2025-10-29T06:00:00Z"
+          },
+          "actual_resolution_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Actual resolution timestamp when completed",
+            "example": null
+          },
+          "created_by": {
+            "type": "string",
+            "description": "User or system that created the incident record",
+            "example": "SCADA-AUTO-ALERT"
+          },
+          "assigned_to": {
+            "type": "string",
+            "description": "Current owner or coordinator",
+            "example": "Operations Supervisor #1"
+          }
+        }
+      },
+      "IncidentLocation": {
+        "type": "object",
+        "required": ["district", "coordinates"],
+        "properties": {
+          "district": {
+            "type": "string",
+            "example": "District 5"
+          },
+          "facility_name": {
+            "type": "string",
+            "example": "Substation B"
+          },
+          "facility_type": {
+            "type": "string",
+            "enum": [
+              "Substation",
+              "TransmissionLine",
+              "DistributionCenter",
+              "PowerPlant",
+              "ControlCenter",
+              "PumpingStation",
+              "TreatmentPlant"
+            ],
+            "example": "Substation"
+          },
+          "address": {
+            "type": "string",
+            "example": "450 Industrial Pkwy, District 5"
+          },
+          "coordinates": {
+            "type": "object",
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "example": 40.7128
+              },
+              "longitude": {
+                "type": "number",
+                "example": -74.0060
+              }
+            }
+          },
+          "grid_reference": {
+            "type": "string",
+            "example": "G5-N42"
+          },
+          "service_area": {
+            "type": "string",
+            "description": "Area served by affected infrastructure",
+            "example": "Industrial zone I-501 through I-520"
+          }
+        }
+      },
+      "SeverityIndicators": {
+        "type": "object",
+        "properties": {
+          "customers_affected": {
+            "type": "integer",
+            "description": "Current or potential customer impact count",
+            "example": 1850
+          },
+          "population_affected": {
+            "type": "integer",
+            "description": "Estimated total population impacted",
+            "example": 4200
+          },
+          "critical_facilities_at_risk": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["Community Hospital", "Water Pumping Station 4"]
+          },
+          "service_interruption_status": {
+            "type": "string",
+            "enum": ["NoInterruption", "PartialInterruption", "FullOutage", "Imminent"],
+            "example": "Imminent"
+          },
+          "time_to_critical_threshold": {
+            "type": "string",
+            "description": "Estimated time until situation becomes critical",
+            "example": "2 hours"
+          },
+          "life_safety_risk": {
+            "type": "boolean",
+            "description": "Whether incident poses immediate life/safety threat",
+            "example": false
+          },
+          "environmental_hazard": {
+            "type": "boolean",
+            "description": "Whether environmental contamination risk exists",
+            "example": true
+          },
+          "equipment_damage_risk": {
+            "type": "string",
+            "enum": ["Low", "Moderate", "High", "Catastrophic"],
+            "example": "High"
+          }
+        }
+      },
+      "ImpactAssessment": {
+        "type": "object",
+        "properties": {
+          "current_customers_affected": {
+            "type": "integer",
+            "example": 0
+          },
+          "potential_customers_at_risk": {
+            "type": "integer",
+            "example": 1850
+          },
+          "estimated_outage_duration_minutes": {
+            "type": "integer",
+            "description": "If failure occurs",
+            "example": 240
+          },
+          "financial_impact_estimate_usd": {
+            "type": "number",
+            "example": 65000
+          },
+          "regulatory_reporting_required": {
+            "type": "boolean",
+            "example": true
+          },
+          "public_communication_required": {
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "TriageResult": {
+        "type": "object",
+        "description": "Output from Sentinel Agent triage analysis",
+        "properties": {
+          "risk_score": {
+            "type": "number",
+            "description": "Composite risk score (0-100)",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 82.5
+          },
+          "classification": {
+            "type": "string",
+            "description": "WHO ERF-aligned severity classification",
+            "enum": ["IMMEDIATE", "PRIORITY", "ROUTINE"],
+            "example": "PRIORITY"
+          },
+          "confidence_level": {
+            "type": "string",
+            "enum": ["HIGH", "MODERATE", "LOW"],
+            "example": "HIGH"
+          },
+          "confidence_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 87.0
+          },
+          "sop_matched": {
+            "type": "array",
+            "description": "SOPs retrieved and applied",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sop_name": {
+                  "type": "string",
+                  "example": "MA-101 Power Restoration Protocol"
+                },
+                "section": {
+                  "type": "string",
+                  "example": "Section 3.4 - Transformer Isolation"
+                },
+                "relevance_score": {
+                  "type": "number",
+                  "example": 92.0
+                }
+              }
+            }
+          },
+          "recommended_actions": {
+            "type": "array",
+            "description": "Prioritized mitigation options",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Immediate load reduction per MA-101 Section 3.2",
+              "Deploy field crew for thermal imaging verification",
+              "Prepare for emergency transformer isolation if temperature exceeds 98°C"
+            ]
+          },
+          "similar_historical_incidents": {
+            "type": "array",
+            "description": "Pattern-matched historical incidents",
+            "items": {
+              "type": "string"
+            },
+            "example": ["HIST-2024-0047", "HIST-2023-0142"]
+          },
+          "triage_timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T01:46:30Z"
+          }
+        }
+      },
+      "ApprovalRecord": {
+        "type": "object",
+        "description": "Output from Governor Agent approval workflow",
+        "properties": {
+          "approval_required": {
+            "type": "boolean",
+            "description": "Whether approval gate was triggered",
+            "example": true
+          },
+          "approval_reason": {
+            "type": "string",
+            "description": "Why approval was required",
+            "example": "Incident affects >500 customers - exceeds auto-approval threshold per Policy G-102"
+          },
+          "approval_status": {
+            "type": "string",
+            "enum": ["Pending", "Approved", "Rejected", "NotRequired"],
+            "example": "Approved"
+          },
+          "approved_by": {
+            "type": "string",
+            "description": "User who provided approval",
+            "example": "Operations Manager - Badge #1045"
+          },
+          "approval_timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T01:48:00Z"
+          },
+          "xai_rationale": {
+            "type": "object",
+            "description": "Explainable AI justification provided to approver",
+            "properties": {
+              "decision_factors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "Temperature exceeds IEEE C57.91 safe threshold by 10°C",
+                  "Historical pattern match: 92% similarity to HIST-2024-0047 (failure within 2 hours)",
+                  "1,850 customers at imminent outage risk",
+                  "Critical facility backup systems verified operational"
+                ]
+              },
+              "policy_references": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "Policy G-102: Approval required for >500 affected customers",
+                  "MA-101 Section 3.4: Emergency isolation authorized for thermal runaway risk"
+                ]
+              },
+              "confidence_assessment": {
+                "type": "string",
+                "example": "HIGH (87%) - Exact SOP match with strong historical precedent"
+              },
+              "risk_factors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "Transformer age (17 years) approaching end of service life",
+                  "Ongoing heat wave increases failure probability",
+                  "Replacement transformer available in inventory"
+                ]
+              }
+            }
+          },
+          "approval_conditions": {
+            "type": "array",
+            "description": "Any conditions attached to approval",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Notify regulatory authority within 1 hour of action",
+              "Maintain continuous monitoring until resolution"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "incidents": [
+    {
+      "incident_id": "INCIDENT-2025-10-29-001",
+      "status": "New",
+      "incident_type": "TransformerFailure",
+      "incident_subtype": "Thermal Hotspot Detected",
+      "alert_source": "SensorMonitoring",
+      "timestamp_received": "2025-10-29T01:45:00Z",
+      "timestamp_last_updated": "2025-10-29T01:45:00Z",
+      "location": {
+        "district": "District 5",
+        "facility_name": "Substation B",
+        "facility_type": "Substation",
+        "address": "450 Industrial Pkwy, District 5",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.0060
+        },
+        "grid_reference": "G5-N42",
+        "service_area": "Industrial zone I-501 through I-520, partial residential R-502"
+      },
+      "severity_indicators": {
+        "customers_affected": 0,
+        "population_affected": 4200,
+        "critical_facilities_at_risk": ["Community Hospital (backup generator operational)", "Water Pumping Station 4"],
+        "service_interruption_status": "Imminent",
+        "time_to_critical_threshold": "2 hours (estimated)",
+        "life_safety_risk": false,
+        "environmental_hazard": true,
+        "equipment_damage_risk": "High"
+      },
+      "affected_infrastructure": ["Substation B", "Transformer T-305", "Distribution Line D-42"],
+      "description": "SCADA monitoring detected elevated transformer temperature (95°C) at Substation B Transformer T-305 following afternoon peak load period during ongoing heat wave conditions. Temperature exceeds IEEE C57.91 recommended safe operating threshold (85°C) by 10°C. DGA monitoring shows elevated hydrogen levels (185 ppm - caution threshold 150 ppm). Load factor currently at 118% of nameplate rating. No service interruption at present but thermal runaway risk within 2 hours if conditions persist.",
+      "sensor_data": {
+        "temperature_celsius": 95.0,
+        "voltage_kv": 13.8,
+        "current_amperes": 420.0,
+        "load_percentage": 118.0,
+        "pressure_psi": 10.2,
+        "dga_h2_ppm": 185,
+        "oil_level_percentage": 92.0
+      },
+      "weather_context": {
+        "temperature_celsius": 38.0,
+        "humidity_percent": 75,
+        "wind_speed_kmh": 12,
+        "precipitation_status": "None",
+        "active_weather_alert": "Heat Wave Warning - Day 6 of 10-day event"
+      },
+      "impact_assessment": {
+        "current_customers_affected": 0,
+        "potential_customers_at_risk": 1850,
+        "estimated_outage_duration_minutes": 240,
+        "financial_impact_estimate_usd": 65000,
+        "regulatory_reporting_required": true,
+        "public_communication_required": false
+      },
+      "triage_result": null,
+      "approval_record": null,
+      "work_orders": [],
+      "assigned_crews": [],
+      "reserved_resources": [],
+      "notifications_sent": [],
+      "audit_trail_id": null,
+      "related_incidents": [],
+      "tags": ["heat-related", "transformer", "thermal-hotspot", "preventative-action", "high-priority"],
+      "estimated_resolution_time": null,
+      "actual_resolution_time": null,
+      "created_by": "SCADA-AUTO-ALERT",
+      "assigned_to": "Awaiting Triage"
+    },
+    {
+      "incident_id": "INCIDENT-2025-10-29-002",
+      "status": "New",
+      "incident_type": "PowerOutage",
+      "incident_subtype": "Circuit Breaker Trip",
+      "alert_source": "SCADA",
+      "timestamp_received": "2025-10-29T02:10:00Z",
+      "timestamp_last_updated": "2025-10-29T02:10:00Z",
+      "location": {
+        "district": "District 7",
+        "facility_name": "Substation C",
+        "facility_type": "Substation",
+        "address": "782 Commerce Blvd, District 7",
+        "coordinates": {
+          "latitude": 40.7580,
+          "longitude": -73.9855
+        },
+        "grid_reference": "G7-E18",
+        "service_area": "Residential areas R-701 through R-708"
+      },
+      "severity_indicators": {
+        "customers_affected": 420,
+        "population_affected": 950,
+        "critical_facilities_at_risk": [],
+        "service_interruption_status": "FullOutage",
+        "time_to_critical_threshold": "N/A - Already occurred",
+        "life_safety_risk": false,
+        "environmental_hazard": false,
+        "equipment_damage_risk": "Low"
+      },
+      "affected_infrastructure": ["Substation C", "Circuit Breaker CB-305", "Feeder F-7C"],
+      "description": "Circuit breaker CB-305 at Substation C tripped at 02:09 UTC due to overcurrent fault detection. SCADA logs show 3-phase fault current spike (1,850 A - 4.2x normal load) immediately prior to trip. Protective relay operated correctly per design. 420 residential customers experiencing outage. Preliminary assessment suggests external fault on distribution feeder F-7C, possibly due to wildlife contact or insulation failure. No equipment damage detected at substation. Safe to perform visual inspection and attempt reclosure after verification.",
+      "sensor_data": {
+        "temperature_celsius": 42.0,
+        "voltage_kv": 0.0,
+        "current_amperes": 0.0,
+        "load_percentage": 0.0,
+        "pressure_psi": null,
+        "dga_h2_ppm": null,
+        "oil_level_percentage": null
+      },
+      "weather_context": {
+        "temperature_celsius": 22.0,
+        "humidity_percent": 68,
+        "wind_speed_kmh": 8,
+        "precipitation_status": "None",
+        "active_weather_alert": null
+      },
+      "impact_assessment": {
+        "current_customers_affected": 420,
+        "potential_customers_at_risk": 420,
+        "estimated_outage_duration_minutes": 90,
+        "financial_impact_estimate_usd": 8500,
+        "regulatory_reporting_required": false,
+        "public_communication_required": true
+      },
+      "triage_result": null,
+      "approval_record": null,
+      "work_orders": [],
+      "assigned_crews": [],
+      "reserved_resources": [],
+      "notifications_sent": [],
+      "audit_trail_id": null,
+      "related_incidents": [],
+      "tags": ["power-outage", "circuit-breaker", "distribution-fault", "residential-impact", "standard-response"],
+      "estimated_resolution_time": null,
+      "actual_resolution_time": null,
+      "created_by": "SCADA-AUTO-ALERT",
+      "assigned_to": "Awaiting Triage"
+    },
+    {
+      "incident_id": "INCIDENT-2025-10-29-003",
+      "status": "New",
+      "incident_type": "MaintenanceRequired",
+      "incident_subtype": "Routine Inspection Alert",
+      "alert_source": "RoutineInspection",
+      "timestamp_received": "2025-10-29T00:30:00Z",
+      "timestamp_last_updated": "2025-10-29T00:30:00Z",
+      "location": {
+        "district": "District 3",
+        "facility_name": "Substation D",
+        "facility_type": "Substation",
+        "address": "615 Grid Avenue, District 3",
+        "coordinates": {
+          "latitude": 40.7345,
+          "longitude": -73.9923
+        },
+        "grid_reference": "G3-D09",
+        "service_area": "Mixed commercial and residential R-301 through R-312"
+      },
+      "severity_indicators": {
+        "customers_affected": 0,
+        "population_affected": 0,
+        "critical_facilities_at_risk": [],
+        "service_interruption_status": "NoInterruption",
+        "time_to_critical_threshold": "72+ hours",
+        "life_safety_risk": false,
+        "environmental_hazard": false,
+        "equipment_damage_risk": "Low"
+      },
+      "affected_infrastructure": ["Substation D", "Surge Arrester SA-D12"],
+      "description": "Routine quarterly inspection identified visible surface cracking on surge arrester SA-D12 housing at Substation D. Arrester is 9 years old (within 10-year service life but nearing replacement cycle). No electrical performance degradation detected - insulation tests and leakage current readings within normal ranges. Elevated terrain location increases lightning strike exposure. Recommend replacement during next scheduled maintenance window (within 30 days) as preventative measure per NESC Rule 441 guidelines. No immediate service impact or urgency.",
+      "sensor_data": null,
+      "weather_context": {
+        "temperature_celsius": 18.0,
+        "humidity_percent": 55,
+        "wind_speed_kmh": 15,
+        "precipitation_status": "None",
+        "active_weather_alert": null
+      },
+      "impact_assessment": {
+        "current_customers_affected": 0,
+        "potential_customers_at_risk": 2100,
+        "estimated_outage_duration_minutes": 0,
+        "financial_impact_estimate_usd": 3500,
+        "regulatory_reporting_required": false,
+        "public_communication_required": false
+      },
+      "triage_result": null,
+      "approval_record": null,
+      "work_orders": [],
+      "assigned_crews": [],
+      "reserved_resources": [],
+      "notifications_sent": [],
+      "audit_trail_id": null,
+      "related_incidents": [],
+      "tags": ["routine-maintenance", "preventative", "surge-arrester", "low-priority", "scheduled-work"],
+      "estimated_resolution_time": null,
+      "actual_resolution_time": null,
+      "created_by": "Field Inspector #1823",
+      "assigned_to": "Awaiting Triage"
+    },
+    {
+      "incident_id": "INCIDENT-2025-10-29-004",
+      "status": "New",
+      "incident_type": "WeatherEvent",
+      "incident_subtype": "Lightning Strike Damage",
+      "alert_source": "FieldReport",
+      "timestamp_received": "2025-10-29T03:15:00Z",
+      "timestamp_last_updated": "2025-10-29T03:15:00Z",
+      "location": {
+        "district": "District 9",
+        "facility_name": "Transmission Line T-19 Pole 147",
+        "facility_type": "TransmissionLine",
+        "address": "Rural Route 42, Mile Marker 18.5, District 9",
+        "coordinates": {
+          "latitude": 40.6892,
+          "longitude": -74.0512
+        },
+        "grid_reference": "G9-T47",
+        "service_area": "Rural areas R-901 through R-915"
+      },
+      "severity_indicators": {
+        "customers_affected": 0,
+        "population_affected": 1200,
+        "critical_facilities_at_risk": ["Fire Station 12", "Rural Health Clinic"],
+        "service_interruption_status": "NoInterruption",
+        "time_to_critical_threshold": "12 hours (estimated until next storm cell arrival)",
+        "life_safety_risk": false,
+        "environmental_hazard": false,
+        "equipment_damage_risk": "Moderate"
+      },
+      "affected_infrastructure": ["Transmission Line T-19", "Pole 147", "Insulator String IS-T19-147"],
+      "description": "Field crew responding to unrelated maintenance report observed visible damage to insulator string on Transmission Line T-19 at Pole 147. Two porcelain insulators show hairline cracks consistent with lightning strike impact. National Weather Service records confirm 23 cloud-to-ground lightning strikes within 1-mile radius during severe thunderstorm 18 hours ago. Line remains energized with no immediate safety concern, but damaged insulators pose flashover risk during next precipitation event. Weather forecast predicts additional thunderstorms in 12-16 hours. Recommend emergency repair before weather system arrival to prevent potential line outage affecting 1,200 rural customers and critical facilities.",
+      "sensor_data": null,
+      "weather_context": {
+        "temperature_celsius": 20.0,
+        "humidity_percent": 82,
+        "wind_speed_kmh": 22,
+        "precipitation_status": "None",
+        "active_weather_alert": "Severe Thunderstorm Watch issued for next 12-18 hours"
+      },
+      "impact_assessment": {
+        "current_customers_affected": 0,
+        "potential_customers_at_risk": 1200,
+        "estimated_outage_duration_minutes": 360,
+        "financial_impact_estimate_usd": 28000,
+        "regulatory_reporting_required": false,
+        "public_communication_required": false
+      },
+      "triage_result": null,
+      "approval_record": null,
+      "work_orders": [],
+      "assigned_crews": [],
+      "reserved_resources": [],
+      "notifications_sent": [],
+      "audit_trail_id": null,
+      "related_incidents": [],
+      "tags": ["weather-related", "lightning-damage", "transmission-line", "preventative-action", "time-sensitive"],
+      "estimated_resolution_time": null,
+      "actual_resolution_time": null,
+      "created_by": "Field Crew TEAM-EPSILON",
+      "assigned_to": "Awaiting Triage"
+    },
+    {
+      "incident_id": "INCIDENT-2025-10-29-005",
+      "status": "New",
+      "incident_type": "CascadingFailure",
+      "incident_subtype": "SCADA Communication Loss",
+      "alert_source": "AutomaticDetection",
+      "timestamp_received": "2025-10-29T01:22:00Z",
+      "timestamp_last_updated": "2025-10-29T01:22:00Z",
+      "location": {
+        "district": "District 2",
+        "facility_name": "Substation A RTU",
+        "facility_type": "Substation",
+        "address": "125 Grid Street, District 2",
+        "coordinates": {
+          "latitude": 40.7456,
+          "longitude": -73.9912
+        },
+        "grid_reference": "G2-A07",
+        "service_area": "Commercial area C-201 through C-215"
+      },
+      "severity_indicators": {
+        "customers_affected": 0,
+        "population_affected": 0,
+        "critical_facilities_at_risk": ["Operations Control Center (loss of monitoring)"],
+        "service_interruption_status": "NoInterruption",
+        "time_to_critical_threshold": "N/A - Monitoring capability impacted",
+        "life_safety_risk": false,
+        "environmental_hazard": false,
+        "equipment_damage_risk": "Low"
+      },
+      "affected_infrastructure": ["Substation A", "Remote Terminal Unit RTU-A02", "Communication Network"],
+      "description": "Loss of SCADA communication with Substation A Remote Terminal Unit (RTU-A02) detected at 01:22 UTC. No alarms received from substation immediately prior to communication loss. Network diagnostics indicate communication path failure rather than RTU hardware failure. Backup communication channel (cellular) also unresponsive. Substation continues normal operation with local control capability intact but remote monitoring and control from Operations Center unavailable. Field crew dispatched to verify physical status and diagnose communication issue. No customer service impact but represents single point of failure risk until communication restored.",
+      "sensor_data": null,
+      "weather_context": {
+        "temperature_celsius": 19.0,
+        "humidity_percent": 60,
+        "wind_speed_kmh": 10,
+        "precipitation_status": "None",
+        "active_weather_alert": null
+      },
+      "impact_assessment": {
+        "current_customers_affected": 0,
+        "potential_customers_at_risk": 3200,
+        "estimated_outage_duration_minutes": 0,
+        "financial_impact_estimate_usd": 5000,
+        "regulatory_reporting_required": false,
+        "public_communication_required": false
+      },
+      "triage_result": null,
+      "approval_record": null,
+      "work_orders": [],
+      "assigned_crews": [],
+      "reserved_resources": [],
+      "notifications_sent": [],
+      "audit_trail_id": null,
+      "related_incidents": [],
+      "tags": ["SCADA-failure", "communication-loss", "monitoring-impaired", "single-point-failure-risk", "priority"],
+      "estimated_resolution_time": null,
+      "actual_resolution_time": null,
+      "created_by": "SCADA-WATCHDOG",
+      "assigned_to": "Awaiting Triage"
+    }
+  ]
+}

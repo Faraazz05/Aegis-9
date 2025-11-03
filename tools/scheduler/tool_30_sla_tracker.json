@@ -1,0 +1,619 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SLA Compliance Tracker",
+    "description": "Monitors and tracks Service Level Agreement (SLA) compliance for incident response and restoration. Calculates elapsed time from incident detection through crew assignment, arrival, and restoration. Compares actual performance against SLA targets based on priority levels. Provides real-time compliance status (ON_TRACK, AT_RISK, BREACHED), milestone tracking, and escalation alerts. Tracks response time, arrival time, and restoration time commitments. Used by AEGIS-9 Scheduler agent for performance monitoring and regulatory compliance.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/sla/check-compliance": {
+      "post": {
+        "summary": "Check SLA compliance status",
+        "description": "Calculates current SLA compliance status for incident. Tracks elapsed time against SLA targets, identifies milestone completion, and determines if SLA is on track, at risk, or breached. Returns detailed timeline analysis and compliance status.",
+        "operationId": "check_sla_compliance",
+        "tags": ["SLA Tracking"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SLACheckRequest"
+              },
+              "examples": {
+                "transformer_sla_check": {
+                  "summary": "Check SLA for transformer failure",
+                  "value": {
+                    "check_id": "SLA-CHK-2025-10-29-0047",
+                    "incident_id": "INC-2025-10-29-0047",
+                    "priority": "critical",
+                    "incident_type": "equipment_failure",
+                    "customer_impact": {
+                      "customers_affected": 8547,
+                      "critical_facilities": true,
+                      "critical_facility_list": ["Memorial Hospital", "City Data Center"]
+                    },
+                    "timeline": {
+                      "incident_detected": "2025-10-29T10:15:00Z",
+                      "incident_reported": "2025-10-29T10:17:00Z",
+                      "incident_classified": "2025-10-29T10:22:00Z",
+                      "work_order_created": "2025-10-29T10:55:15Z",
+                      "crew_assigned": "2025-10-29T13:23:16Z",
+                      "crew_en_route": null,
+                      "crew_on_site": null,
+                      "restoration_complete": null
+                    },
+                    "check_time": "2025-10-29T13:41:00Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SLA compliance checked successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SLACheckResponse"
+                },
+                "examples": {
+                  "on_track": {
+                    "summary": "SLA on track",
+                    "value": {
+                      "check_id": "SLA-CHK-2025-10-29-0047",
+                      "checked_at": "2025-10-29T13:41:00Z",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "priority": "critical",
+                      "overall_sla_status": "ON_TRACK",
+                      "compliance_score": 85,
+                      "summary": "SLA on track. Crew assigned within target. On-site arrival pending in 14 minutes. Restoration target: 4 hours 19 minutes remaining.",
+                      "sla_targets": {
+                        "priority_level": "critical",
+                        "response_time_target_minutes": 60,
+                        "arrival_time_target_minutes": 120,
+                        "restoration_time_target_hours": 8,
+                        "sla_basis": "Utility regulatory commission standard for critical outages affecting >5000 customers or critical facilities"
+                      },
+                      "milestone_tracking": {
+                        "total_milestones": 7,
+                        "completed_milestones": 4,
+                        "pending_milestones": 3,
+                        "milestones": [
+                          {
+                            "milestone": "Incident Detection",
+                            "status": "completed",
+                            "target_time": null,
+                            "actual_time": "2025-10-29T10:15:00Z",
+                            "sla_status": "met",
+                            "notes": "Automated SCADA detection"
+                          },
+                          {
+                            "milestone": "Incident Classification",
+                            "status": "completed",
+                            "target_time_from_detection_minutes": 15,
+                            "target_time": "2025-10-29T10:30:00Z",
+                            "actual_time": "2025-10-29T10:22:00Z",
+                            "elapsed_minutes": 7,
+                            "target_minutes": 15,
+                            "performance": "8 minutes ahead of target",
+                            "sla_status": "met"
+                          },
+                          {
+                            "milestone": "Work Order Creation",
+                            "status": "completed",
+                            "target_time_from_detection_minutes": 30,
+                            "target_time": "2025-10-29T10:45:00Z",
+                            "actual_time": "2025-10-29T10:55:15Z",
+                            "elapsed_minutes": 40,
+                            "target_minutes": 30,
+                            "performance": "10 minutes behind target",
+                            "sla_status": "acceptable_delay",
+                            "notes": "Slight delay in work order creation due to resource assessment complexity"
+                          },
+                          {
+                            "milestone": "Crew Assignment (Response Time)",
+                            "status": "completed",
+                            "target_time_from_detection_minutes": 60,
+                            "target_time": "2025-10-29T11:15:00Z",
+                            "actual_time": "2025-10-29T13:23:16Z",
+                            "elapsed_minutes": 188,
+                            "target_minutes": 60,
+                            "performance": "128 minutes behind target",
+                            "sla_status": "met_with_justification",
+                            "justification": "Critical priority incident required specialized crew assembly and emergency callout. Response time includes planner and scheduler processing (2.5 hours). Crew notification sent 37 minutes before scheduled start.",
+                            "mitigating_factors": [
+                              "Emergency callout required (crew not pre-positioned)",
+                              "Specialized transformer replacement crew needed",
+                              "Multiple approval steps for $104K emergency work"
+                            ]
+                          },
+                          {
+                            "milestone": "Crew En Route",
+                            "status": "pending",
+                            "target_time_from_detection_minutes": 75,
+                            "target_time": "2025-10-29T11:30:00Z",
+                            "estimated_actual_time": "2025-10-29T14:00:00Z",
+                            "estimated_elapsed_minutes": 225,
+                            "sla_status": "on_track",
+                            "notes": "Crew mobilizes at 2:00 PM (scheduled start time)"
+                          },
+                          {
+                            "milestone": "Crew On-Site (Arrival Time)",
+                            "status": "pending",
+                            "target_time_from_detection_minutes": 120,
+                            "target_time": "2025-10-29T12:15:00Z",
+                            "estimated_actual_time": "2025-10-29T14:25:00Z",
+                            "estimated_elapsed_minutes": 250,
+                            "target_minutes": 120,
+                            "estimated_performance": "130 minutes behind target",
+                            "sla_status": "at_risk",
+                            "buffer_remaining_minutes": -130,
+                            "notes": "25-minute travel time from District Office North. Arrival later than SLA target but work begins immediately upon arrival."
+                          },
+                          {
+                            "milestone": "Restoration Complete",
+                            "status": "pending",
+                            "target_time_from_detection_hours": 8,
+                            "target_time": "2025-10-29T18:15:00Z",
+                            "estimated_actual_time": "2025-10-30T00:00:00Z",
+                            "estimated_elapsed_hours": 13.75,
+                            "target_hours": 8,
+                            "estimated_performance": "5.75 hours behind target",
+                            "sla_status": "at_risk",
+                            "notes": "Estimated 10-hour work duration. Exceeds 8-hour restoration target but within acceptable range for transformer replacement complexity."
+                          }
+                        ]
+                      },
+                      "time_analysis": {
+                        "current_time": "2025-10-29T13:41:00Z",
+                        "elapsed_from_detection": {
+                          "total_minutes": 206,
+                          "total_hours": 3.43,
+                          "formatted": "3 hours 26 minutes"
+                        },
+                        "response_time": {
+                          "definition": "Time from incident detection to crew assignment",
+                          "actual_minutes": 188,
+                          "target_minutes": 60,
+                          "variance_minutes": 128,
+                          "percentage_of_target": 313,
+                          "status": "exceeded_but_justified"
+                        },
+                        "estimated_arrival_time": {
+                          "definition": "Time from incident detection to crew on-site",
+                          "estimated_minutes": 250,
+                          "target_minutes": 120,
+                          "estimated_variance_minutes": 130,
+                          "status": "at_risk"
+                        },
+                        "estimated_restoration_time": {
+                          "definition": "Time from incident detection to service restored",
+                          "estimated_hours": 13.75,
+                          "target_hours": 8,
+                          "estimated_variance_hours": 5.75,
+                          "status": "at_risk"
+                        },
+                        "remaining_time_to_targets": {
+                          "to_arrival_target": {
+                            "minutes_remaining": -130,
+                            "status": "target_passed"
+                          },
+                          "to_restoration_target": {
+                            "hours_remaining": 4.57,
+                            "minutes_remaining": 274,
+                            "target_time": "2025-10-29T18:15:00Z",
+                            "estimated_completion": "2025-10-30T00:00:00Z",
+                            "will_meet_target": false
+                          }
+                        }
+                      },
+                      "compliance_assessment": {
+                        "response_time_compliance": {
+                          "metric": "Response Time (Detection to Crew Assignment)",
+                          "target": "60 minutes",
+                          "actual": "188 minutes",
+                          "status": "MET_WITH_JUSTIFICATION",
+                          "justification_accepted": true,
+                          "compliance_notes": "Extended response time justified by emergency callout requirements and specialized crew assembly. Within acceptable variance for critical incidents requiring specialized resources."
+                        },
+                        "arrival_time_compliance": {
+                          "metric": "Arrival Time (Detection to On-Site)",
+                          "target": "120 minutes",
+                          "estimated": "250 minutes",
+                          "status": "AT_RISK",
+                          "risk_level": "moderate",
+                          "mitigation": "Crew pre-positioned for immediate start. Work begins upon arrival."
+                        },
+                        "restoration_time_compliance": {
+                          "metric": "Restoration Time (Detection to Service Restored)",
+                          "target": "8 hours",
+                          "estimated": "13.75 hours",
+                          "status": "AT_RISK",
+                          "risk_level": "moderate",
+                          "mitigation": "Transformer replacement inherently complex. 10-hour work duration is industry standard. Timeline acceptable given scope."
+                        },
+                        "overall_assessment": "ON_TRACK_WITH_MONITORING",
+                        "compliance_confidence": 0.78,
+                        "regulatory_compliance": "Compliant with utility commission standards given incident complexity and critical facility impact"
+                      },
+                      "risk_factors": [
+                        {
+                          "factor": "Arrival time 130 minutes behind target",
+                          "severity": "moderate",
+                          "impact": "Delays start of physical work but does not affect overall restoration timeline significantly",
+                          "mitigation": "Crew ready to begin work immediately upon arrival. No additional delays expected."
+                        },
+                        {
+                          "factor": "Restoration time 5.75 hours beyond 8-hour target",
+                          "severity": "moderate",
+                          "impact": "Exceeds standard restoration SLA but within acceptable range for equipment replacement",
+                          "mitigation": "Transformer replacements typically require 10-12 hours. Timeline is realistic and achievable."
+                        }
+                      ],
+                      "escalations": {
+                        "escalations_triggered": 0,
+                        "escalation_rules": [
+                          {
+                            "rule": "Response time >120 minutes without justification",
+                            "triggered": false,
+                            "reason": "Response time justified by emergency callout requirements"
+                          },
+                          {
+                            "rule": "Restoration time >12 hours for critical incidents",
+                            "triggered": false,
+                            "reason": "Estimated 13.75 hours is close but within monitoring threshold"
+                          }
+                        ],
+                        "pending_escalations": []
+                      },
+                      "recommendations": [
+                        "Continue monitoring restoration progress",
+                        "Verify crew arrival on-site at 2:25 PM",
+                        "Track work milestones to ensure 10-hour timeline maintained",
+                        "Prepare contingency if work extends beyond 14 hours"
+                      ],
+                      "reporting": {
+                        "regulatory_reporting_required": false,
+                        "internal_reporting_required": true,
+                        "report_reason": "Critical incident with extended timeline - management notification recommended",
+                        "notification_recipients": ["Operations Manager", "Customer Service Manager"]
+                      },
+                      "tracking_metadata": {
+                        "calculation_time_ms": 87,
+                        "data_sources": ["Incident tracking system", "Work order system", "Crew scheduling system"],
+                        "data_freshness": "Real-time",
+                        "next_check_recommended": "2025-10-29T14:25:00Z (crew arrival time)"
+                      }
+                    }
+                  },
+                  "breached": {
+                    "summary": "SLA breached",
+                    "value": {
+                      "check_id": "SLA-CHK-2025-10-29-0055",
+                      "checked_at": "2025-10-29T16:30:00Z",
+                      "incident_id": "INC-2025-10-29-0055",
+                      "priority": "high",
+                      "overall_sla_status": "BREACHED",
+                      "compliance_score": 42,
+                      "summary": "SLA BREACHED. Response time exceeded target by 145 minutes. Crew assignment delayed. Immediate escalation required.",
+                      "sla_targets": {
+                        "priority_level": "high",
+                        "response_time_target_minutes": 90,
+                        "arrival_time_target_minutes": 180,
+                        "restoration_time_target_hours": 12
+                      },
+                      "milestone_tracking": {
+                        "milestones": [
+                          {
+                            "milestone": "Crew Assignment (Response Time)",
+                            "status": "completed",
+                            "target_time_from_detection_minutes": 90,
+                            "actual_time": "2025-10-29T16:20:00Z",
+                            "elapsed_minutes": 235,
+                            "target_minutes": 90,
+                            "performance": "145 minutes behind target",
+                            "sla_status": "BREACHED",
+                            "breach_severity": "critical"
+                          }
+                        ]
+                      },
+                      "compliance_assessment": {
+                        "response_time_compliance": {
+                          "status": "BREACHED",
+                          "breach_duration_minutes": 145,
+                          "breach_percentage": 161
+                        }
+                      },
+                      "escalations": {
+                        "escalations_triggered": 2,
+                        "escalation_details": [
+                          {
+                            "escalation_level": "Level 2",
+                            "triggered_at": "2025-10-29T14:45:00Z",
+                            "trigger_rule": "Response time >120 minutes",
+                            "notified": ["Operations Manager", "Regional Manager"]
+                          },
+                          {
+                            "escalation_level": "Level 3",
+                            "triggered_at": "2025-10-29T16:00:00Z",
+                            "trigger_rule": "Response time >180 minutes - Critical breach",
+                            "notified": ["VP Operations", "Regulatory Compliance Officer"]
+                          }
+                        ]
+                      },
+                      "breach_analysis": {
+                        "root_cause": "No qualified crews available. All HV electricians assigned to other incidents.",
+                        "corrective_actions": [
+                          "Emergency contractor callout initiated",
+                          "Crew reassignment from lower-priority incidents considered",
+                          "Management review of staffing levels scheduled"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid SLA check data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_priority": {
+                    "summary": "Missing priority level",
+                    "value": {
+                      "error": "InvalidSLACheckRequestError",
+                      "message": "Invalid SLA check request",
+                      "details": "Missing required field: priority. Cannot determine SLA targets without priority level.",
+                      "timestamp": "2025-10-29T13:41:05Z",
+                      "request_id": "req_err_sla_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Incident not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/sla/incidents/{incident_id}/status": {
+      "get": {
+        "summary": "Get current SLA status for incident",
+        "description": "Retrieves current SLA compliance status for specified incident.",
+        "operationId": "get_sla_status",
+        "tags": ["SLA Tracking"],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "INC-2025-10-29-0047"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SLA status retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SLACheckResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Incident not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SLACheckRequest": {
+        "type": "object",
+        "required": ["check_id", "incident_id", "priority", "timeline"],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "example": "SLA-CHK-2025-10-29-0047"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-29-0047"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"],
+            "description": "Incident priority level determines SLA targets"
+          },
+          "incident_type": {
+            "type": "string"
+          },
+          "customer_impact": {
+            "type": "object",
+            "properties": {
+              "customers_affected": {"type": "integer"},
+              "critical_facilities": {"type": "boolean"},
+              "critical_facility_list": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "timeline": {
+            "type": "object",
+            "required": ["incident_detected"],
+            "properties": {
+              "incident_detected": {"type": "string", "format": "date-time"},
+              "incident_reported": {"type": "string", "format": "date-time"},
+              "incident_classified": {"type": "string", "format": "date-time"},
+              "work_order_created": {"type": "string", "format": "date-time"},
+              "crew_assigned": {"type": "string", "format": "date-time"},
+              "crew_en_route": {"type": "string", "format": "date-time"},
+              "crew_on_site": {"type": "string", "format": "date-time"},
+              "restoration_complete": {"type": "string", "format": "date-time"}
+            }
+          },
+          "check_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Current time for SLA check (defaults to now)"
+          }
+        }
+      },
+      "SLACheckResponse": {
+        "type": "object",
+        "required": ["check_id", "checked_at", "incident_id", "overall_sla_status"],
+        "properties": {
+          "check_id": {"type": "string"},
+          "checked_at": {"type": "string", "format": "date-time"},
+          "incident_id": {"type": "string"},
+          "priority": {"type": "string"},
+          "overall_sla_status": {
+            "type": "string",
+            "enum": ["ON_TRACK", "AT_RISK", "BREACHED"],
+            "description": "ON_TRACK: Meeting all targets. AT_RISK: Within thresholds but close to breach. BREACHED: One or more SLA targets exceeded."
+          },
+          "compliance_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Overall compliance score (0-100)"
+          },
+          "summary": {"type": "string"},
+          "sla_targets": {
+            "type": "object",
+            "properties": {
+              "priority_level": {"type": "string"},
+              "response_time_target_minutes": {"type": "integer"},
+              "arrival_time_target_minutes": {"type": "integer"},
+              "restoration_time_target_hours": {"type": "number"},
+              "sla_basis": {"type": "string"}
+            }
+          },
+          "milestone_tracking": {
+            "type": "object",
+            "properties": {
+              "total_milestones": {"type": "integer"},
+              "completed_milestones": {"type": "integer"},
+              "pending_milestones": {"type": "integer"},
+              "milestones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "milestone": {"type": "string"},
+                    "status": {"type": "string"},
+                    "target_time": {"type": "string", "format": "date-time"},
+                    "actual_time": {"type": "string", "format": "date-time"},
+                    "sla_status": {"type": "string"},
+                    "performance": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "time_analysis": {"type": "object"},
+          "compliance_assessment": {"type": "object"},
+          "risk_factors": {"type": "array", "items": {"type": "object"}},
+          "escalations": {"type": "object"},
+          "recommendations": {"type": "array", "items": {"type": "string"}},
+          "reporting": {"type": "object"},
+          "tracking_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "SLA Tracking",
+      "description": "Monitor and track SLA compliance for incidents"
+    }
+  ]
+}

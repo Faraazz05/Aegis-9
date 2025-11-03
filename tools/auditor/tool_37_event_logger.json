@@ -1,0 +1,520 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Event Logger System",
+    "description": "Comprehensive audit logging system for complete event tracking and compliance. Logs all system events with full context including actor, action, timestamp, SOP references, work order associations, and detailed metadata. Provides structured logging to immutable audit database with tamper-proof timestamps. Supports regulatory compliance (SOX, NERC-CIP), forensic analysis, and audit trail reconstruction. Tracks agent actions, human decisions, system changes, and data access. Used by AEGIS-9 Auditor agent for complete audit trail management.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/audit/log-event": {
+      "post": {
+        "summary": "Log audit event",
+        "description": "Creates immutable audit log entry for system event. Records complete context including actor, action, timestamp, SOP reference, and detailed event data. Returns unique log entry ID for traceability.",
+        "operationId": "log_audit_event",
+        "tags": ["Event Logging"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditLogRequest"
+              },
+              "examples": {
+                "work_order_creation": {
+                  "summary": "Log work order creation event",
+                  "value": {
+                    "event_type": "work_order_created",
+                    "event_category": "operational",
+                    "severity": "info",
+                    "actor": {
+                      "actor_type": "agent",
+                      "actor_id": "planner_agent",
+                      "actor_name": "AEGIS-9 Planner Agent",
+                      "session_id": "sess_2025-10-29_planner_0047"
+                    },
+                    "action": {
+                      "action_type": "create",
+                      "resource_type": "work_order",
+                      "resource_id": "WO-2025-10-29-0047",
+                      "description": "Created emergency work order for transformer replacement",
+                      "outcome": "success"
+                    },
+                    "context": {
+                      "incident_id": "INC-2025-10-29-0047",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "priority": "critical",
+                      "related_entities": [
+                        {"type": "incident", "id": "INC-2025-10-29-0047"},
+                        {"type": "equipment", "id": "TRF-ALPHA-DT-01"},
+                        {"type": "location", "id": "SUB-ALPHA-DT-01"}
+                      ]
+                    },
+                    "sop_reference": {
+                      "sop_id": "SOP-ERP-001",
+                      "sop_name": "Emergency Response Planning",
+                      "section": "4.2.1",
+                      "procedure": "Work Order Generation for Equipment Failures"
+                    },
+                    "event_data": {
+                      "work_order_title": "Emergency Replacement - 500 kVA Transformer",
+                      "equipment_type": "distribution_transformer",
+                      "capacity_kva": 500,
+                      "customer_impact": 8547,
+                      "estimated_duration_hours": 10,
+                      "estimated_cost_usd": 104000,
+                      "tasks_generated": 12,
+                      "materials_identified": 4
+                    },
+                    "compliance_tags": ["NERC-CIP-007", "SOX-compliance", "operational-audit"],
+                    "metadata": {
+                      "user_agent": "aegis9-planner-agent/1.0",
+                      "source_ip": "10.0.1.47",
+                      "request_id": "req_planner_2025-10-29-0047"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Event logged successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogResponse"
+                },
+                "examples": {
+                  "log_created": {
+                    "summary": "Audit log entry created",
+                    "value": {
+                      "log_entry_id": "LOG-2025-10-29-0047-00001",
+                      "logged_at": "2025-10-29T15:10:15.234567Z",
+                      "event_type": "work_order_created",
+                      "status": "logged",
+                      "log_details": {
+                        "sequence_number": 1,
+                        "checksum": "sha256:a3f5d8c9e2b1f4a7c8d9e3f2a1b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3",
+                        "immutable": true,
+                        "blockchain_anchored": true,
+                        "blockchain_transaction_id": "0x7f8e9d0c1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8",
+                        "retention_period_years": 7,
+                        "deletion_prohibited": true
+                      },
+                      "actor": {
+                        "actor_type": "agent",
+                        "actor_id": "planner_agent",
+                        "actor_name": "AEGIS-9 Planner Agent"
+                      },
+                      "action_summary": "Created emergency work order WO-2025-10-29-0047 for transformer replacement",
+                      "related_entities": [
+                        {"type": "work_order", "id": "WO-2025-10-29-0047"},
+                        {"type": "incident", "id": "INC-2025-10-29-0047"}
+                      ],
+                      "sop_reference": "SOP-ERP-001 Section 4.2.1",
+                      "compliance_verified": true,
+                      "audit_trail_link": "https://audit.aegis9.example.com/logs/LOG-2025-10-29-0047-00001",
+                      "query_api": "/audit/logs/LOG-2025-10-29-0047-00001",
+                      "timestamp_verification": {
+                        "timestamp": "2025-10-29T15:10:15.234567Z",
+                        "timestamp_source": "ntp.pool.org",
+                        "timezone": "UTC",
+                        "verified": true
+                      },
+                      "storage_confirmation": {
+                        "database": "audit_logs_primary",
+                        "backup_database": "audit_logs_backup",
+                        "write_confirmed": true,
+                        "replication_status": "replicated",
+                        "storage_location": "us-east-1, us-west-2"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid event data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_actor": {
+                    "summary": "Missing required actor information",
+                    "value": {
+                      "error": "InvalidAuditLogRequestError",
+                      "message": "Invalid audit log request",
+                      "details": "Missing required field: actor. All audit events must identify the actor (agent or user).",
+                      "timestamp": "2025-10-29T15:10:20Z",
+                      "request_id": "req_err_audit_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/audit/logs/{log_entry_id}": {
+      "get": {
+        "summary": "Retrieve audit log entry",
+        "description": "Retrieves specific audit log entry by ID. Returns complete event details with verification information.",
+        "operationId": "get_audit_log",
+        "tags": ["Event Logging"],
+        "parameters": [
+          {
+            "name": "log_entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "LOG-2025-10-29-0047-00001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Log entry retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "log_entry_id": {"type": "string"},
+                    "logged_at": {"type": "string", "format": "date-time"},
+                    "event_type": {"type": "string"},
+                    "actor": {"type": "object"},
+                    "action": {"type": "object"},
+                    "context": {"type": "object"},
+                    "event_data": {"type": "object"},
+                    "sop_reference": {"type": "object"},
+                    "verification": {
+                      "type": "object",
+                      "properties": {
+                        "checksum": {"type": "string"},
+                        "checksum_verified": {"type": "boolean"},
+                        "tamper_detected": {"type": "boolean"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Log entry not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/audit/logs/search": {
+      "post": {
+        "summary": "Search audit logs",
+        "description": "Searches audit logs with filters. Returns matching log entries for analysis and reporting.",
+        "operationId": "search_audit_logs",
+        "tags": ["Event Logging"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "event_types": {"type": "array", "items": {"type": "string"}},
+                      "actor_ids": {"type": "array", "items": {"type": "string"}},
+                      "work_order_ids": {"type": "array", "items": {"type": "string"}},
+                      "date_range": {
+                        "type": "object",
+                        "properties": {
+                          "start_date": {"type": "string", "format": "date-time"},
+                          "end_date": {"type": "string", "format": "date-time"}
+                        }
+                      },
+                      "compliance_tags": {"type": "array", "items": {"type": "string"}}
+                    }
+                  },
+                  "limit": {"type": "integer", "default": 100},
+                  "offset": {"type": "integer", "default": 0}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total_results": {"type": "integer"},
+                    "returned_results": {"type": "integer"},
+                    "log_entries": {
+                      "type": "array",
+                      "items": {"type": "object"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditLogRequest": {
+        "type": "object",
+        "required": ["event_type", "event_category", "actor", "action"],
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "description": "Type of event being logged",
+            "examples": ["work_order_created", "incident_detected", "crew_assigned", "part_reserved", "cost_calculated", "approval_granted"]
+          },
+          "event_category": {
+            "type": "string",
+            "enum": ["operational", "security", "compliance", "system", "data_access"],
+            "description": "Category of the event"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["debug", "info", "warning", "error", "critical"],
+            "default": "info"
+          },
+          "actor": {
+            "type": "object",
+            "required": ["actor_type", "actor_id"],
+            "properties": {
+              "actor_type": {
+                "type": "string",
+                "enum": ["agent", "user", "system", "api"],
+                "description": "Type of actor performing the action"
+              },
+              "actor_id": {"type": "string", "description": "Unique identifier for actor"},
+              "actor_name": {"type": "string"},
+              "session_id": {"type": "string"}
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": ["action_type", "resource_type"],
+            "properties": {
+              "action_type": {
+                "type": "string",
+                "enum": ["create", "read", "update", "delete", "execute", "approve", "reject"],
+                "description": "Type of action performed"
+              },
+              "resource_type": {"type": "string", "description": "Type of resource affected"},
+              "resource_id": {"type": "string"},
+              "description": {"type": "string"},
+              "outcome": {"type": "string", "enum": ["success", "failure", "partial"]}
+            }
+          },
+          "context": {
+            "type": "object",
+            "description": "Contextual information about the event",
+            "properties": {
+              "incident_id": {"type": "string"},
+              "work_order_id": {"type": "string"},
+              "priority": {"type": "string"},
+              "related_entities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {"type": "string"},
+                    "id": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "sop_reference": {
+            "type": "object",
+            "description": "Reference to Standard Operating Procedure",
+            "properties": {
+              "sop_id": {"type": "string"},
+              "sop_name": {"type": "string"},
+              "section": {"type": "string"},
+              "procedure": {"type": "string"}
+            }
+          },
+          "event_data": {
+            "type": "object",
+            "description": "Detailed event-specific data",
+            "additionalProperties": true
+          },
+          "compliance_tags": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Compliance frameworks this event relates to"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Additional metadata",
+            "properties": {
+              "user_agent": {"type": "string"},
+              "source_ip": {"type": "string"},
+              "request_id": {"type": "string"}
+            }
+          }
+        }
+      },
+      "AuditLogResponse": {
+        "type": "object",
+        "required": ["log_entry_id", "logged_at", "status"],
+        "properties": {
+          "log_entry_id": {
+            "type": "string",
+            "description": "Unique identifier for log entry",
+            "example": "LOG-2025-10-29-0047-00001"
+          },
+          "logged_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when event was logged"
+          },
+          "event_type": {"type": "string"},
+          "status": {
+            "type": "string",
+            "enum": ["logged", "failed"],
+            "description": "Status of logging operation"
+          },
+          "log_details": {
+            "type": "object",
+            "properties": {
+              "sequence_number": {"type": "integer"},
+              "checksum": {"type": "string", "description": "Cryptographic hash for tamper detection"},
+              "immutable": {"type": "boolean"},
+              "blockchain_anchored": {"type": "boolean"},
+              "blockchain_transaction_id": {"type": "string"},
+              "retention_period_years": {"type": "integer"},
+              "deletion_prohibited": {"type": "boolean"}
+            }
+          },
+          "actor": {"type": "object"},
+          "action_summary": {"type": "string"},
+          "related_entities": {
+            "type": "array",
+            "items": {"type": "object"}
+          },
+          "sop_reference": {"type": "string"},
+          "compliance_verified": {"type": "boolean"},
+          "audit_trail_link": {"type": "string"},
+          "query_api": {"type": "string"},
+          "timestamp_verification": {
+            "type": "object",
+            "properties": {
+              "timestamp": {"type": "string", "format": "date-time"},
+              "timestamp_source": {"type": "string"},
+              "timezone": {"type": "string"},
+              "verified": {"type": "boolean"}
+            }
+          },
+          "storage_confirmation": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string"},
+              "backup_database": {"type": "string"},
+              "write_confirmed": {"type": "boolean"},
+              "replication_status": {"type": "string"},
+              "storage_location": {"type": "string"}
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication for audit logging access"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Event Logging",
+      "description": "Comprehensive audit event logging for compliance and traceability"
+    }
+  ]
+}

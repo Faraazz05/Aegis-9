@@ -1,0 +1,1285 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Document Generator",
+    "description": "Creates professionally formatted documents including reports, work orders, summaries, and compliance documents using template-based generation with dynamic data injection. Supports multiple output formats (PDF, JSON, Markdown) for all AEGIS-9 agents, with specialized templates for Planner, Auditor, and Governor agents.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/document/generate": {
+      "post": {
+        "summary": "Generate document from template",
+        "description": "Generates a formatted document by merging template with provided data dictionary. Supports multiple document types and output formats. Returns document metadata and download URL.",
+        "operationId": "generate_document",
+        "tags": ["Document Generation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentGenerationRequest"
+              },
+              "examples": {
+                "work_order": {
+                  "summary": "Generate work order document",
+                  "value": {
+                    "template_id": "TMPL-WO-001",
+                    "template_type": "work_order",
+                    "output_format": "pdf",
+                    "agent_id": "planner_003",
+                    "data": {
+                      "work_order_id": "WO-2025-1247-A",
+                      "title": "Transformer Removal and Disposal",
+                      "incident_id": "INC-2025-10-28-001",
+                      "priority": "high",
+                      "description": "Remove failed 500 kVA transformer from Downtown Substation Alpha. Ensure proper oil disposal and environmental compliance.",
+                      "location": {
+                        "site_id": "SUB-ALPHA-DT-01",
+                        "site_name": "Downtown Substation Alpha",
+                        "address": "1425 Industrial Parkway, Downtown District"
+                      },
+                      "assigned_crew": {
+                        "crew_id": "CREW-TRANS-07",
+                        "crew_name": "Transformer Specialists Team 7",
+                        "supervisor": "John Martinez",
+                        "personnel_count": 6
+                      },
+                      "scheduled_start": "2025-10-28T16:30:00Z",
+                      "estimated_duration_hours": 3.5,
+                      "tasks": [
+                        {
+                          "task_number": 1,
+                          "description": "Verify transformer isolation and lockout/tagout",
+                          "safety_requirements": ["PPE", "LOTO verification"],
+                          "estimated_minutes": 30
+                        },
+                        {
+                          "task_number": 2,
+                          "description": "Drain and contain transformer oil",
+                          "safety_requirements": ["Oil containment", "Environmental controls"],
+                          "estimated_minutes": 60
+                        },
+                        {
+                          "task_number": 3,
+                          "description": "Disconnect electrical connections",
+                          "safety_requirements": ["Voltage testing", "Grounding"],
+                          "estimated_minutes": 45
+                        },
+                        {
+                          "task_number": 4,
+                          "description": "Crane lift and removal to transport vehicle",
+                          "safety_requirements": ["Crane certification", "Load calculations"],
+                          "estimated_minutes": 75
+                        }
+                      ],
+                      "required_equipment": [
+                        "Heavy lift crane (30+ ton capacity)",
+                        "Oil containment system",
+                        "Transport vehicle",
+                        "Voltage testing equipment"
+                      ],
+                      "safety_notes": [
+                        "Maintain 50-meter safety perimeter",
+                        "All personnel must wear full PPE",
+                        "Continuous air monitoring required",
+                        "Fire suppression equipment on standby"
+                      ],
+                      "sops_referenced": ["SOP-TR-001", "SOP-ENV-012"],
+                      "approval": {
+                        "approved_by": "Sarah Chen - Operations Manager",
+                        "approval_date": "2025-10-28T15:47:32Z"
+                      }
+                    },
+                    "metadata": {
+                      "generate_toc": true,
+                      "include_signatures": true,
+                      "include_header_footer": true,
+                      "watermark": "OFFICIAL USE ONLY"
+                    }
+                  }
+                },
+                "incident_report": {
+                  "summary": "Generate incident assessment report",
+                  "value": {
+                    "template_id": "TMPL-RPT-001",
+                    "template_type": "incident_report",
+                    "output_format": "pdf",
+                    "agent_id": "sentinel_002",
+                    "data": {
+                      "report_id": "RPT-2025-10-28-001",
+                      "report_title": "Transformer Failure Damage Assessment Report",
+                      "incident_id": "INC-2025-10-28-001",
+                      "report_date": "2025-10-28T15:18:33Z",
+                      "prepared_by": {
+                        "agent": "sentinel_002",
+                        "crew": "ERC-14",
+                        "lead_assessor": "Michael Torres"
+                      },
+                      "executive_summary": "On-site assessment confirms complete failure of Primary Transformer Unit 2 at Downtown Substation Alpha. Damage classified as catastrophic with no possibility of repair. Replacement required. Oil containment measures successful with no environmental impact.",
+                      "incident_details": {
+                        "incident_type": "Equipment Failure - Transformer",
+                        "reported_at": "2025-10-28T14:32:15Z",
+                        "location": "Downtown Substation Alpha",
+                        "customers_affected": 8547
+                      },
+                      "damage_assessment": {
+                        "primary_damage": "Complete winding failure with internal arcing damage",
+                        "secondary_damage": "Oil leakage (approx 150 gallons contained)",
+                        "structural_impact": "Transformer housing integrity compromised",
+                        "severity_rating": "Catastrophic"
+                      },
+                      "root_cause_analysis": {
+                        "probable_cause": "Age-related insulation degradation combined with thermal stress",
+                        "contributing_factors": ["Unit age: 32 years", "Recent sustained high load conditions", "Deferred maintenance cycle"],
+                        "evidence": ["Thermal imaging shows hotspot development", "Oil analysis indicates degraded insulation", "Maintenance logs show skipped inspections"]
+                      },
+                      "safety_status": {
+                        "immediate_hazards": "None - transformer isolated and contained",
+                        "environmental_impact": "Minor - oil containment successful",
+                        "public_safety": "No risk - safety perimeter maintained"
+                      },
+                      "recommendations": [
+                        "Immediate replacement with 500 kVA transformer",
+                        "Enhanced monitoring for remaining transformers in same age cohort",
+                        "Accelerate preventive maintenance schedule for critical equipment",
+                        "Consider thermal imaging inspection program"
+                      ],
+                      "attachments": [
+                        "Thermal imaging photos (8 images)",
+                        "Oil sample analysis results",
+                        "Equipment specifications",
+                        "Safety inspection checklist"
+                      ]
+                    },
+                    "metadata": {
+                      "generate_toc": true,
+                      "include_appendices": true,
+                      "classification": "Internal Use"
+                    }
+                  }
+                },
+                "compliance_report": {
+                  "summary": "Generate compliance audit report",
+                  "value": {
+                    "template_id": "TMPL-COMP-001",
+                    "template_type": "compliance_report",
+                    "output_format": "pdf",
+                    "agent_id": "auditor_001",
+                    "data": {
+                      "report_id": "COMP-RPT-2025-Q4-001",
+                      "report_title": "Emergency Response Compliance Audit - Q4 2025",
+                      "audit_period": {
+                        "start_date": "2025-10-01",
+                        "end_date": "2025-10-28"
+                      },
+                      "auditor": "auditor_001",
+                      "scope": "Review of emergency response procedures for compliance with regulatory requirements and internal SOPs",
+                      "incidents_reviewed": 47,
+                      "compliance_summary": {
+                        "overall_compliance_rate": 0.94,
+                        "critical_violations": 0,
+                        "major_violations": 2,
+                        "minor_violations": 8
+                      },
+                      "findings": [
+                        {
+                          "finding_id": "F-001",
+                          "severity": "major",
+                          "category": "Documentation",
+                          "description": "SOP references missing in 2 work orders",
+                          "recommendation": "Implement mandatory SOP reference field validation",
+                          "corrective_action_required": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Document generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentGenerationResponse"
+                },
+                "examples": {
+                  "generation_success": {
+                    "summary": "Successful document generation",
+                    "value": {
+                      "document_id": "DOC-2025-10-28-0047",
+                      "status": "completed",
+                      "template_id": "TMPL-WO-001",
+                      "template_type": "work_order",
+                      "output_format": "pdf",
+                      "generated_at": "2025-10-28T15:50:15Z",
+                      "generated_by": "planner_003",
+                      "file_info": {
+                        "filename": "WO-2025-1247-A_Transformer_Removal.pdf",
+                        "file_size_kb": 487.3,
+                        "page_count": 8,
+                        "mime_type": "application/pdf"
+                      },
+                      "download_url": "/documents/download/DOC-2025-10-28-0047",
+                      "preview_url": "/documents/preview/DOC-2025-10-28-0047",
+                      "expiry_time": "2025-11-28T15:50:15Z",
+                      "metadata": {
+                        "toc_generated": true,
+                        "signatures_included": true,
+                        "watermark_applied": "OFFICIAL USE ONLY",
+                        "processing_time_ms": 1847
+                      },
+                      "validation": {
+                        "template_validation": "passed",
+                        "data_validation": "passed",
+                        "format_validation": "passed",
+                        "warnings": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid generation parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_template": {
+                    "summary": "Invalid template ID",
+                    "value": {
+                      "error": "ValidationError",
+                      "message": "Invalid template ID",
+                      "details": "Template 'TMPL-INVALID-999' does not exist in the system",
+                      "timestamp": "2025-10-29T00:22:00Z",
+                      "request_id": "req_err_doc_001"
+                    }
+                  },
+                  "missing_required_fields": {
+                    "summary": "Missing required data fields",
+                    "value": {
+                      "error": "DataValidationError",
+                      "message": "Missing required fields in data dictionary",
+                      "details": "Template 'TMPL-WO-001' requires fields: work_order_id, title, assigned_crew. Missing: assigned_crew",
+                      "timestamp": "2025-10-29T00:22:05Z",
+                      "request_id": "req_err_doc_002"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "generation_error": {
+                    "summary": "Document generation failed",
+                    "value": {
+                      "error": "GenerationError",
+                      "message": "Failed to generate document",
+                      "details": "PDF rendering engine encountered an error during generation. Please retry or contact support.",
+                      "timestamp": "2025-10-29T00:22:10Z",
+                      "request_id": "req_err_doc_003"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/document/templates": {
+      "get": {
+        "summary": "List available document templates",
+        "description": "Returns list of all available document templates with metadata, required fields, and usage information. Supports filtering by template type and agent.",
+        "operationId": "list_templates",
+        "tags": ["Template Management"],
+        "parameters": [
+          {
+            "name": "template_type",
+            "in": "query",
+            "description": "Filter by template type",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["work_order", "incident_report", "assessment_report", "compliance_report", "audit_log", "summary_brief", "sop_document", "xai_explanation"],
+              "example": "work_order"
+            }
+          },
+          {
+            "name": "agent_type",
+            "in": "query",
+            "description": "Filter by primary agent type",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["orchestrator", "sentinel", "governor", "planner", "scheduler", "supply", "auditor"],
+              "example": "planner"
+            }
+          },
+          {
+            "name": "include_schema",
+            "in": "query",
+            "description": "Include full data schema for each template",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Templates retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateListResponse"
+                },
+                "examples": {
+                  "template_list": {
+                    "summary": "Available templates",
+                    "value": {
+                      "total_templates": 15,
+                      "templates": [
+                        {
+                          "template_id": "TMPL-WO-001",
+                          "template_name": "Standard Work Order",
+                          "template_type": "work_order",
+                          "description": "Standard template for work order generation with task breakdown, safety requirements, and resource allocation",
+                          "version": "2.1",
+                          "primary_agents": ["planner", "scheduler"],
+                          "output_formats": ["pdf", "json", "markdown"],
+                          "required_fields": [
+                            "work_order_id",
+                            "title",
+                            "description",
+                            "assigned_crew",
+                            "scheduled_start",
+                            "tasks"
+                          ],
+                          "optional_fields": [
+                            "safety_notes",
+                            "required_equipment",
+                            "sops_referenced",
+                            "approval"
+                          ],
+                          "supports_toc": true,
+                          "supports_signatures": true,
+                          "last_updated": "2025-09-15T10:00:00Z",
+                          "usage_count": 1247
+                        },
+                        {
+                          "template_id": "TMPL-RPT-001",
+                          "template_name": "Incident Assessment Report",
+                          "template_type": "incident_report",
+                          "description": "Comprehensive incident damage assessment report with root cause analysis and recommendations",
+                          "version": "1.9",
+                          "primary_agents": ["sentinel", "orchestrator"],
+                          "output_formats": ["pdf", "markdown"],
+                          "required_fields": [
+                            "report_id",
+                            "incident_id",
+                            "executive_summary",
+                            "damage_assessment",
+                            "recommendations"
+                          ],
+                          "optional_fields": [
+                            "root_cause_analysis",
+                            "attachments",
+                            "cost_estimates"
+                          ],
+                          "supports_toc": true,
+                          "supports_appendices": true,
+                          "last_updated": "2025-08-22T14:30:00Z",
+                          "usage_count": 832
+                        },
+                        {
+                          "template_id": "TMPL-COMP-001",
+                          "template_name": "Compliance Audit Report",
+                          "template_type": "compliance_report",
+                          "description": "Regulatory compliance audit report with findings, violations, and corrective actions",
+                          "version": "3.0",
+                          "primary_agents": ["auditor", "governor"],
+                          "output_formats": ["pdf", "json"],
+                          "required_fields": [
+                            "report_id",
+                            "audit_period",
+                            "scope",
+                            "compliance_summary",
+                            "findings"
+                          ],
+                          "optional_fields": [
+                            "recommendations",
+                            "corrective_actions",
+                            "follow_up_dates"
+                          ],
+                          "supports_toc": true,
+                          "supports_signatures": true,
+                          "last_updated": "2025-10-01T09:00:00Z",
+                          "usage_count": 234
+                        }
+                      ],
+                      "timestamp": "2025-10-29T00:22:15Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/document/{document_id}": {
+      "get": {
+        "summary": "Retrieve generated document",
+        "description": "Retrieves metadata and download link for a previously generated document. Returns document information without the actual file content (use download endpoint for file).",
+        "operationId": "get_document_metadata",
+        "tags": ["Document Retrieval"],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "description": "Unique document identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DOC-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$",
+              "example": "DOC-2025-10-28-0047"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document metadata retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentMetadata"
+                },
+                "examples": {
+                  "document_info": {
+                    "summary": "Document metadata",
+                    "value": {
+                      "document_id": "DOC-2025-10-28-0047",
+                      "status": "available",
+                      "template_id": "TMPL-WO-001",
+                      "template_type": "work_order",
+                      "output_format": "pdf",
+                      "generated_at": "2025-10-28T15:50:15Z",
+                      "generated_by": "planner_003",
+                      "file_info": {
+                        "filename": "WO-2025-1247-A_Transformer_Removal.pdf",
+                        "file_size_kb": 487.3,
+                        "page_count": 8,
+                        "mime_type": "application/pdf"
+                      },
+                      "download_url": "/documents/download/DOC-2025-10-28-0047",
+                      "preview_url": "/documents/preview/DOC-2025-10-28-0047",
+                      "generated_for": {
+                        "incident_id": "INC-2025-10-28-001",
+                        "work_order_id": "WO-2025-1247-A"
+                      },
+                      "access_count": 12,
+                      "last_accessed": "2025-10-28T18:23:45Z",
+                      "expiry_time": "2025-11-28T15:50:15Z",
+                      "metadata": {
+                        "watermark": "OFFICIAL USE ONLY",
+                        "classification": "Internal"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid document ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "Document does not exist",
+                    "value": {
+                      "error": "NotFoundError",
+                      "message": "Document not found: DOC-2025-10-28-9999",
+                      "details": "The specified document ID does not exist or has expired",
+                      "timestamp": "2025-10-29T00:22:20Z",
+                      "request_id": "req_404_doc_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete generated document",
+        "description": "Permanently deletes a generated document from storage. This action cannot be undone.",
+        "operationId": "delete_document",
+        "tags": ["Document Management"],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "description": "Unique document identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DOC-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$",
+              "example": "DOC-2025-10-28-0047"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDeletionResponse"
+                },
+                "examples": {
+                  "deletion_success": {
+                    "summary": "Successful deletion",
+                    "value": {
+                      "document_id": "DOC-2025-10-28-0047",
+                      "status": "deleted",
+                      "deleted_at": "2025-10-29T00:22:25Z",
+                      "deleted_by": "planner_003",
+                      "file_size_freed_kb": 487.3
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/document/validate": {
+      "post": {
+        "summary": "Validate document data before generation",
+        "description": "Validates data dictionary against template schema before generating document. Returns validation results with errors and warnings. Use this endpoint to check data completeness before actual generation.",
+        "operationId": "validate_document_data",
+        "tags": ["Document Generation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentValidationRequest"
+              },
+              "examples": {
+                "validation_check": {
+                  "summary": "Validate work order data",
+                  "value": {
+                    "template_id": "TMPL-WO-001",
+                    "data": {
+                      "work_order_id": "WO-2025-1247-A",
+                      "title": "Transformer Removal and Disposal",
+                      "description": "Remove failed transformer",
+                      "assigned_crew": {
+                        "crew_id": "CREW-TRANS-07",
+                        "crew_name": "Transformer Specialists Team 7"
+                      },
+                      "scheduled_start": "2025-10-28T16:30:00Z",
+                      "tasks": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentValidationResponse"
+                },
+                "examples": {
+                  "validation_passed": {
+                    "summary": "Validation passed with warnings",
+                    "value": {
+                      "validation_id": "VAL-2025-10-28-0123",
+                      "template_id": "TMPL-WO-001",
+                      "validation_status": "passed_with_warnings",
+                      "is_valid": true,
+                      "timestamp": "2025-10-29T00:22:30Z",
+                      "required_fields_check": {
+                        "status": "passed",
+                        "missing_fields": []
+                      },
+                      "data_type_check": {
+                        "status": "passed",
+                        "type_errors": []
+                      },
+                      "warnings": [
+                        {
+                          "field": "tasks",
+                          "warning": "Tasks array is empty",
+                          "suggestion": "Consider adding at least one task for better work order clarity"
+                        },
+                        {
+                          "field": "safety_notes",
+                          "warning": "Optional field 'safety_notes' not provided",
+                          "suggestion": "Adding safety notes is recommended for high-priority work orders"
+                        }
+                      ],
+                      "errors": [],
+                      "field_count": {
+                        "required_provided": 6,
+                        "required_missing": 0,
+                        "optional_provided": 2,
+                        "total_fields": 8
+                      }
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "Validation failed with errors",
+                    "value": {
+                      "validation_id": "VAL-2025-10-28-0124",
+                      "template_id": "TMPL-WO-001",
+                      "validation_status": "failed",
+                      "is_valid": false,
+                      "timestamp": "2025-10-29T00:22:35Z",
+                      "required_fields_check": {
+                        "status": "failed",
+                        "missing_fields": ["assigned_crew", "scheduled_start"]
+                      },
+                      "data_type_check": {
+                        "status": "failed",
+                        "type_errors": [
+                          {
+                            "field": "estimated_duration_hours",
+                            "expected_type": "number",
+                            "actual_type": "string",
+                            "provided_value": "three hours"
+                          }
+                        ]
+                      },
+                      "warnings": [],
+                      "errors": [
+                        {
+                          "field": "assigned_crew",
+                          "error": "Required field missing",
+                          "severity": "error"
+                        },
+                        {
+                          "field": "scheduled_start",
+                          "error": "Required field missing",
+                          "severity": "error"
+                        },
+                        {
+                          "field": "estimated_duration_hours",
+                          "error": "Invalid data type",
+                          "severity": "error"
+                        }
+                      ],
+                      "field_count": {
+                        "required_provided": 4,
+                        "required_missing": 2,
+                        "optional_provided": 1,
+                        "total_fields": 5
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid validation request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DocumentGenerationRequest": {
+        "type": "object",
+        "required": ["template_id", "template_type", "output_format", "agent_id", "data"],
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "description": "Unique template identifier",
+            "pattern": "^TMPL-[A-Z]+-[0-9]{3}$",
+            "example": "TMPL-WO-001"
+          },
+          "template_type": {
+            "type": "string",
+            "description": "Type of document template",
+            "enum": ["work_order", "incident_report", "assessment_report", "compliance_report", "audit_log", "summary_brief", "sop_document", "xai_explanation"],
+            "example": "work_order"
+          },
+          "output_format": {
+            "type": "string",
+            "description": "Desired output format",
+            "enum": ["pdf", "json", "markdown", "html"],
+            "example": "pdf"
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "ID of agent generating the document",
+            "pattern": "^[a-z_]+_[0-9]{3}$",
+            "example": "planner_003"
+          },
+          "data": {
+            "type": "object",
+            "description": "Data dictionary to merge with template",
+            "additionalProperties": true,
+            "example": {
+              "work_order_id": "WO-2025-1247-A",
+              "title": "Transformer Removal"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Document generation options",
+            "properties": {
+              "generate_toc": {
+                "type": "boolean",
+                "description": "Generate table of contents",
+                "default": false
+              },
+              "include_signatures": {
+                "type": "boolean",
+                "description": "Include signature blocks",
+                "default": false
+              },
+              "include_header_footer": {
+                "type": "boolean",
+                "description": "Include page headers and footers",
+                "default": true
+              },
+              "include_appendices": {
+                "type": "boolean",
+                "description": "Include appendix sections",
+                "default": false
+              },
+              "watermark": {
+                "type": "string",
+                "description": "Watermark text to apply",
+                "example": "OFFICIAL USE ONLY"
+              },
+              "classification": {
+                "type": "string",
+                "description": "Document classification level",
+                "enum": ["public", "internal", "confidential", "restricted"],
+                "default": "internal"
+              }
+            }
+          }
+        }
+      },
+      "DocumentGenerationResponse": {
+        "type": "object",
+        "required": ["document_id", "status", "generated_at", "file_info", "download_url"],
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "description": "Unique document identifier",
+            "example": "DOC-2025-10-28-0047"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["completed", "processing", "failed"],
+            "example": "completed"
+          },
+          "template_id": {
+            "type": "string",
+            "example": "TMPL-WO-001"
+          },
+          "template_type": {
+            "type": "string",
+            "example": "work_order"
+          },
+          "output_format": {
+            "type": "string",
+            "example": "pdf"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-28T15:50:15Z"
+          },
+          "generated_by": {
+            "type": "string",
+            "example": "planner_003"
+          },
+          "file_info": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string",
+                "example": "WO-2025-1247-A_Transformer_Removal.pdf"
+              },
+              "file_size_kb": {
+                "type": "number",
+                "format": "float",
+                "example": 487.3
+              },
+              "page_count": {
+                "type": "integer",
+                "example": 8
+              },
+              "mime_type": {
+                "type": "string",
+                "example": "application/pdf"
+              }
+            }
+          },
+          "download_url": {
+            "type": "string",
+            "description": "URL to download document",
+            "example": "/documents/download/DOC-2025-10-28-0047"
+          },
+          "preview_url": {
+            "type": "string",
+            "description": "URL to preview document",
+            "example": "/documents/preview/DOC-2025-10-28-0047"
+          },
+          "expiry_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When document will expire",
+            "example": "2025-11-28T15:50:15Z"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "toc_generated": {"type": "boolean"},
+              "signatures_included": {"type": "boolean"},
+              "watermark_applied": {"type": "string"},
+              "processing_time_ms": {"type": "integer"}
+            }
+          },
+          "validation": {
+            "type": "object",
+            "properties": {
+              "template_validation": {"type": "string"},
+              "data_validation": {"type": "string"},
+              "format_validation": {"type": "string"},
+              "warnings": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          }
+        }
+      },
+      "TemplateListResponse": {
+        "type": "object",
+        "required": ["total_templates", "templates", "timestamp"],
+        "properties": {
+          "total_templates": {
+            "type": "integer",
+            "example": 15
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "template_id": {"type": "string"},
+                "template_name": {"type": "string"},
+                "template_type": {"type": "string"},
+                "description": {"type": "string"},
+                "version": {"type": "string"},
+                "primary_agents": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "output_formats": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "required_fields": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "optional_fields": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "supports_toc": {"type": "boolean"},
+                "supports_signatures": {"type": "boolean"},
+                "supports_appendices": {"type": "boolean"},
+                "last_updated": {"type": "string", "format": "date-time"},
+                "usage_count": {"type": "integer"}
+              }
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DocumentMetadata": {
+        "type": "object",
+        "required": ["document_id", "status", "generated_at", "file_info"],
+        "properties": {
+          "document_id": {"type": "string"},
+          "status": {
+            "type": "string",
+            "enum": ["available", "expired", "deleted"]
+          },
+          "template_id": {"type": "string"},
+          "template_type": {"type": "string"},
+          "output_format": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "generated_by": {"type": "string"},
+          "file_info": {
+            "type": "object",
+            "properties": {
+              "filename": {"type": "string"},
+              "file_size_kb": {"type": "number", "format": "float"},
+              "page_count": {"type": "integer"},
+              "mime_type": {"type": "string"}
+            }
+          },
+          "download_url": {"type": "string"},
+          "preview_url": {"type": "string"},
+          "generated_for": {
+            "type": "object",
+            "description": "References to associated entities",
+            "additionalProperties": true
+          },
+          "access_count": {
+            "type": "integer",
+            "description": "Number of times document was accessed"
+          },
+          "last_accessed": {"type": "string", "format": "date-time"},
+          "expiry_time": {"type": "string", "format": "date-time"},
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "DocumentDeletionResponse": {
+        "type": "object",
+        "required": ["document_id", "status", "deleted_at"],
+        "properties": {
+          "document_id": {"type": "string"},
+          "status": {"type": "string", "enum": ["deleted"]},
+          "deleted_at": {"type": "string", "format": "date-time"},
+          "deleted_by": {"type": "string"},
+          "file_size_freed_kb": {"type": "number", "format": "float"}
+        }
+      },
+      "DocumentValidationRequest": {
+        "type": "object",
+        "required": ["template_id", "data"],
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "pattern": "^TMPL-[A-Z]+-[0-9]{3}$",
+            "example": "TMPL-WO-001"
+          },
+          "data": {
+            "type": "object",
+            "description": "Data dictionary to validate",
+            "additionalProperties": true
+          }
+        }
+      },
+      "DocumentValidationResponse": {
+        "type": "object",
+        "required": ["validation_id", "template_id", "validation_status", "is_valid", "timestamp"],
+        "properties": {
+          "validation_id": {"type": "string"},
+          "template_id": {"type": "string"},
+          "validation_status": {
+            "type": "string",
+            "enum": ["passed", "passed_with_warnings", "failed"]
+          },
+          "is_valid": {"type": "boolean"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "required_fields_check": {
+            "type": "object",
+            "properties": {
+              "status": {"type": "string"},
+              "missing_fields": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "data_type_check": {
+            "type": "object",
+            "properties": {
+              "status": {"type": "string"},
+              "type_errors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {"type": "string"},
+                    "expected_type": {"type": "string"},
+                    "actual_type": {"type": "string"},
+                    "provided_value": {}
+                  }
+                }
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {"type": "string"},
+                "warning": {"type": "string"},
+                "suggestion": {"type": "string"}
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {"type": "string"},
+                "error": {"type": "string"},
+                "severity": {"type": "string"}
+              }
+            }
+          },
+          "field_count": {
+            "type": "object",
+            "properties": {
+              "required_provided": {"type": "integer"},
+              "required_missing": {"type": "integer"},
+              "optional_provided": {"type": "integer"},
+              "total_fields": {"type": "integer"}
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type or code",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Invalid template ID"
+          },
+          "details": {
+            "type": "string",
+            "description": "Additional error details",
+            "example": "Template 'TMPL-INVALID-999' does not exist in the system"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the error occurred",
+            "example": "2025-10-29T00:22:00Z"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Unique identifier for the failed request",
+            "example": "req_err_doc_001"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Document Generation",
+      "description": "Generate and validate documents from templates"
+    },
+    {
+      "name": "Template Management",
+      "description": "Manage and query document templates"
+    },
+    {
+      "name": "Document Retrieval",
+      "description": "Retrieve and manage generated documents"
+    },
+    {
+      "name": "Document Management",
+      "description": "Administrative operations for document lifecycle"
+    }
+  ]
+}

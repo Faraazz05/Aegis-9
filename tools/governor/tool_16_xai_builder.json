@@ -1,0 +1,889 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "XAI Rationale Builder",
+    "description": "Generates Explainable AI (XAI) decision rationale cards with transparent reasoning, contributing factors, weights, and confidence levels. Creates structured, human-readable explanations for all AI-assisted and automated decisions made by AEGIS-9 agents. Formats rationale as JSON and visual cards for stakeholder review, audit compliance, and decision transparency. Used by AEGIS-9 Governor agent to ensure all decisions are explainable and accountable.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/xai/rationale/generate": {
+      "post": {
+        "summary": "Generate XAI rationale card",
+        "description": "Creates comprehensive XAI rationale card documenting decision logic, contributing factors, weights, confidence levels, alternatives considered, and supporting evidence. Returns structured JSON and optional visual card format for transparency and audit compliance.",
+        "operationId": "generate_rationale",
+        "tags": ["XAI Rationale"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RationaleRequest"
+              },
+              "examples": {
+                "transformer_replacement_decision": {
+                  "summary": "XAI rationale for transformer replacement decision",
+                  "value": {
+                    "rationale_id": "XAI-2025-10-29-0047",
+                    "decision_context": {
+                      "decision_id": "DEC-2025-10-29-0047",
+                      "decision_maker": "planner_003",
+                      "decision_type": "repair_vs_replacement",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "timestamp": "2025-10-29T01:05:47Z",
+                      "urgency": "critical",
+                      "stakeholders": ["Operations Manager", "Field Supervisor", "Finance Controller"]
+                    },
+                    "decision": {
+                      "decision_statement": "Recommend complete transformer replacement rather than repair",
+                      "decision_outcome": "replacement",
+                      "confidence_level": 0.94,
+                      "recommendation_strength": "strong"
+                    },
+                    "contributing_factors": [
+                      {
+                        "factor_id": "CF-001",
+                        "factor_name": "Extent of Damage",
+                        "factor_category": "technical",
+                        "factor_value": "Complete winding insulation failure with oil seal rupture",
+                        "weight": 0.35,
+                        "impact_direction": "replacement",
+                        "confidence": 0.98,
+                        "evidence": [
+                          "Diagnostic report shows insulation resistance 245 MΩ (minimum 500 MΩ)",
+                          "Oil pressure 12.3 psi (65% below normal)",
+                          "Temperature 95.2°C (12% above critical threshold)",
+                          "Partial discharge 450 pC (225% above acceptable)"
+                        ],
+                        "rationale": "Catastrophic internal damage makes repair technically infeasible. Multiple simultaneous failures indicate systemic breakdown."
+                      },
+                      {
+                        "factor_id": "CF-002",
+                        "factor_name": "Equipment Age",
+                        "factor_category": "lifecycle",
+                        "factor_value": "32 years (beyond typical 25-30 year lifespan)",
+                        "weight": 0.20,
+                        "impact_direction": "replacement",
+                        "confidence": 1.0,
+                        "evidence": [
+                          "Installation date: 1993-03-15",
+                          "Industry standard lifespan: 25-30 years",
+                          "Similar equipment failures at 28-32 years documented"
+                        ],
+                        "rationale": "Equipment at end of life. Repair would only delay inevitable replacement while incurring costs."
+                      },
+                      {
+                        "factor_id": "CF-003",
+                        "factor_name": "Repair Cost vs. Replacement Cost",
+                        "factor_category": "financial",
+                        "factor_value": "Repair estimated $68K vs. Replacement $104K",
+                        "weight": 0.15,
+                        "impact_direction": "neutral",
+                        "confidence": 0.85,
+                        "evidence": [
+                          "Repair: $45K parts + $18K labor + $5K testing = $68K",
+                          "Replacement: $82K equipment + $13K labor + $9K disposal = $104K",
+                          "Cost difference: $36K (53% more for replacement)"
+                        ],
+                        "rationale": "While repair appears cheaper initially, end-of-life age makes repair a short-term fix. Total cost of ownership favors replacement."
+                      },
+                      {
+                        "factor_id": "CF-004",
+                        "factor_name": "Expected Lifespan After Repair",
+                        "factor_category": "lifecycle",
+                        "factor_value": "2-3 years maximum (vs. 30 years for new)",
+                        "weight": 0.18,
+                        "impact_direction": "replacement",
+                        "confidence": 0.82,
+                        "evidence": [
+                          "Historical data: repaired end-of-life transformers average 2.5 year survival",
+                          "Age-related degradation continues in unrepaired components",
+                          "New transformer: 30-year expected life"
+                        ],
+                        "rationale": "Repair extends life only 2-3 years. Replacement provides 30 years. Cost per year heavily favors replacement."
+                      },
+                      {
+                        "factor_id": "CF-005",
+                        "factor_name": "Safety and Reliability Concerns",
+                        "factor_category": "safety",
+                        "factor_value": "High failure risk with repaired aging equipment",
+                        "weight": 0.12,
+                        "impact_direction": "replacement",
+                        "confidence": 0.90,
+                        "evidence": [
+                          "Repaired aging equipment 3.2x higher failure rate than new (industry data)",
+                          "8,547 customers affected by current failure",
+                          "Critical facilities (hospital, data center) dependent on this circuit"
+                        ],
+                        "rationale": "Reliability risk of repaired equipment unacceptable given customer impact and critical facility dependency."
+                      }
+                    ],
+                    "decision_logic": {
+                      "methodology": "Multi-criteria decision analysis (MCDA) with weighted factors",
+                      "calculation_steps": [
+                        "1. Identify decision factors (technical, financial, lifecycle, safety)",
+                        "2. Assign weights based on impact significance and risk",
+                        "3. Evaluate each factor's directional influence",
+                        "4. Calculate weighted score for each option",
+                        "5. Compare scores and confidence levels",
+                        "6. Generate recommendation with rationale"
+                      ],
+                      "weighted_score_calculation": {
+                        "replacement_score": 0.87,
+                        "repair_score": 0.34,
+                        "score_difference": 0.53,
+                        "decision_threshold": 0.20,
+                        "threshold_exceeded": true
+                      },
+                      "decision_rule": "If score difference exceeds 0.20 threshold and confidence >0.85, make strong recommendation. Otherwise, present as options with trade-offs."
+                    },
+                    "alternatives_considered": [
+                      {
+                        "alternative": "Complete Replacement",
+                        "score": 0.87,
+                        "pros": [
+                          "30-year expected lifespan",
+                          "Modern efficiency (2% energy savings)",
+                          "Manufacturer warranty (5 years)",
+                          "Lower ongoing maintenance costs",
+                          "Reduced failure risk",
+                          "Regulatory compliance certainty"
+                        ],
+                        "cons": [
+                          "Higher upfront cost ($104K)",
+                          "8-12 hour installation timeline",
+                          "Disposal costs for failed unit"
+                        ],
+                        "risks": [
+                          "Installation complexity with heavy equipment",
+                          "Weather delays possible",
+                          "Testing phase could reveal issues"
+                        ],
+                        "selected": true,
+                        "selection_rationale": "Best long-term value despite higher initial cost. Provides reliability, safety, and operational efficiency."
+                      },
+                      {
+                        "alternative": "Repair Failed Components",
+                        "score": 0.34,
+                        "pros": [
+                          "Lower immediate cost ($68K)",
+                          "Potentially faster (4-6 hours)",
+                          "Retains familiar equipment"
+                        ],
+                        "cons": [
+                          "Short lifespan extension (2-3 years)",
+                          "High re-failure risk",
+                          "Ongoing reliability concerns",
+                          "No warranty on repairs",
+                          "Age-related issues continue",
+                          "Higher long-term total cost"
+                        ],
+                        "risks": [
+                          "Early re-failure (industry avg: 2.5 years)",
+                          "Additional undetected damage may surface",
+                          "Safety liability with aging equipment",
+                          "Customer service reliability impact"
+                        ],
+                        "selected": false,
+                        "rejection_rationale": "Short-term cost savings insufficient to justify reliability risks and short lifespan. Total cost of ownership unfavorable."
+                      },
+                      {
+                        "alternative": "Temporary Bypass with Delayed Replacement",
+                        "score": 0.18,
+                        "pros": [
+                          "Defers capital expenditure",
+                          "Time to plan replacement",
+                          "Budget flexibility"
+                        ],
+                        "cons": [
+                          "Requires alternative feed configuration",
+                          "Reduced redundancy",
+                          "Customer remains at risk",
+                          "Violates reliability standards",
+                          "Failed equipment remains environmental liability"
+                        ],
+                        "risks": [
+                          "Overload on alternate circuits",
+                          "No redundancy if second failure occurs",
+                          "Oil leak environmental violation",
+                          "Customer service quality degradation"
+                        ],
+                        "selected": false,
+                        "rejection_rationale": "Unacceptable risk profile. Failed equipment must be addressed immediately for safety, environmental, and reliability reasons."
+                      }
+                    ],
+                    "uncertainty_factors": [
+                      {
+                        "factor": "Exact repair cost",
+                        "uncertainty_range": "±15%",
+                        "impact": "low",
+                        "mitigation": "Conservative estimate used. Final cost may vary but does not change decision."
+                      },
+                      {
+                        "factor": "Post-repair lifespan",
+                        "uncertainty_range": "1-4 years",
+                        "impact": "moderate",
+                        "mitigation": "Used historical average (2.5 years). Even best case (4 years) still unfavorable vs. 30-year replacement."
+                      },
+                      {
+                        "factor": "Installation timeline",
+                        "uncertainty_range": "8-14 hours",
+                        "impact": "low",
+                        "mitigation": "Weather and logistics uncertainties. Timeline range acceptable for critical facility backup capacity."
+                      }
+                    ],
+                    "assumptions": [
+                      "Replacement transformer availability confirmed",
+                      "Crane and crew availability within 24 hours",
+                      "Critical facilities backup power operational",
+                      "Disposal of failed transformer per EPA requirements",
+                      "Historical failure data representative of current equipment"
+                    ],
+                    "constraints": [
+                      "Budget: $104K replacement cost within approved capital budget",
+                      "Timeline: Must restore service within 12 hours for critical facilities",
+                      "Safety: Oil spill must be contained per EPA regulations",
+                      "Regulatory: NERC and PUC reporting requirements"
+                    ],
+                    "supporting_data": {
+                      "data_sources": [
+                        "Equipment diagnostic report DIAG-2025-10-29-0047",
+                        "Historical incident database (147 transformer failures analyzed)",
+                        "Manufacturer specifications and warranty terms",
+                        "IEEE C57.91 transformer maintenance standards",
+                        "Internal cost accounting system"
+                      ],
+                      "data_quality": "high",
+                      "data_completeness": 0.94
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "XAI rationale card generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RationaleResponse"
+                },
+                "examples": {
+                  "rationale_card": {
+                    "summary": "Complete XAI rationale card",
+                    "value": {
+                      "rationale_id": "XAI-2025-10-29-0047",
+                      "generated_at": "2025-10-29T01:44:15.234Z",
+                      "generator_version": "AEGIS_XAI_v2.1",
+                      "decision_summary": {
+                        "decision_id": "DEC-2025-10-29-0047",
+                        "decision_statement": "Recommend complete transformer replacement rather than repair",
+                        "decision_maker": "planner_003",
+                        "incident_id": "INC-2025-10-29-0047",
+                        "timestamp": "2025-10-29T01:05:47Z",
+                        "confidence_level": 0.94,
+                        "recommendation_strength": "strong"
+                      },
+                      "executive_summary": {
+                        "one_line": "Complete transformer replacement recommended due to catastrophic failure, end-of-life age, and superior long-term value despite higher upfront cost.",
+                        "key_reasons": [
+                          "Catastrophic damage (winding failure + oil leak) makes repair infeasible",
+                          "Equipment at end of life (32 years, beyond 25-30 year standard)",
+                          "Repair provides only 2-3 year extension vs. 30 years for new equipment",
+                          "Replacement provides better total cost of ownership and reliability"
+                        ],
+                        "primary_drivers": {
+                          "technical_feasibility": "Damage extent makes repair technically questionable",
+                          "lifecycle_economics": "2.5 year repair life vs. 30 year replacement life",
+                          "risk_mitigation": "New equipment eliminates age-related failure risk"
+                        }
+                      },
+                      "factor_analysis": {
+                        "total_factors": 5,
+                        "factors_favoring_selected": 4,
+                        "factors_neutral": 1,
+                        "factors_opposing": 0,
+                        "weighted_consensus": 0.87,
+                        "factor_details": [
+                          {
+                            "rank": 1,
+                            "factor_name": "Extent of Damage",
+                            "weight": 0.35,
+                            "impact": "replacement",
+                            "confidence": 0.98,
+                            "contribution_to_decision": 0.343,
+                            "plain_language": "Transformer has catastrophic internal damage with multiple simultaneous failures (insulation, oil seals, winding). Repair would be technically risky and unreliable."
+                          },
+                          {
+                            "rank": 2,
+                            "factor_name": "Equipment Age",
+                            "weight": 0.20,
+                            "impact": "replacement",
+                            "confidence": 1.0,
+                            "contribution_to_decision": 0.200,
+                            "plain_language": "Equipment is 32 years old, beyond its typical 25-30 year lifespan. Repairing aging equipment only delays inevitable replacement."
+                          },
+                          {
+                            "rank": 3,
+                            "factor_name": "Expected Lifespan After Repair",
+                            "weight": 0.18,
+                            "impact": "replacement",
+                            "confidence": 0.82,
+                            "contribution_to_decision": 0.148,
+                            "plain_language": "Historical data shows repaired end-of-life transformers last only 2-3 years. New equipment lasts 30 years. Cost per year of service heavily favors replacement."
+                          },
+                          {
+                            "rank": 4,
+                            "factor_name": "Repair Cost vs. Replacement Cost",
+                            "weight": 0.15,
+                            "impact": "neutral",
+                            "confidence": 0.85,
+                            "contribution_to_decision": 0.000,
+                            "plain_language": "Repair costs $68K vs. $104K for replacement (53% more). While replacement is more expensive upfront, lifecycle cost analysis favors replacement."
+                          },
+                          {
+                            "rank": 5,
+                            "factor_name": "Safety and Reliability Concerns",
+                            "weight": 0.12,
+                            "impact": "replacement",
+                            "confidence": 0.90,
+                            "contribution_to_decision": 0.108,
+                            "plain_language": "Repaired aging equipment has 3.2x higher failure rate than new equipment. With 8,547 customers and critical facilities dependent, reliability risk is unacceptable."
+                          }
+                        ],
+                        "factor_visualization": {
+                          "chart_type": "weighted_factor_bar_chart",
+                          "chart_data": {
+                            "factors": ["Damage Extent", "Age", "Lifespan", "Cost", "Safety"],
+                            "weights": [0.35, 0.20, 0.18, 0.15, 0.12],
+                            "impacts": ["replacement", "replacement", "replacement", "neutral", "replacement"]
+                          }
+                        }
+                      },
+                      "alternatives_comparison": {
+                        "options_evaluated": 3,
+                        "selected_option": "Complete Replacement",
+                        "selected_score": 0.87,
+                        "runner_up": "Repair Failed Components",
+                        "runner_up_score": 0.34,
+                        "score_margin": 0.53,
+                        "decision_clarity": "clear_winner",
+                        "comparison_table": [
+                          {
+                            "criterion": "Upfront Cost",
+                            "replacement": "$104K",
+                            "repair": "$68K",
+                            "winner": "repair"
+                          },
+                          {
+                            "criterion": "Expected Lifespan",
+                            "replacement": "30 years",
+                            "repair": "2-3 years",
+                            "winner": "replacement"
+                          },
+                          {
+                            "criterion": "Cost Per Year",
+                            "replacement": "$3,467/year",
+                            "repair": "$27,200/year",
+                            "winner": "replacement"
+                          },
+                          {
+                            "criterion": "Reliability Risk",
+                            "replacement": "Low",
+                            "repair": "High (3.2x failure rate)",
+                            "winner": "replacement"
+                          },
+                          {
+                            "criterion": "Time to Complete",
+                            "replacement": "8-12 hours",
+                            "repair": "4-6 hours",
+                            "winner": "repair"
+                          },
+                          {
+                            "criterion": "Long-term Value",
+                            "replacement": "Excellent",
+                            "repair": "Poor",
+                            "winner": "replacement"
+                          }
+                        ]
+                      },
+                      "confidence_assessment": {
+                        "overall_confidence": 0.94,
+                        "confidence_level": "very_high",
+                        "confidence_drivers": [
+                          "Clear damage assessment from diagnostic equipment",
+                          "Robust historical data on transformer lifespans",
+                          "Industry standards well-established",
+                          "Multiple independent factors align toward same conclusion"
+                        ],
+                        "uncertainty_acknowledgment": "Minor uncertainties exist in exact repair costs (±15%) and post-repair lifespan (1-4 years), but these do not materially affect the decision.",
+                        "sensitivity_analysis": "Decision robust to variations. Even with best-case repair scenario (4-year life, -15% cost), replacement remains superior option."
+                      },
+                      "transparency_statement": {
+                        "decision_process": "This decision was made using multi-criteria decision analysis (MCDA) methodology with five weighted factors evaluated against historical data and industry standards.",
+                        "human_oversight": "Decision generated by Planner Agent and reviewed by Governor Agent for compliance and transparency. Final authorization required from Operations Manager.",
+                        "data_provenance": "Analysis based on diagnostic equipment readings, historical database of 147 transformer failures, IEEE standards, and manufacturer specifications.",
+                        "bias_mitigation": "Decision weights assigned based on objective risk assessment and lifecycle cost analysis, not influenced by vendor relationships or procurement preferences.",
+                        "right_to_appeal": "Stakeholders may request decision review by submitting alternative analysis or new evidence to Operations Manager within 2 hours."
+                      },
+                      "compliance_attestation": {
+                        "regulatory_alignment": [
+                          "IEEE C57.91 transformer maintenance standards",
+                          "EPA environmental compliance for disposal",
+                          "NERC reliability standards",
+                          "Internal capital expenditure approval process"
+                        ],
+                        "sop_adherence": [
+                          "SOP-TR-001 Section 5: Repair vs. Replacement Decision Tree",
+                          "SOP-FN-012: Capital Equipment Procurement"
+                        ],
+                        "audit_trail": "Complete decision documentation stored in incident record INC-2025-10-29-0047. All supporting data and calculations preserved.",
+                        "responsible_party": "Decision recommended by planner_003, reviewed by governor_001, pending approval by Operations Manager Sarah Chen"
+                      },
+                      "output_formats": {
+                        "json": {
+                          "format": "structured_json",
+                          "schema_version": "2.1",
+                          "download_url": "https://xai.aegis9.local/rationale/XAI-2025-10-29-0047.json"
+                        },
+                        "visual_card": {
+                          "format": "html_card",
+                          "preview_url": "https://xai.aegis9.local/card/XAI-2025-10-29-0047",
+                          "pdf_url": "https://xai.aegis9.local/card/XAI-2025-10-29-0047.pdf",
+                          "includes": ["Factor visualization", "Comparison table", "Confidence gauge"]
+                        },
+                        "narrative_report": {
+                          "format": "plain_language_summary",
+                          "word_count": 487,
+                          "reading_level": "general_audience",
+                          "download_url": "https://xai.aegis9.local/narrative/XAI-2025-10-29-0047.txt"
+                        }
+                      },
+                      "metadata": {
+                        "generation_time_ms": 342,
+                        "template_used": "repair_vs_replacement_v2",
+                        "language": "en-US",
+                        "accessibility_compliant": true,
+                        "version_history": [
+                          {
+                            "version": 1,
+                            "generated_at": "2025-10-29T01:44:15Z",
+                            "changes": "Initial generation"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient decision data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_factors": {
+                    "summary": "Missing contributing factors",
+                    "value": {
+                      "error": "InsufficientDataError",
+                      "message": "Insufficient data for XAI rationale generation",
+                      "details": "Minimum required: decision statement and at least 2 contributing factors with weights. Received only decision statement.",
+                      "timestamp": "2025-10-29T01:44:20Z",
+                      "request_id": "req_err_xai_001",
+                      "suggestions": [
+                        "Provide at least 2 contributing factors",
+                        "Include factor weights (must sum to 1.0)",
+                        "Specify evidence for each factor"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/xai/rationale/{rationale_id}": {
+      "get": {
+        "summary": "Retrieve XAI rationale card",
+        "description": "Retrieves previously generated XAI rationale card by ID. Returns complete rationale with all formats (JSON, visual, narrative).",
+        "operationId": "get_rationale",
+        "tags": ["XAI Retrieval"],
+        "parameters": [
+          {
+            "name": "rationale_id",
+            "in": "path",
+            "description": "Rationale card identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^XAI-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$",
+              "example": "XAI-2025-10-29-0047"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rationale card retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RationaleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rationale card not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RationaleRequest": {
+        "type": "object",
+        "required": ["rationale_id", "decision_context", "decision", "contributing_factors"],
+        "properties": {
+          "rationale_id": {
+            "type": "string",
+            "description": "Unique rationale identifier",
+            "example": "XAI-2025-10-29-0047"
+          },
+          "decision_context": {
+            "type": "object",
+            "description": "Context of the decision",
+            "required": ["decision_id", "decision_maker", "decision_type"],
+            "properties": {
+              "decision_id": {"type": "string"},
+              "decision_maker": {"type": "string"},
+              "decision_type": {"type": "string"},
+              "incident_id": {"type": "string"},
+              "timestamp": {"type": "string", "format": "date-time"},
+              "urgency": {"type": "string"},
+              "stakeholders": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "decision": {
+            "type": "object",
+            "required": ["decision_statement", "decision_outcome", "confidence_level"],
+            "properties": {
+              "decision_statement": {"type": "string"},
+              "decision_outcome": {"type": "string"},
+              "confidence_level": {
+                "type": "number",
+                "format": "float",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "recommendation_strength": {
+                "type": "string",
+                "enum": ["strong", "moderate", "weak", "options_presented"]
+              }
+            }
+          },
+          "contributing_factors": {
+            "type": "array",
+            "description": "Factors contributing to decision",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["factor_id", "factor_name", "factor_category", "weight"],
+              "properties": {
+                "factor_id": {"type": "string"},
+                "factor_name": {"type": "string"},
+                "factor_category": {"type": "string"},
+                "factor_value": {"type": "string"},
+                "weight": {
+                  "type": "number",
+                  "format": "float",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Factor weight (all weights must sum to 1.0)"
+                },
+                "impact_direction": {
+                  "type": "string",
+                  "description": "Which option this factor supports"
+                },
+                "confidence": {
+                  "type": "number",
+                  "format": "float",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "rationale": {"type": "string"}
+              }
+            }
+          },
+          "decision_logic": {
+            "type": "object",
+            "properties": {
+              "methodology": {"type": "string"},
+              "calculation_steps": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "weighted_score_calculation": {"type": "object"},
+              "decision_rule": {"type": "string"}
+            }
+          },
+          "alternatives_considered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alternative": {"type": "string"},
+                "score": {"type": "number", "format": "float"},
+                "pros": {"type": "array", "items": {"type": "string"}},
+                "cons": {"type": "array", "items": {"type": "string"}},
+                "risks": {"type": "array", "items": {"type": "string"}},
+                "selected": {"type": "boolean"},
+                "selection_rationale": {"type": "string"},
+                "rejection_rationale": {"type": "string"}
+              }
+            }
+          },
+          "uncertainty_factors": {
+            "type": "array",
+            "items": {"type": "object"}
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "constraints": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "supporting_data": {
+            "type": "object",
+            "properties": {
+              "data_sources": {"type": "array", "items": {"type": "string"}},
+              "data_quality": {"type": "string"},
+              "data_completeness": {"type": "number", "format": "float"}
+            }
+          }
+        }
+      },
+      "RationaleResponse": {
+        "type": "object",
+        "required": ["rationale_id", "generated_at", "decision_summary", "executive_summary", "factor_analysis"],
+        "properties": {
+          "rationale_id": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "generator_version": {"type": "string"},
+          "decision_summary": {
+            "type": "object",
+            "properties": {
+              "decision_id": {"type": "string"},
+              "decision_statement": {"type": "string"},
+              "decision_maker": {"type": "string"},
+              "incident_id": {"type": "string"},
+              "timestamp": {"type": "string", "format": "date-time"},
+              "confidence_level": {"type": "number", "format": "float"},
+              "recommendation_strength": {"type": "string"}
+            }
+          },
+          "executive_summary": {
+            "type": "object",
+            "properties": {
+              "one_line": {"type": "string"},
+              "key_reasons": {"type": "array", "items": {"type": "string"}},
+              "primary_drivers": {"type": "object"}
+            }
+          },
+          "factor_analysis": {
+            "type": "object",
+            "properties": {
+              "total_factors": {"type": "integer"},
+              "factors_favoring_selected": {"type": "integer"},
+              "factors_neutral": {"type": "integer"},
+              "factors_opposing": {"type": "integer"},
+              "weighted_consensus": {"type": "number", "format": "float"},
+              "factor_details": {"type": "array", "items": {"type": "object"}},
+              "factor_visualization": {"type": "object"}
+            }
+          },
+          "alternatives_comparison": {
+            "type": "object",
+            "properties": {
+              "options_evaluated": {"type": "integer"},
+              "selected_option": {"type": "string"},
+              "selected_score": {"type": "number", "format": "float"},
+              "runner_up": {"type": "string"},
+              "runner_up_score": {"type": "number", "format": "float"},
+              "score_margin": {"type": "number", "format": "float"},
+              "decision_clarity": {"type": "string"},
+              "comparison_table": {"type": "array", "items": {"type": "object"}}
+            }
+          },
+          "confidence_assessment": {
+            "type": "object",
+            "properties": {
+              "overall_confidence": {"type": "number", "format": "float"},
+              "confidence_level": {"type": "string"},
+              "confidence_drivers": {"type": "array", "items": {"type": "string"}},
+              "uncertainty_acknowledgment": {"type": "string"},
+              "sensitivity_analysis": {"type": "string"}
+            }
+          },
+          "transparency_statement": {
+            "type": "object",
+            "properties": {
+              "decision_process": {"type": "string"},
+              "human_oversight": {"type": "string"},
+              "data_provenance": {"type": "string"},
+              "bias_mitigation": {"type": "string"},
+              "right_to_appeal": {"type": "string"}
+            }
+          },
+          "compliance_attestation": {
+            "type": "object",
+            "properties": {
+              "regulatory_alignment": {"type": "array", "items": {"type": "string"}},
+              "sop_adherence": {"type": "array", "items": {"type": "string"}},
+              "audit_trail": {"type": "string"},
+              "responsible_party": {"type": "string"}
+            }
+          },
+          "output_formats": {
+            "type": "object",
+            "properties": {
+              "json": {"type": "object"},
+              "visual_card": {"type": "object"},
+              "narrative_report": {"type": "object"}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "generation_time_ms": {"type": "integer"},
+              "template_used": {"type": "string"},
+              "language": {"type": "string"},
+              "accessibility_compliant": {"type": "boolean"},
+              "version_history": {"type": "array", "items": {"type": "object"}}
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "XAI Rationale",
+      "description": "Generate explainable AI decision rationale cards"
+    },
+    {
+      "name": "XAI Retrieval",
+      "description": "Retrieve XAI rationale cards"
+    }
+  ]
+}

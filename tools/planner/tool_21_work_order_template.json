@@ -1,0 +1,873 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Work Order Template Selector",
+    "description": "Selects and populates appropriate work order template based on incident characteristics, type, equipment, and applicable SOPs. Maps incident attributes to pre-defined standardized work order templates ensuring procedural consistency and completeness. Auto-populates template fields with incident data, resource requirements, safety protocols, and SOP references. Returns structured work order ready for scheduling and execution. Used by AEGIS-9 Planner agent for standardized work order generation.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/workorder/select-template": {
+      "post": {
+        "summary": "Select and populate work order template",
+        "description": "Analyzes incident characteristics to select appropriate work order template from template library. Auto-populates template with incident data, resource requirements, task sequences, safety protocols, and SOP references. Returns complete work order structure ready for review and scheduling.",
+        "operationId": "select_template",
+        "tags": ["Work Order Templates"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateSelectionRequest"
+              },
+              "examples": {
+                "transformer_replacement_selection": {
+                  "summary": "Select template for transformer replacement",
+                  "value": {
+                    "selection_id": "TMPL-SEL-2025-10-29-0047",
+                    "incident_id": "INC-2025-10-29-0047",
+                    "incident_characteristics": {
+                      "incident_type": "equipment_failure",
+                      "equipment_type": "transformer",
+                      "equipment_subtype": "distribution_transformer",
+                      "equipment_capacity_kva": 500,
+                      "failure_mode": "complete_failure",
+                      "action_required": "replacement",
+                      "urgency": "critical",
+                      "location": {
+                        "site_id": "SUB-ALPHA-DT-01",
+                        "site_name": "Downtown Substation Alpha",
+                        "site_type": "urban_substation",
+                        "accessibility": "good"
+                      },
+                      "hazards": ["electrical_hazard", "oil_spill", "heavy_equipment"],
+                      "customers_affected": 8547,
+                      "critical_facilities": true
+                    },
+                    "sop_references": [
+                      "SOP-TR-001",
+                      "SOP-EL-045",
+                      "SOP-ENV-012"
+                    ],
+                    "resource_context": {
+                      "estimated_cost_usd": 104000,
+                      "estimated_duration_hours": 10,
+                      "crew_size_required": 6,
+                      "specialized_equipment_needed": ["heavy_crane", "testing_equipment", "environmental_cleanup"]
+                    },
+                    "selection_options": {
+                      "auto_populate": true,
+                      "include_detailed_tasks": true,
+                      "include_safety_plan": true,
+                      "include_sop_references": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Template selected and populated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateSelectionResponse"
+                },
+                "examples": {
+                  "transformer_replacement_template": {
+                    "summary": "Populated work order for transformer replacement",
+                    "value": {
+                      "selection_id": "TMPL-SEL-2025-10-29-0047",
+                      "selected_at": "2025-10-29T10:55:15.234Z",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "template_selection": {
+                        "template_id": "WO-TMPL-TR-REPL-001",
+                        "template_name": "Distribution Transformer Emergency Replacement",
+                        "template_version": "3.2",
+                        "template_category": "equipment_replacement",
+                        "last_updated": "2024-08-15",
+                        "selection_confidence": 0.98,
+                        "selection_rationale": "Primary template for complete transformer replacements. Matches incident type (equipment_failure), equipment (transformer 500 kVA), action (replacement), and urgency (critical). Template includes all required phases: isolation, removal, installation, testing."
+                      },
+                      "work_order": {
+                        "work_order_id": "WO-2025-10-29-0047",
+                        "work_order_title": "Emergency Replacement - 500 kVA Transformer - Downtown Substation Alpha",
+                        "work_order_type": "emergency_equipment_replacement",
+                        "priority": "critical",
+                        "status": "draft",
+                        "incident_reference": "INC-2025-10-29-0047",
+                        "created_at": "2025-10-29T10:55:15Z",
+                        "created_by": "planner_003",
+                        "header_information": {
+                          "description": "Complete replacement of failed 500 kVA distribution transformer at Downtown Substation Alpha. Equipment suffered catastrophic winding insulation failure with oil seal rupture. 8,547 customers affected including Memorial Hospital and City Data Center.",
+                          "location": {
+                            "site_id": "SUB-ALPHA-DT-01",
+                            "site_name": "Downtown Substation Alpha",
+                            "address": "1234 Main Street, Downtown",
+                            "coordinates": {"lat": 40.7589, "lon": -73.9851},
+                            "access_instructions": "Main gate access via utility key. Staging area northwest corner."
+                          },
+                          "equipment_details": {
+                            "equipment_id": "TRANSFORMER_SUB_ALPHA_02",
+                            "equipment_type": "Distribution Transformer",
+                            "manufacturer": "ABB",
+                            "model": "DTR-500-11KV",
+                            "capacity_kva": 500,
+                            "installation_date": "1993-03-15",
+                            "age_years": 32,
+                            "serial_number": "ABB-DTR-1993-04782"
+                          },
+                          "estimated_metrics": {
+                            "duration_hours": 10,
+                            "cost_usd": 104000,
+                            "crew_size": 6,
+                            "outage_duration_hours": 10
+                          }
+                        },
+                        "sop_references": [
+                          {
+                            "sop_id": "SOP-TR-001",
+                            "sop_name": "Transformer Failure Emergency Response Protocol",
+                            "applicability": "Primary procedure for all phases",
+                            "sections_applicable": ["All"]
+                          },
+                          {
+                            "sop_id": "SOP-EL-045",
+                            "sop_name": "High-Voltage Equipment Failure Response",
+                            "applicability": "Electrical safety and isolation procedures",
+                            "sections_applicable": ["Section 2: Isolation", "Section 5: Ground Verification"]
+                          },
+                          {
+                            "sop_id": "SOP-ENV-012",
+                            "sop_name": "Oil Spill Response and Containment",
+                            "applicability": "Environmental compliance for oil leak",
+                            "sections_applicable": ["Section 1: Containment", "Section 4: EPA Notification"]
+                          }
+                        ],
+                        "task_sequence": {
+                          "total_phases": 6,
+                          "total_tasks": 24,
+                          "phases": [
+                            {
+                              "phase_number": 1,
+                              "phase_name": "Site Preparation and Safety Setup",
+                              "estimated_duration_hours": 0.5,
+                              "tasks": [
+                                {
+                                  "task_number": "1.1",
+                                  "task_description": "Establish 50-meter safety perimeter with cones and barrier tape",
+                                  "sop_reference": "SOP-SA-008 Section 1",
+                                  "estimated_duration_minutes": 10,
+                                  "required_personnel": 2,
+                                  "safety_requirements": ["High-visibility vests", "Safety cones", "Barrier tape"]
+                                },
+                                {
+                                  "task_number": "1.2",
+                                  "task_description": "Deploy oil containment equipment around failed transformer",
+                                  "sop_reference": "SOP-ENV-012 Section 3",
+                                  "estimated_duration_minutes": 15,
+                                  "required_personnel": 2,
+                                  "equipment_needed": ["Absorbent booms", "Containment berms", "Spill kit"],
+                                  "safety_requirements": ["Oil-resistant gloves", "Chemical-resistant boots"]
+                                },
+                                {
+                                  "task_number": "1.3",
+                                  "task_description": "Verify isolation status and de-energization of transformer",
+                                  "sop_reference": "SOP-EL-045 Section 2",
+                                  "estimated_duration_minutes": 15,
+                                  "required_personnel": 2,
+                                  "required_qualifications": ["HV certification"],
+                                  "equipment_needed": ["Voltage detector", "Test equipment"],
+                                  "safety_requirements": ["Arc flash PPE Category 4", "Insulated tools"],
+                                  "critical_step": true
+                                }
+                              ]
+                            },
+                            {
+                              "phase_number": 2,
+                              "phase_name": "Failed Transformer Removal",
+                              "estimated_duration_hours": 3.5,
+                              "prerequisites": ["Phase 1 complete", "Isolation verified", "Crane on-site"],
+                              "tasks": [
+                                {
+                                  "task_number": "2.1",
+                                  "task_description": "Drain remaining transformer oil into approved containers",
+                                  "sop_reference": "SOP-TR-001 Section 6.1",
+                                  "estimated_duration_minutes": 60,
+                                  "required_personnel": 2,
+                                  "equipment_needed": ["Oil pump", "Approved storage drums"],
+                                  "environmental_requirements": ["Spill containment active", "EPA documentation"]
+                                },
+                                {
+                                  "task_number": "2.2",
+                                  "task_description": "Disconnect primary and secondary electrical connections",
+                                  "sop_reference": "SOP-TR-001 Section 6.2",
+                                  "estimated_duration_minutes": 45,
+                                  "required_personnel": 3,
+                                  "required_qualifications": ["HV certification", "Electrical tradesperson"],
+                                  "safety_requirements": ["Double verification", "Lockout/tagout"],
+                                  "critical_step": true
+                                },
+                                {
+                                  "task_number": "2.3",
+                                  "task_description": "Position crane and attach rigging to transformer",
+                                  "sop_reference": "SOP-TR-001 Section 6.3",
+                                  "estimated_duration_minutes": 30,
+                                  "required_personnel": 4,
+                                  "required_qualifications": ["Crane operator", "Rigging specialist"],
+                                  "equipment_needed": ["30-ton crane", "Lifting slings (rated)", "Spreader bar"],
+                                  "safety_requirements": ["Load calculation verified", "Exclusion zone established"]
+                                },
+                                {
+                                  "task_number": "2.4",
+                                  "task_description": "Remove mounting bolts and lift failed transformer",
+                                  "sop_reference": "SOP-TR-001 Section 6.4",
+                                  "estimated_duration_minutes": 45,
+                                  "required_personnel": 4,
+                                  "safety_requirements": ["Spotter assigned", "Communication established", "Load monitoring"],
+                                  "critical_step": true
+                                },
+                                {
+                                  "task_number": "2.5",
+                                  "task_description": "Transport failed transformer to designated disposal area",
+                                  "sop_reference": "SOP-TR-001 Section 6.5",
+                                  "estimated_duration_minutes": 30,
+                                  "required_personnel": 2,
+                                  "environmental_requirements": ["EPA disposal manifest prepared"]
+                                }
+                              ]
+                            },
+                            {
+                              "phase_number": 3,
+                              "phase_name": "Site Preparation for Replacement",
+                              "estimated_duration_hours": 1.0,
+                              "tasks": [
+                                {
+                                  "task_number": "3.1",
+                                  "task_description": "Inspect mounting pad and foundation for damage",
+                                  "estimated_duration_minutes": 20,
+                                  "required_personnel": 2
+                                },
+                                {
+                                  "task_number": "3.2",
+                                  "task_description": "Clean mounting surface and prepare connections",
+                                  "estimated_duration_minutes": 30,
+                                  "required_personnel": 2
+                                },
+                                {
+                                  "task_number": "3.3",
+                                  "task_description": "Stage replacement transformer and verify condition",
+                                  "sop_reference": "SOP-TR-001 Section 7.1",
+                                  "estimated_duration_minutes": 10,
+                                  "required_personnel": 2,
+                                  "verification_required": ["Visual inspection", "Nameplate verification", "Oil level check"]
+                                }
+                              ]
+                            },
+                            {
+                              "phase_number": 4,
+                              "phase_name": "Replacement Transformer Installation",
+                              "estimated_duration_hours": 4.0,
+                              "prerequisites": ["Phase 3 complete", "Replacement transformer verified"],
+                              "tasks": [
+                                {
+                                  "task_number": "4.1",
+                                  "task_description": "Position and lower replacement transformer onto mounting pad",
+                                  "sop_reference": "SOP-TR-001 Section 7.2",
+                                  "estimated_duration_minutes": 60,
+                                  "required_personnel": 4,
+                                  "equipment_needed": ["Crane", "Alignment tools"],
+                                  "safety_requirements": ["Precision positioning", "Spotter communication"],
+                                  "critical_step": true
+                                },
+                                {
+                                  "task_number": "4.2",
+                                  "task_description": "Secure transformer with mounting bolts (torque to spec)",
+                                  "estimated_duration_minutes": 30,
+                                  "required_personnel": 2,
+                                  "equipment_needed": ["Torque wrench", "Mounting hardware"],
+                                  "verification_required": ["Torque specification: 150 ft-lbs"]
+                                },
+                                {
+                                  "task_number": "4.3",
+                                  "task_description": "Connect primary and secondary electrical connections",
+                                  "sop_reference": "SOP-TR-001 Section 7.3",
+                                  "estimated_duration_minutes": 90,
+                                  "required_personnel": 3,
+                                  "required_qualifications": ["HV certification", "Electrical tradesperson"],
+                                  "safety_requirements": ["Connection verification", "Torque specifications"],
+                                  "critical_step": true
+                                },
+                                {
+                                  "task_number": "4.4",
+                                  "task_description": "Install protective devices and instrumentation",
+                                  "estimated_duration_minutes": 45,
+                                  "required_personnel": 2,
+                                  "verification_required": ["Relay settings", "SCADA connectivity"]
+                                },
+                                {
+                                  "task_number": "4.5",
+                                  "task_description": "Fill transformer with insulating oil to proper level",
+                                  "sop_reference": "SOP-TR-001 Section 7.4",
+                                  "estimated_duration_minutes": 45,
+                                  "required_personnel": 2,
+                                  "materials_needed": ["220 gallons mineral insulating oil"],
+                                  "verification_required": ["Oil level gauge reading", "No leaks detected"]
+                                }
+                              ]
+                            },
+                            {
+                              "phase_number": 5,
+                              "phase_name": "Testing and Commissioning",
+                              "estimated_duration_hours": 2.0,
+                              "prerequisites": ["Phase 4 complete", "All connections secure"],
+                              "tasks": [
+                                {
+                                  "task_number": "5.1",
+                                  "task_description": "Perform insulation resistance (megger) testing",
+                                  "sop_reference": "SOP-TR-001 Section 8.1",
+                                  "estimated_duration_minutes": 30,
+                                  "required_personnel": 2,
+                                  "equipment_needed": ["Megohmmeter"],
+                                  "acceptance_criteria": [">500 MΩ insulation resistance"],
+                                  "critical_step": true
+                                },
+                                {
+                                  "task_number": "5.2",
+                                  "task_description": "Conduct turns ratio test",
+                                  "estimated_duration_minutes": 20,
+                                  "required_personnel": 2,
+                                  "equipment_needed": ["Turns ratio tester"],
+                                  "acceptance_criteria": ["Within ±0.5% of nameplate ratio"]
+                                },
+                                {
+                                  "task_number": "5.3",
+                                  "task_description": "Perform protective relay functional test",
+                                  "estimated_duration_minutes": 30,
+                                  "required_personnel": 2,
+                                  "required_qualifications": ["Protection specialist"],
+                                  "acceptance_criteria": ["All protective relays operate correctly"]
+                                },
+                                {
+                                  "task_number": "5.4",
+                                  "task_description": "Energize transformer and verify voltage regulation",
+                                  "sop_reference": "SOP-TR-001 Section 8.2",
+                                  "estimated_duration_minutes": 30,
+                                  "required_personnel": 3,
+                                  "safety_requirements": ["Personnel at safe distance", "SCADA monitoring active"],
+                                  "acceptance_criteria": ["Voltage within ±5% of nominal"],
+                                  "critical_step": true
+                                },
+                                {
+                                  "task_number": "5.5",
+                                  "task_description": "Conduct load test with gradual load transfer",
+                                  "estimated_duration_minutes": 40,
+                                  "required_personnel": 2,
+                                  "acceptance_criteria": ["Temperature rise <10°C above ambient", "No abnormal noise or vibration"]
+                                }
+                              ]
+                            },
+                            {
+                              "phase_number": 6,
+                              "phase_name": "Service Restoration and Documentation",
+                              "estimated_duration_hours": 1.0,
+                              "tasks": [
+                                {
+                                  "task_number": "6.1",
+                                  "task_description": "Complete load transfer to restored transformer",
+                                  "estimated_duration_minutes": 20,
+                                  "required_personnel": 2,
+                                  "verification_required": ["All customers restored", "SCADA confirmation"]
+                                },
+                                {
+                                  "task_number": "6.2",
+                                  "task_description": "Remove safety perimeter and demobilize equipment",
+                                  "estimated_duration_minutes": 20,
+                                  "required_personnel": 2
+                                },
+                                {
+                                  "task_number": "6.3",
+                                  "task_description": "Complete work order documentation and test records",
+                                  "estimated_duration_minutes": 30,
+                                  "required_personnel": 1,
+                                  "documentation_required": ["Test results", "As-built drawings", "Commissioning certificate"]
+                                },
+                                {
+                                  "task_number": "6.4",
+                                  "task_description": "Submit EPA oil disposal notification and manifest",
+                                  "sop_reference": "SOP-ENV-012 Section 4",
+                                  "estimated_duration_minutes": 15,
+                                  "required_personnel": 1,
+                                  "regulatory_requirement": "EPA 40 CFR 110.6"
+                                },
+                                {
+                                  "task_number": "6.5",
+                                  "task_description": "Notify critical facilities of service restoration",
+                                  "sop_reference": "SOP-CM-003",
+                                  "estimated_duration_minutes": 15,
+                                  "required_personnel": 1,
+                                  "notification_list": ["Memorial Hospital", "City Data Center"]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "resource_requirements": {
+                          "personnel": {
+                            "total_crew_size": 6,
+                            "roles_required": [
+                              {
+                                "role": "Crew Supervisor",
+                                "quantity": 1,
+                                "qualifications": ["Supervisory certification", "HV certification"],
+                                "responsibilities": ["Overall coordination", "Safety oversight", "Quality control"]
+                              },
+                              {
+                                "role": "HV Electrician",
+                                "quantity": 3,
+                                "qualifications": ["HV certification", "Electrical tradesperson license"],
+                                "responsibilities": ["Electrical connections", "Testing", "Isolation verification"]
+                              },
+                              {
+                                "role": "Equipment Operator",
+                                "quantity": 1,
+                                "qualifications": ["Crane operator license", "Rigging certification"],
+                                "responsibilities": ["Crane operation", "Rigging", "Heavy equipment movement"]
+                              },
+                              {
+                                "role": "Environmental Technician",
+                                "quantity": 1,
+                                "qualifications": ["Hazmat certification", "Environmental compliance training"],
+                                "responsibilities": ["Oil containment", "Spill response", "EPA documentation"]
+                              }
+                            ]
+                          },
+                          "equipment": [
+                            {
+                              "equipment_type": "Heavy Crane",
+                              "specification": "30-ton capacity minimum",
+                              "quantity": 1,
+                              "duration_hours": 8,
+                              "critical": true
+                            },
+                            {
+                              "equipment_type": "Replacement Transformer",
+                              "specification": "500 kVA, 11 kV/415 V",
+                              "quantity": 1,
+                              "critical": true,
+                              "availability_status": "confirmed_in_stock"
+                            },
+                            {
+                              "equipment_type": "Testing Equipment",
+                              "specification": "Megohmmeter, TTR tester, relay test set",
+                              "quantity": 1,
+                              "critical": true
+                            },
+                            {
+                              "equipment_type": "Oil Containment System",
+                              "specification": "Booms, berms, spill kit",
+                              "quantity": 1,
+                              "critical": true
+                            }
+                          ],
+                          "materials": [
+                            {
+                              "material": "Mineral Insulating Oil",
+                              "quantity": "220 gallons",
+                              "specification": "Transformer grade",
+                              "availability_status": "in_stock"
+                            },
+                            {
+                              "material": "Mounting Hardware",
+                              "specification": "Bolts, washers, torque specs",
+                              "availability_status": "in_stock"
+                            },
+                            {
+                              "material": "Electrical Connectors",
+                              "specification": "Primary and secondary lugs",
+                              "availability_status": "in_stock"
+                            }
+                          ]
+                        },
+                        "safety_plan": {
+                          "hazard_analysis": [
+                            {
+                              "hazard": "Electrical - High Voltage (11 kV)",
+                              "risk_level": "high",
+                              "controls": ["Verified isolation", "Lockout/tagout", "Arc flash PPE", "Test before touch"],
+                              "ppe_required": ["Arc flash suit Category 4", "Insulated gloves", "Face shield"]
+                            },
+                            {
+                              "hazard": "Heavy Equipment Operation",
+                              "risk_level": "moderate",
+                              "controls": ["Certified operator", "Exclusion zone", "Spotter assigned", "Load calculations"],
+                              "ppe_required": ["Hard hat", "Steel-toe boots", "High-visibility vest"]
+                            },
+                            {
+                              "hazard": "Oil Spill / Chemical Exposure",
+                              "risk_level": "moderate",
+                              "controls": ["Containment equipment", "Spill response kit", "EPA procedures"],
+                              "ppe_required": ["Oil-resistant gloves", "Chemical-resistant boots", "Safety glasses"]
+                            }
+                          ],
+                          "safety_briefing_required": true,
+                          "job_safety_analysis_number": "JSA-TR-REPL-2025-047",
+                          "emergency_contacts": [
+                            {"role": "Site Safety Officer", "phone": "+1-555-0199"},
+                            {"role": "Operations Manager", "phone": "+1-555-0100"},
+                            {"role": "Emergency Services", "phone": "911"}
+                          ]
+                        },
+                        "compliance_requirements": {
+                          "regulatory_notifications": [
+                            {
+                              "agency": "EPA",
+                              "requirement": "Oil spill notification within 24 hours",
+                              "regulation": "40 CFR 110.6",
+                              "responsible_party": "Environmental Technician"
+                            },
+                            {
+                              "agency": "State PUC",
+                              "requirement": "Service interruption notification",
+                              "timeline": "Within 2 hours",
+                              "responsible_party": "Operations Center"
+                            }
+                          ],
+                          "documentation_required": [
+                            "Test records (insulation, turns ratio, load)",
+                            "Commissioning certificate",
+                            "EPA disposal manifest",
+                            "As-built connection diagrams",
+                            "Safety briefing attendance"
+                          ],
+                          "permits_required": [
+                            "Hot work permit (if welding needed)",
+                            "Confined space entry (not anticipated)"
+                          ]
+                        },
+                        "quality_control": {
+                          "inspection_points": [
+                            {"phase": "Installation", "checkpoint": "Torque verification", "inspector": "Crew Supervisor"},
+                            {"phase": "Testing", "checkpoint": "Test result acceptance", "inspector": "HV Electrician"},
+                            {"phase": "Commissioning", "checkpoint": "Final energization approval", "inspector": "Operations Manager"}
+                          ],
+                          "acceptance_criteria_reference": "IEEE C57.12.00 - Standard for Liquid-Immersed Distribution Transformers"
+                        }
+                      },
+                      "template_metadata": {
+                        "template_source": "SOP-TR-001 Section 6-8",
+                        "template_usage_count": 147,
+                        "template_success_rate": 0.99,
+                        "average_actual_duration_hours": 10.2,
+                        "last_revision_date": "2024-08-15",
+                        "template_custodian": "Engineering Standards Department"
+                      },
+                      "next_steps": [
+                        "Review work order for completeness",
+                        "Submit to Governor agent for compliance check",
+                        "Obtain required approvals (if any)",
+                        "Send to Scheduler agent for resource assignment",
+                        "Notify critical facilities of planned timeline"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient incident data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_data": {
+                    "summary": "Missing required incident characteristics",
+                    "value": {
+                      "error": "InsufficientDataError",
+                      "message": "Insufficient data for template selection",
+                      "details": "Missing required field: incident_characteristics.incident_type. Cannot select appropriate template without incident classification.",
+                      "timestamp": "2025-10-29T10:55:20Z",
+                      "request_id": "req_err_tmpl_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching template found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "no_template": {
+                    "summary": "No template matches incident characteristics",
+                    "value": {
+                      "error": "TemplateNotFoundError",
+                      "message": "No matching work order template found",
+                      "details": "No template in library matches incident characteristics. May require custom work order creation.",
+                      "timestamp": "2025-10-29T10:55:25Z",
+                      "request_id": "req_404_tmpl_001",
+                      "suggestions": [
+                        "Review incident classification",
+                        "Consider generic template with manual customization",
+                        "Contact engineering for new template creation"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/workorder/templates": {
+      "get": {
+        "summary": "List available work order templates",
+        "description": "Returns catalog of available work order templates with metadata, applicability criteria, and usage statistics.",
+        "operationId": "list_templates",
+        "tags": ["Template Management"],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Filter by template category",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["equipment_replacement", "repair", "inspection", "maintenance", "emergency_response"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Templates retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TemplateSelectionRequest": {
+        "type": "object",
+        "required": ["selection_id", "incident_id", "incident_characteristics"],
+        "properties": {
+          "selection_id": {
+            "type": "string",
+            "example": "TMPL-SEL-2025-10-29-0047"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-29-0047"
+          },
+          "incident_characteristics": {
+            "type": "object",
+            "required": ["incident_type"],
+            "properties": {
+              "incident_type": {"type": "string"},
+              "equipment_type": {"type": "string"},
+              "equipment_subtype": {"type": "string"},
+              "failure_mode": {"type": "string"},
+              "action_required": {"type": "string"},
+              "urgency": {"type": "string"},
+              "location": {"type": "object"},
+              "hazards": {"type": "array", "items": {"type": "string"}},
+              "customers_affected": {"type": "integer"}
+            }
+          },
+          "sop_references": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "resource_context": {
+            "type": "object",
+            "properties": {
+              "estimated_cost_usd": {"type": "number"},
+              "estimated_duration_hours": {"type": "number"},
+              "crew_size_required": {"type": "integer"}
+            }
+          },
+          "selection_options": {
+            "type": "object",
+            "properties": {
+              "auto_populate": {"type": "boolean", "default": true},
+              "include_detailed_tasks": {"type": "boolean", "default": true},
+              "include_safety_plan": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "TemplateSelectionResponse": {
+        "type": "object",
+        "required": ["selection_id", "selected_at", "template_selection", "work_order"],
+        "properties": {
+          "selection_id": {"type": "string"},
+          "selected_at": {"type": "string", "format": "date-time"},
+          "incident_id": {"type": "string"},
+          "template_selection": {
+            "type": "object",
+            "properties": {
+              "template_id": {"type": "string"},
+              "template_name": {"type": "string"},
+              "template_version": {"type": "string"},
+              "selection_confidence": {"type": "number", "format": "float"},
+              "selection_rationale": {"type": "string"}
+            }
+          },
+          "work_order": {
+            "type": "object",
+            "properties": {
+              "work_order_id": {"type": "string"},
+              "work_order_title": {"type": "string"},
+              "work_order_type": {"type": "string"},
+              "priority": {"type": "string"},
+              "status": {"type": "string"},
+              "header_information": {"type": "object"},
+              "sop_references": {"type": "array", "items": {"type": "object"}},
+              "task_sequence": {"type": "object"},
+              "resource_requirements": {"type": "object"},
+              "safety_plan": {"type": "object"},
+              "compliance_requirements": {"type": "object"}
+            }
+          },
+          "template_metadata": {"type": "object"},
+          "next_steps": {"type": "array", "items": {"type": "string"}}
+        }
+      },
+      "TemplateListResponse": {
+        "type": "object",
+        "required": ["total_templates", "templates"],
+        "properties": {
+          "total_templates": {"type": "integer"},
+          "categories": {
+            "type": "object",
+            "additionalProperties": {"type": "integer"}
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "template_id": {"type": "string"},
+                "template_name": {"type": "string"},
+                "category": {"type": "string"},
+                "description": {"type": "string"},
+                "applicability": {"type": "string"},
+                "usage_count": {"type": "integer"}
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Work Order Templates",
+      "description": "Select and populate work order templates"
+    },
+    {
+      "name": "Template Management",
+      "description": "Manage template library"
+    }
+  ]
+}

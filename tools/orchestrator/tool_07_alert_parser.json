@@ -1,0 +1,1208 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Alert Parser & Normalizer",
+    "description": "Converts incoming alerts from diverse sources (SCADA systems, IoT sensors, manual reports) into standardized normalized format. Parses raw alert data in multiple formats (JSON, XML, text), extracts key fields, classifies alert types, and produces uniform incident objects for consistent processing by AEGIS-9 Orchestrator agent.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/alert/parse": {
+      "post": {
+        "summary": "Parse and normalize raw alert",
+        "description": "Parses raw alert data from any source format (JSON, XML, text, CSV) and converts it into standardized normalized incident object. Automatically detects source system, extracts key fields, classifies alert type, assigns priority, and enriches with contextual data.",
+        "operationId": "parse_alert",
+        "tags": ["Alert Processing"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertParseRequest"
+              },
+              "examples": {
+                "scada_alert": {
+                  "summary": "SCADA system alert (JSON)",
+                  "value": {
+                    "raw_alert": {
+                      "alert_id": "SCADA_ALM_20251029_0047",
+                      "system": "SCADA_DOWNTOWN_GRID",
+                      "timestamp": "2025-10-29T00:43:15.234Z",
+                      "alarm_type": "EQUIPMENT_FAILURE",
+                      "severity": 3,
+                      "device_id": "TRANSFORMER_SUB_ALPHA_02",
+                      "parameters": {
+                        "voltage_drop": 37.5,
+                        "temperature_celsius": 95.2,
+                        "oil_pressure_psi": 12.3,
+                        "normal_oil_pressure_psi": 35.0
+                      },
+                      "location_code": "SUB-ALPHA-DT-01",
+                      "alarm_codes": ["VOLT_ANOM", "TEMP_HIGH", "OIL_PRESS_LOW"],
+                      "auto_actions_taken": ["isolation_initiated", "backup_activated"]
+                    },
+                    "source_format": "json",
+                    "source_system": "scada",
+                    "enrichment_options": {
+                      "lookup_location": true,
+                      "calculate_impact": true,
+                      "suggest_priority": true,
+                      "match_sops": true
+                    }
+                  }
+                },
+                "iot_sensor_alert": {
+                  "summary": "IoT sensor alert (XML)",
+                  "value": {
+                    "raw_alert": "<?xml version=\"1.0\"?><Alert><SensorID>IOT_SENSOR_4782</SensorID><Type>ENVIRONMENTAL</Type><Detected>2025-10-29T00:40:12Z</Detected><Location>North Distribution Hub</Location><Reading><Parameter>vibration_level</Parameter><Value>8.7</Value><Unit>mm/s</Unit><Threshold>5.0</Threshold></Reading><Status>CRITICAL</Status></Alert>",
+                    "source_format": "xml",
+                    "source_system": "iot_sensor_network",
+                    "enrichment_options": {
+                      "lookup_location": true,
+                      "calculate_impact": true,
+                      "suggest_priority": true
+                    }
+                  }
+                },
+                "manual_report": {
+                  "summary": "Manual field report (text)",
+                  "value": {
+                    "raw_alert": "URGENT: Power line down on Industrial Parkway near Main Street. Reported by field crew at 12:35 AM. Affecting approximately 2000 customers. Road blocked. Police notified. No injuries. Weather: High winds sustained 45mph. Crew ETA 15 minutes.",
+                    "source_format": "text",
+                    "source_system": "manual_report",
+                    "source_metadata": {
+                      "reported_by": "Field Crew Chief - Mike Rodriguez",
+                      "contact": "+1-555-0198",
+                      "report_method": "mobile_app"
+                    },
+                    "enrichment_options": {
+                      "extract_location": true,
+                      "extract_time": true,
+                      "calculate_impact": true,
+                      "suggest_priority": true,
+                      "match_sops": true
+                    }
+                  }
+                },
+                "csv_batch": {
+                  "summary": "Batch CSV alerts from monitoring system",
+                  "value": {
+                    "raw_alert": "alert_id,timestamp,device,status,value,threshold\nMON_001,2025-10-29T00:42:00Z,SUBSTATION_BRAVO,VOLTAGE_LOW,11.2kV,13.8kV\nMON_002,2025-10-29T00:42:15Z,BREAKER_CB_47,TRIP_COUNT_HIGH,15,10",
+                    "source_format": "csv",
+                    "source_system": "monitoring_system",
+                    "enrichment_options": {
+                      "lookup_location": true,
+                      "suggest_priority": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200":{
+            "description": "Alert parsed and normalized successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertParseResponse"
+                },
+                "examples": {
+                  "normalized_alert": {
+                    "summary": "Normalized incident object from SCADA alert",
+                    "value": {
+                      "parse_id": "PARSE-2025-10-29-0047",
+                      "status": "success",
+                      "parsed_at": "2025-10-29T00:43:16.128Z",
+                      "source_system": "scada",
+                      "source_format": "json",
+                      "original_alert_id": "SCADA_ALM_20251029_0047",
+                      "normalized_incident": {
+                        "incident_id": "INC-2025-10-29-0047",
+                        "title": "Equipment Failure - Transformer Sub Alpha 02",
+                        "description": "SCADA alarm: Equipment failure detected on Transformer Sub Alpha 02. Voltage drop 37.5%, temperature 95.2°C (critical), oil pressure 12.3 psi (65% below normal). Automatic isolation initiated.",
+                        "incident_type": "equipment_failure",
+                        "hazard_category": "electrical",
+                        "priority": "critical",
+                        "severity": "high",
+                        "detected_at": "2025-10-29T00:43:15.234Z",
+                        "reported_at": "2025-10-29T00:43:16.128Z",
+                        "detected_by": "SCADA_DOWNTOWN_GRID",
+                        "location": {
+                          "site_id": "SUB-ALPHA-DT-01",
+                          "site_name": "Downtown Substation Alpha",
+                          "facility_type": "electrical_substation",
+                          "address": "1425 Industrial Parkway, Downtown District",
+                          "coordinates": {
+                            "latitude": 40.7589,
+                            "longitude": -73.9851
+                          },
+                          "jurisdiction": "Metropolitan Area - Zone 3"
+                        },
+                        "equipment_affected": [
+                          {
+                            "equipment_id": "TRANSFORMER_SUB_ALPHA_02",
+                            "equipment_type": "transformer",
+                            "equipment_name": "Primary Transformer Unit 2",
+                            "capacity_kva": 500,
+                            "status": "failed"
+                          }
+                        ],
+                        "impact_assessment": {
+                          "customers_affected_estimate": 8500,
+                          "critical_facilities": ["Memorial Hospital", "City Data Center"],
+                          "service_disruption_level": "major",
+                          "safety_risk": "high",
+                          "environmental_risk": "medium"
+                        },
+                        "indicators": {
+                          "voltage_drop_percent": 37.5,
+                          "temperature_celsius": 95.2,
+                          "oil_pressure_psi": 12.3,
+                          "oil_pressure_normal_psi": 35.0,
+                          "alarm_codes": ["VOLT_ANOM", "TEMP_HIGH", "OIL_PRESS_LOW"]
+                        },
+                        "auto_actions_taken": [
+                          "Transformer isolation initiated",
+                          "Backup circuit activated",
+                          "SCADA alarm triggered"
+                        ],
+                        "recommended_sops": [
+                          {
+                            "sop_id": "SOP-TR-001",
+                            "title": "Transformer Failure Emergency Response Protocol",
+                            "relevance_score": 0.98,
+                            "rationale": "Direct match: Transformer failure with temperature and pressure anomalies"
+                          },
+                          {
+                            "sop_id": "SOP-EL-045",
+                            "title": "High-Voltage Equipment Failure Response",
+                            "relevance_score": 0.91,
+                            "rationale": "Supporting procedure for high-voltage equipment incidents"
+                          }
+                        ],
+                        "recommended_actions": [
+                          "Dispatch emergency response team immediately",
+                          "Conduct on-site safety assessment",
+                          "Establish safety perimeter (minimum 50 meters)",
+                          "Assess oil containment needs",
+                          "Prepare transformer replacement plan"
+                        ],
+                        "tags": ["scada_alert", "transformer_failure", "equipment_failure", "critical_priority", "auto_isolated"]
+                      },
+                      "parsing_details": {
+                        "fields_extracted": 12,
+                        "fields_enriched": 8,
+                        "confidence_score": 0.96,
+                        "parsing_time_ms": 234,
+                        "enrichment_time_ms": 678,
+                        "warnings": []
+                      },
+                      "validation": {
+                        "required_fields_present": true,
+                        "location_validated": true,
+                        "equipment_matched": true,
+                        "priority_validated": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - unable to parse alert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_format": {
+                    "summary": "Unsupported or malformed format",
+                    "value": {
+                      "error": "ParseError",
+                      "message": "Unable to parse alert data",
+                      "details": "XML parsing failed: Invalid XML structure at line 3, column 12. Expected closing tag </Alert>",
+                      "timestamp": "2025-10-29T00:43:20Z",
+                      "request_id": "req_err_alert_001",
+                      "suggestions": [
+                        "Validate XML structure before submission",
+                        "Use json format for more reliable parsing"
+                      ]
+                    }
+                  },
+                  "missing_critical_fields": {
+                    "summary": "Critical fields missing from alert",
+                    "value": {
+                      "error": "ValidationError",
+                      "message": "Missing critical fields in alert data",
+                      "details": "Required fields not found: timestamp, device_id or location. Cannot create normalized incident without minimum identifying information.",
+                      "timestamp": "2025-10-29T00:43:25Z",
+                      "request_id": "req_err_alert_002"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alert/validate": {
+      "post": {
+        "summary": "Validate alert data structure",
+        "description": "Validates raw alert data structure before parsing. Checks format compatibility, required field presence, and data integrity. Returns validation report with warnings and errors.",
+        "operationId": "validate_alert",
+        "tags": ["Alert Processing"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertValidationRequest"
+              },
+              "examples": {
+                "validation_check": {
+                  "summary": "Validate alert structure",
+                  "value": {
+                    "raw_alert": {
+                      "alert_id": "TEST_001",
+                      "system": "SCADA_TEST",
+                      "timestamp": "2025-10-29T00:43:30Z",
+                      "device_id": "DEVICE_TEST_01"
+                    },
+                    "source_format": "json",
+                    "source_system": "scada"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertValidationResponse"
+                },
+                "examples": {
+                  "validation_passed": {
+                    "summary": "Alert passes validation",
+                    "value": {
+                      "validation_id": "VAL-2025-10-29-0047",
+                      "is_valid": true,
+                      "validation_status": "passed",
+                      "timestamp": "2025-10-29T00:43:32Z",
+                      "format_check": {
+                        "status": "passed",
+                        "detected_format": "json",
+                        "parseable": true
+                      },
+                      "required_fields_check": {
+                        "status": "passed",
+                        "fields_present": ["alert_id", "system", "timestamp", "device_id"],
+                        "fields_missing": []
+                      },
+                      "data_type_check": {
+                        "status": "passed",
+                        "type_errors": []
+                      },
+                      "warnings": [
+                        {
+                          "field": "severity",
+                          "warning": "Severity field not provided",
+                          "impact": "Priority will be estimated from other fields",
+                          "suggestion": "Include severity field for accurate prioritization"
+                        }
+                      ],
+                      "errors": [],
+                      "enrichment_possible": true,
+                      "estimated_confidence": 0.85
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "Alert fails validation",
+                    "value": {
+                      "validation_id": "VAL-2025-10-29-0048",
+                      "is_valid": false,
+                      "validation_status": "failed",
+                      "timestamp": "2025-10-29T00:43:35Z",
+                      "format_check": {
+                        "status": "passed",
+                        "detected_format": "json",
+                        "parseable": true
+                      },
+                      "required_fields_check": {
+                        "status": "failed",
+                        "fields_present": ["alert_id"],
+                        "fields_missing": ["timestamp", "device_id"]
+                      },
+                      "data_type_check": {
+                        "status": "failed",
+                        "type_errors": [
+                          {
+                            "field": "severity",
+                            "expected_type": "integer or string",
+                            "actual_type": "array",
+                            "provided_value": ["high", "critical"]
+                          }
+                        ]
+                      },
+                      "warnings": [],
+                      "errors": [
+                        {
+                          "field": "timestamp",
+                          "error": "Required field missing",
+                          "severity": "critical"
+                        },
+                        {
+                          "field": "device_id",
+                          "error": "Required field missing",
+                          "severity": "critical"
+                        },
+                        {
+                          "field": "severity",
+                          "error": "Invalid data type",
+                          "severity": "error"
+                        }
+                      ],
+                      "enrichment_possible": false,
+                      "estimated_confidence": 0.0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid validation request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alert/batch": {
+      "post": {
+        "summary": "Parse multiple alerts in batch",
+        "description": "Parses and normalizes multiple alerts in a single request. Supports up to 50 alerts per batch. Returns array of normalized incidents with individual parsing status for each alert.",
+        "operationId": "parse_batch_alerts",
+        "tags": ["Alert Processing"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchAlertRequest"
+              },
+              "examples": {
+                "batch_alerts": {
+                  "summary": "Batch of 3 alerts from different sources",
+                  "value": {
+                    "alerts": [
+                      {
+                        "raw_alert": {
+                          "alert_id": "SCADA_001",
+                          "timestamp": "2025-10-29T00:43:40Z",
+                          "device_id": "TRANSFORMER_01",
+                          "alarm_type": "TEMP_HIGH",
+                          "severity": 2
+                        },
+                        "source_format": "json",
+                        "source_system": "scada"
+                      },
+                      {
+                        "raw_alert": "<?xml version=\"1.0\"?><Alert><SensorID>IOT_002</SensorID><Type>VIBRATION</Type><Detected>2025-10-29T00:43:42Z</Detected></Alert>",
+                        "source_format": "xml",
+                        "source_system": "iot_sensor_network"
+                      },
+                      {
+                        "raw_alert": "Storm damage reported on Oak Street. Multiple power lines down. Crew dispatched.",
+                        "source_format": "text",
+                        "source_system": "manual_report"
+                      }
+                    ],
+                    "processing_options": {
+                      "continue_on_error": true,
+                      "parallel_processing": true,
+                      "enrichment_options": {
+                        "lookup_location": true,
+                        "calculate_impact": true,
+                        "suggest_priority": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch processing completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchAlertResponse"
+                },
+                "examples": {
+                  "batch_success": {
+                    "summary": "Batch parsed successfully",
+                    "value": {
+                      "batch_id": "BATCH-2025-10-29-0047",
+                      "status": "completed",
+                      "total_alerts": 3,
+                      "successful": 3,
+                      "failed": 0,
+                      "timestamp": "2025-10-29T00:43:45Z",
+                      "processing_time_ms": 1247,
+                      "results": [
+                        {
+                          "index": 0,
+                          "status": "success",
+                          "incident_id": "INC-2025-10-29-0047",
+                          "parse_id": "PARSE-2025-10-29-0047",
+                          "original_alert_id": "SCADA_001",
+                          "parsing_time_ms": 412
+                        },
+                        {
+                          "index": 1,
+                          "status": "success",
+                          "incident_id": "INC-2025-10-29-0048",
+                          "parse_id": "PARSE-2025-10-29-0048",
+                          "original_alert_id": "IOT_002",
+                          "parsing_time_ms": 387
+                        },
+                        {
+                          "index": 2,
+                          "status": "success",
+                          "incident_id": "INC-2025-10-29-0049",
+                          "parse_id": "PARSE-2025-10-29-0049",
+                          "original_alert_id": null,
+                          "parsing_time_ms": 448
+                        }
+                      ],
+                      "errors": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid batch request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alert/formats": {
+      "get": {
+        "summary": "Get supported alert formats and source systems",
+        "description": "Returns list of supported alert formats, source systems, required fields, and parsing capabilities. Used to understand parser capabilities and requirements.",
+        "operationId": "get_supported_formats",
+        "tags": ["Alert Configuration"],
+        "responses": {
+          "200": {
+            "description": "Format information retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportedFormatsResponse"
+                },
+                "examples": {
+                  "formats": {
+                    "summary": "Supported formats and systems",
+                    "value": {
+                      "supported_formats": ["json", "xml", "text", "csv"],
+                      "supported_source_systems": [
+                        {
+                          "system_id": "scada",
+                          "system_name": "SCADA Monitoring Systems",
+                          "description": "Industrial control and data acquisition systems",
+                          "supported_formats": ["json", "xml"],
+                          "typical_fields": ["alert_id", "timestamp", "device_id", "alarm_type", "severity", "parameters", "location_code"],
+                          "enrichment_capabilities": ["location_lookup", "equipment_details", "impact_calculation", "sop_matching"]
+                        },
+                        {
+                          "system_id": "iot_sensor_network",
+                          "system_name": "IoT Sensor Network",
+                          "description": "Distributed IoT sensors for environmental and equipment monitoring",
+                          "supported_formats": ["json", "xml"],
+                          "typical_fields": ["sensor_id", "detected_time", "parameter", "value", "threshold", "status"],
+                          "enrichment_capabilities": ["location_lookup", "sensor_details", "trend_analysis"]
+                        },
+                        {
+                          "system_id": "manual_report",
+                          "system_name": "Manual Field Reports",
+                          "description": "Human-generated reports from field personnel",
+                          "supported_formats": ["text", "json"],
+                          "typical_fields": ["report_text", "reporter_name", "contact", "timestamp"],
+                          "enrichment_capabilities": ["nlp_extraction", "location_extraction", "entity_recognition", "priority_suggestion"]
+                        },
+                        {
+                          "system_id": "monitoring_system",
+                          "system_name": "Infrastructure Monitoring System",
+                          "description": "Automated infrastructure health monitoring",
+                          "supported_formats": ["json", "csv"],
+                          "typical_fields": ["alert_id", "timestamp", "device", "status", "value", "threshold"],
+                          "enrichment_capabilities": ["equipment_lookup", "historical_analysis"]
+                        }
+                      ],
+                      "required_fields": {
+                        "minimum": ["timestamp", "source_identifier"],
+                        "recommended": ["alert_id", "device_id", "location", "severity", "description"]
+                      },
+                      "timestamp": "2025-10-29T00:43:50Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlertParseRequest": {
+        "type": "object",
+        "required": ["raw_alert", "source_format", "source_system"],
+        "properties": {
+          "raw_alert": {
+            "description": "Raw alert data in original format (can be object, string, or array)",
+            "oneOf": [
+              {"type": "object"},
+              {"type": "string"},
+              {"type": "array"}
+            ],
+            "example": {
+              "alert_id": "SCADA_001",
+              "timestamp": "2025-10-29T00:43:15Z"
+            }
+          },
+          "source_format": {
+            "type": "string",
+            "description": "Format of raw alert data",
+            "enum": ["json", "xml", "text", "csv"],
+            "example": "json"
+          },
+          "source_system": {
+            "type": "string",
+            "description": "Source system identifier",
+            "enum": ["scada", "iot_sensor_network", "manual_report", "monitoring_system", "other"],
+            "example": "scada"
+          },
+          "source_metadata": {
+            "type": "object",
+            "description": "Additional metadata about the source",
+            "properties": {
+              "reported_by": {"type": "string"},
+              "contact": {"type": "string"},
+              "report_method": {"type": "string"}
+            }
+          },
+          "enrichment_options": {
+            "type": "object",
+            "description": "Options for data enrichment",
+            "properties": {
+              "lookup_location": {
+                "type": "boolean",
+                "default": true,
+                "description": "Lookup and enrich location details"
+              },
+              "calculate_impact": {
+                "type": "boolean",
+                "default": true,
+                "description": "Calculate estimated customer impact"
+              },
+              "suggest_priority": {
+                "type": "boolean",
+                "default": true,
+                "description": "Suggest incident priority based on analysis"
+              },
+              "match_sops": {
+                "type": "boolean",
+                "default": true,
+                "description": "Match relevant SOPs"
+              },
+              "extract_location": {
+                "type": "boolean",
+                "default": true,
+                "description": "Extract location from text (for manual reports)"
+              },
+              "extract_time": {
+                "type": "boolean",
+                "default": true,
+                "description": "Extract time from text (for manual reports)"
+              }
+            }
+          }
+        }
+      },
+      "AlertParseResponse": {
+        "type": "object",
+        "required": ["parse_id", "status", "parsed_at", "normalized_incident"],
+        "properties": {
+          "parse_id": {
+            "type": "string",
+            "description": "Unique parse operation identifier",
+            "example": "PARSE-2025-10-29-0047"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["success", "partial_success", "failed"],
+            "example": "success"
+          },
+          "parsed_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T00:43:16.128Z"
+          },
+          "source_system": {
+            "type": "string",
+            "example": "scada"
+          },
+          "source_format": {
+            "type": "string",
+            "example": "json"
+          },
+          "original_alert_id": {
+            "type": "string",
+            "description": "Original alert ID from source system",
+            "example": "SCADA_ALM_20251029_0047"
+          },
+          "normalized_incident": {
+            "$ref": "#/components/schemas/NormalizedIncident"
+          },
+          "parsing_details": {
+            "type": "object",
+            "properties": {
+              "fields_extracted": {"type": "integer"},
+              "fields_enriched": {"type": "integer"},
+              "confidence_score": {
+                "type": "number",
+                "format": "float",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "parsing_time_ms": {"type": "integer"},
+              "enrichment_time_ms": {"type": "integer"},
+              "warnings": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "validation": {
+            "type": "object",
+            "properties": {
+              "required_fields_present": {"type": "boolean"},
+              "location_validated": {"type": "boolean"},
+              "equipment_matched": {"type": "boolean"},
+              "priority_validated": {"type": "boolean"}
+            }
+          }
+        }
+      },
+      "NormalizedIncident": {
+        "type": "object",
+        "required": ["incident_id", "title", "description", "incident_type", "priority", "detected_at"],
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "pattern": "^INC-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3,4}$",
+            "example": "INC-2025-10-29-0047"
+          },
+          "title": {
+            "type": "string",
+            "example": "Equipment Failure - Transformer Sub Alpha 02"
+          },
+          "description": {
+            "type": "string",
+            "example": "SCADA alarm: Equipment failure detected..."
+          },
+          "incident_type": {
+            "type": "string",
+            "enum": ["equipment_failure", "power_outage", "storm_damage", "environmental_hazard", "safety_incident", "operational_anomaly"],
+            "example": "equipment_failure"
+          },
+          "hazard_category": {
+            "type": "string",
+            "example": "electrical"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"],
+            "example": "critical"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"],
+            "example": "high"
+          },
+          "detected_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T00:43:15.234Z"
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T00:43:16.128Z"
+          },
+          "detected_by": {
+            "type": "string",
+            "example": "SCADA_DOWNTOWN_GRID"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "site_id": {"type": "string"},
+              "site_name": {"type": "string"},
+              "facility_type": {"type": "string"},
+              "address": {"type": "string"},
+              "coordinates": {
+                "type": "object",
+                "properties": {
+                  "latitude": {"type": "number"},
+                  "longitude": {"type": "number"}
+                }
+              },
+              "jurisdiction": {"type": "string"}
+            }
+          },
+          "equipment_affected": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "equipment_id": {"type": "string"},
+                "equipment_type": {"type": "string"},
+                "equipment_name": {"type": "string"},
+                "capacity_kva": {"type": "integer"},
+                "status": {"type": "string"}
+              }
+            }
+          },
+          "impact_assessment": {
+            "type": "object",
+            "properties": {
+              "customers_affected_estimate": {"type": "integer"},
+              "critical_facilities": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "service_disruption_level": {"type": "string"},
+              "safety_risk": {"type": "string"},
+              "environmental_risk": {"type": "string"}
+            }
+          },
+          "indicators": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "auto_actions_taken": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "recommended_sops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sop_id": {"type": "string"},
+                "title": {"type": "string"},
+                "relevance_score": {"type": "number", "format": "float"},
+                "rationale": {"type": "string"}
+              }
+            }
+          },
+          "recommended_actions": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "tags": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      },
+      "AlertValidationRequest": {
+        "type": "object",
+        "required": ["raw_alert", "source_format", "source_system"],
+        "properties": {
+          "raw_alert": {
+            "oneOf": [
+              {"type": "object"},
+              {"type": "string"}
+            ]
+          },
+          "source_format": {
+            "type": "string",
+            "enum": ["json", "xml", "text", "csv"]
+          },
+          "source_system": {
+            "type": "string"
+          }
+        }
+      },
+      "AlertValidationResponse": {
+        "type": "object",
+        "required": ["validation_id", "is_valid", "validation_status", "timestamp"],
+        "properties": {
+          "validation_id": {"type": "string"},
+          "is_valid": {"type": "boolean"},
+          "validation_status": {
+            "type": "string",
+            "enum": ["passed", "passed_with_warnings", "failed"]
+          },
+          "timestamp": {"type": "string", "format": "date-time"},
+          "format_check": {
+            "type": "object",
+            "properties": {
+              "status": {"type": "string"},
+              "detected_format": {"type": "string"},
+              "parseable": {"type": "boolean"}
+            }
+          },
+          "required_fields_check": {
+            "type": "object",
+            "properties": {
+              "status": {"type": "string"},
+              "fields_present": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "fields_missing": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "data_type_check": {
+            "type": "object",
+            "properties": {
+              "status": {"type": "string"},
+              "type_errors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {"type": "string"},
+                    "expected_type": {"type": "string"},
+                    "actual_type": {"type": "string"},
+                    "provided_value": {}
+                  }
+                }
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {"type": "string"},
+                "warning": {"type": "string"},
+                "impact": {"type": "string"},
+                "suggestion": {"type": "string"}
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {"type": "string"},
+                "error": {"type": "string"},
+                "severity": {"type": "string"}
+              }
+            }
+          },
+          "enrichment_possible": {"type": "boolean"},
+          "estimated_confidence": {
+            "type": "number",
+            "format": "float"
+          }
+        }
+      },
+      "BatchAlertRequest": {
+        "type": "object",
+        "required": ["alerts"],
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertParseRequest"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "processing_options": {
+            "type": "object",
+            "properties": {
+              "continue_on_error": {
+                "type": "boolean",
+                "default": true
+              },
+              "parallel_processing": {
+                "type": "boolean",
+                "default": true
+              },
+              "enrichment_options": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "BatchAlertResponse": {
+        "type": "object",
+        "required": ["batch_id", "status", "total_alerts", "successful", "failed", "timestamp"],
+        "properties": {
+          "batch_id": {"type": "string"},
+          "status": {
+            "type": "string",
+            "enum": ["completed", "partial", "failed"]
+          },
+          "total_alerts": {"type": "integer"},
+          "successful": {"type": "integer"},
+          "failed": {"type": "integer"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "processing_time_ms": {"type": "integer"},
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {"type": "integer"},
+                "status": {"type": "string"},
+                "incident_id": {"type": "string"},
+                "parse_id": {"type": "string"},
+                "original_alert_id": {"type": "string"},
+                "parsing_time_ms": {"type": "integer"},
+                "error": {"type": "string"}
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {"type": "integer"},
+                "error": {"type": "string"},
+                "details": {"type": "string"}
+              }
+            }
+          }
+        }
+      },
+      "SupportedFormatsResponse": {
+        "type": "object",
+        "required": ["supported_formats", "supported_source_systems", "timestamp"],
+        "properties": {
+          "supported_formats": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "supported_source_systems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "system_id": {"type": "string"},
+                "system_name": {"type": "string"},
+                "description": {"type": "string"},
+                "supported_formats": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "typical_fields": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "enrichment_capabilities": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "required_fields": {
+            "type": "object",
+            "properties": {
+              "minimum": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "recommended": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "timestamp": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type or code",
+            "example": "ParseError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Unable to parse alert data"
+          },
+          "details": {
+            "type": "string",
+            "description": "Additional error details",
+            "example": "XML parsing failed: Invalid XML structure"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the error occurred",
+            "example": "2025-10-29T00:43:20Z"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Unique identifier for the failed request",
+            "example": "req_err_alert_001"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Suggested remediation actions"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Alert Processing",
+      "description": "Parse, normalize, and validate alerts from multiple sources"
+    },
+    {
+      "name": "Alert Configuration",
+      "description": "Query parser capabilities and supported formats"
+    }
+  ]
+}

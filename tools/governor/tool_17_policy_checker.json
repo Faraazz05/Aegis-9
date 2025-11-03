@@ -1,0 +1,797 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Policy Compliance Checker",
+    "description": "Verifies proposed actions comply with organizational policies, regulations, and approval requirements. Checks actions against comprehensive policy database covering safety protocols, financial thresholds, environmental regulations, operational procedures, and authorization requirements. Prevents policy violations and enforces approval gates before action execution. Returns compliance status (PASS/FAIL/REQUIRES_APPROVAL) with detailed violations, warnings, and required approvals. Used by AEGIS-9 Governor agent for governance and compliance enforcement.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/compliance/check": {
+      "post": {
+        "summary": "Check action compliance",
+        "description": "Verifies proposed action against applicable policies and regulations. Evaluates financial thresholds, safety requirements, environmental regulations, authorization levels, and procedural compliance. Returns comprehensive compliance status with violations, warnings, required approvals, and remediation guidance.",
+        "operationId": "check_compliance",
+        "tags": ["Compliance Check"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplianceCheckRequest"
+              },
+              "examples": {
+                "transformer_replacement_check": {
+                  "summary": "Compliance check for transformer replacement",
+                  "value": {
+                    "check_id": "COMP-2025-10-29-0047",
+                    "incident_id": "INC-2025-10-29-0047",
+                    "requesting_agent": "planner_003",
+                    "proposed_action": {
+                      "action_id": "ACT-2025-10-29-0047",
+                      "action_type": "equipment_replacement",
+                      "action_description": "Replace failed 500 kVA transformer at Downtown Substation Alpha with new unit",
+                      "action_category": "capital_expenditure",
+                      "urgency": "critical",
+                      "estimated_cost_usd": 104000,
+                      "estimated_duration_hours": 10,
+                      "personnel_count": 10,
+                      "equipment_involved": ["Heavy crane (30-ton)", "Replacement transformer", "Environmental cleanup equipment"],
+                      "environmental_impact": {
+                        "oil_disposal": true,
+                        "oil_quantity_gallons": 150,
+                        "hazmat_involved": true,
+                        "environmental_permit_required": true
+                      },
+                      "safety_considerations": {
+                        "high_voltage_work": true,
+                        "heavy_equipment_operation": true,
+                        "confined_space": false,
+                        "working_at_height": false
+                      },
+                      "customer_impact": {
+                        "customers_affected": 8547,
+                        "critical_facilities": ["Memorial Hospital", "City Data Center"],
+                        "outage_duration_hours": 10
+                      },
+                      "proposed_by": "planner_003",
+                      "timestamp": "2025-10-29T01:05:47Z"
+                    },
+                    "applicable_policies": [
+                      "POL-FIN-001",
+                      "POL-SAF-012",
+                      "POL-ENV-003",
+                      "POL-OPS-025"
+                    ],
+                    "check_options": {
+                      "comprehensive_check": true,
+                      "include_warnings": true,
+                      "suggest_remediation": true
+                    }
+                  }
+                },
+                "emergency_procurement_check": {
+                  "summary": "Compliance check for emergency procurement",
+                  "value": {
+                    "check_id": "COMP-2025-10-29-0048",
+                    "incident_id": "INC-2025-10-29-0048",
+                    "requesting_agent": "supply_005",
+                    "proposed_action": {
+                      "action_id": "ACT-2025-10-29-0048",
+                      "action_type": "emergency_procurement",
+                      "action_description": "Emergency purchase of backup generator ($45K) for hospital during extended outage",
+                      "estimated_cost_usd": 45000,
+                      "urgency": "immediate",
+                      "vendor": "Emergency Equipment Rentals Inc",
+                      "justification": "Hospital backup power failing, patient safety critical"
+                    },
+                    "applicable_policies": [
+                      "POL-FIN-002",
+                      "POL-PROC-008"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compliance check completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceCheckResponse"
+                },
+                "examples": {
+                  "requires_approval_result": {
+                    "summary": "Action requires approval - financial threshold",
+                    "value": {
+                      "check_id": "COMP-2025-10-29-0047",
+                      "checked_at": "2025-10-29T01:49:15.234Z",
+                      "action_id": "ACT-2025-10-29-0047",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "overall_status": "REQUIRES_APPROVAL",
+                      "compliance_score": 0.92,
+                      "can_proceed": false,
+                      "proceed_conditions": "Must obtain Operations Manager approval for capital expenditure >$100K",
+                      "policy_checks": {
+                        "total_policies_checked": 4,
+                        "policies_passed": 3,
+                        "policies_failed": 0,
+                        "policies_requiring_approval": 1,
+                        "checks": [
+                          {
+                            "policy_id": "POL-FIN-001",
+                            "policy_name": "Capital Expenditure Authorization",
+                            "policy_category": "financial",
+                            "check_status": "REQUIRES_APPROVAL",
+                            "rule_evaluated": "Capital expenditures >$100,000 require Operations Manager approval",
+                            "evaluation_result": {
+                              "threshold": 100000,
+                              "actual_value": 104000,
+                              "threshold_exceeded": true,
+                              "excess_amount": 4000
+                            },
+                            "violation_severity": null,
+                            "approval_required": true,
+                            "approver_role": "Operations Manager",
+                            "approver_name": "Sarah Chen",
+                            "approval_method": "Digital signature in incident management system",
+                            "estimated_approval_time_minutes": 30,
+                            "explanation": "Proposed action cost of $104,000 exceeds the $100,000 threshold requiring Operations Manager approval per POL-FIN-001 Section 3.2.",
+                            "remediation": "Submit approval request to Operations Manager Sarah Chen with business justification and cost breakdown. Emergency authorization available via phone during non-business hours.",
+                            "policy_reference": "POL-FIN-001 Section 3.2: Capital Equipment Procurement Thresholds",
+                            "last_updated": "2024-06-01"
+                          },
+                          {
+                            "policy_id": "POL-SAF-012",
+                            "policy_name": "High-Voltage Work Safety Requirements",
+                            "policy_category": "safety",
+                            "check_status": "PASS",
+                            "rule_evaluated": "High-voltage work requires certified crew, proper PPE, isolation verification",
+                            "evaluation_result": {
+                              "crew_certification_required": true,
+                              "crew_certification_confirmed": true,
+                              "ppe_requirements_met": true,
+                              "isolation_procedures_specified": true,
+                              "safety_plan_required": true,
+                              "safety_plan_available": true
+                            },
+                            "violation_severity": null,
+                            "approval_required": false,
+                            "explanation": "All safety requirements for high-voltage transformer work are satisfied. Certified crew assigned, proper PPE specified, isolation procedures documented per SOP-EL-045.",
+                            "policy_reference": "POL-SAF-012 Section 2: High-Voltage Equipment Safety Protocols"
+                          },
+                          {
+                            "policy_id": "POL-ENV-003",
+                            "policy_name": "Hazardous Material Handling and Disposal",
+                            "policy_category": "environmental",
+                            "check_status": "PASS",
+                            "rule_evaluated": "Transformer oil disposal requires EPA-compliant procedures and documentation",
+                            "evaluation_result": {
+                              "oil_quantity_gallons": 150,
+                              "epa_reporting_threshold_gallons": 50,
+                              "reporting_required": true,
+                              "disposal_contractor_approved": true,
+                              "disposal_contractor": "EnviroClean Hazmat Services (EPA Certified)",
+                              "manifest_required": true,
+                              "containment_plan": "documented"
+                            },
+                            "violation_severity": null,
+                            "approval_required": false,
+                            "explanation": "Environmental compliance requirements satisfied. 150-gallon oil spill exceeds EPA 50-gallon reporting threshold. Approved disposal contractor engaged. Containment plan per SOP-ENV-012.",
+                            "policy_reference": "POL-ENV-003 Section 4: Transformer Oil Disposal Requirements",
+                            "additional_requirements": [
+                              "EPA notification within 24 hours of spill (required)",
+                              "State environmental agency notification (required)",
+                              "Disposal manifest to be completed within 3 days",
+                              "Soil testing if ground contamination suspected"
+                            ]
+                          },
+                          {
+                            "policy_id": "POL-OPS-025",
+                            "policy_name": "Critical Facility Service Standards",
+                            "policy_category": "operational",
+                            "check_status": "PASS",
+                            "rule_evaluated": "Work affecting critical facilities requires backup power verification and facility notification",
+                            "evaluation_result": {
+                              "critical_facilities_affected": 2,
+                              "backup_power_verification_required": true,
+                              "backup_power_verified": true,
+                              "facility_notification_required": true,
+                              "facility_notification_planned": true,
+                              "notification_timeline": "Within 15 minutes of outage",
+                              "update_frequency": "Hourly during restoration"
+                            },
+                            "violation_severity": null,
+                            "approval_required": false,
+                            "explanation": "Critical facility requirements met. Hospital and data center backup power verified operational with adequate runtime. Notification protocols per SOP-CM-003 to be executed.",
+                            "policy_reference": "POL-OPS-025 Section 1: Critical Facility Protection Standards"
+                          }
+                        ]
+                      },
+                      "violations": {
+                        "total_violations": 0,
+                        "critical_violations": 0,
+                        "major_violations": 0,
+                        "minor_violations": 0,
+                        "violation_details": []
+                      },
+                      "warnings": {
+                        "total_warnings": 2,
+                        "warnings": [
+                          {
+                            "warning_id": "WARN-001",
+                            "severity": "medium",
+                            "category": "financial",
+                            "message": "Cost estimate ($104K) at upper boundary of similar historical projects",
+                            "context": "Historical transformer replacements average $98K (range: $89K-$112K). Current estimate within range but at 93rd percentile.",
+                            "recommendation": "Request detailed cost breakdown to justify above-average estimate. Consider competitive quote if time permits.",
+                            "policy_reference": "Best Practice: Cost Reasonableness Review"
+                          },
+                          {
+                            "warning_id": "WARN-002",
+                            "severity": "low",
+                            "category": "operational",
+                            "message": "10-hour restoration timeline longer than typical 8-hour average",
+                            "context": "Similar transformer replacements average 8 hours. 10-hour estimate includes 2-hour buffer.",
+                            "recommendation": "Acceptable with buffer for contingencies. Monitor progress and communicate any delays to critical facilities.",
+                            "policy_reference": "Best Practice: Restoration Timeline Management"
+                          }
+                        ]
+                      },
+                      "approvals_required": {
+                        "total_approvals": 1,
+                        "approvals": [
+                          {
+                            "approval_id": "APPR-2025-10-29-0047",
+                            "approval_type": "capital_expenditure",
+                            "approver_role": "Operations Manager",
+                            "approver_name": "Sarah Chen",
+                            "approver_contact": "sarah.chen@utility.example.com",
+                            "approval_threshold": "$100,000 capital expenditure limit",
+                            "estimated_time_minutes": 30,
+                            "approval_method": "Digital signature in IMS",
+                            "emergency_override": {
+                              "available": true,
+                              "procedure": "Phone approval with follow-up documentation within 2 hours",
+                              "authorized_by": "Emergency Response Protocol ERP-003"
+                            },
+                            "documentation_required": [
+                              "Business justification with cost-benefit analysis",
+                              "Detailed cost breakdown",
+                              "Alternative analysis (repair vs. replace)",
+                              "Risk assessment if action not taken"
+                            ],
+                            "status": "pending",
+                            "next_steps": "Submit approval request with required documentation via incident management system"
+                          }
+                        ]
+                      },
+                      "decision_recommendation": {
+                        "recommendation": "PROCEED_WITH_APPROVAL",
+                        "confidence": 0.92,
+                        "rationale": "Action is compliant with all safety, environmental, and operational policies. Single approval required for financial threshold. Emergency override available if immediate action needed.",
+                        "risk_assessment": "LOW - All substantive compliance requirements met. Financial approval is procedural gate, not substantive concern.",
+                        "proceed_immediately": false,
+                        "proceed_after_approval": true
+                      },
+                      "compliance_summary": {
+                        "overall_assessment": "Substantially compliant - single approval gate",
+                        "compliance_percentage": 92,
+                        "key_findings": [
+                          "All safety requirements satisfied",
+                          "Environmental compliance procedures in place",
+                          "Operational standards met",
+                          "Financial approval required (procedural, not substantive issue)"
+                        ],
+                        "action_classification": "Compliant pending approval",
+                        "estimated_delay_for_compliance": "30 minutes (approval processing time)"
+                      },
+                      "audit_trail": {
+                        "checked_by": "governor_001",
+                        "check_timestamp": "2025-10-29T01:49:15.234Z",
+                        "check_duration_ms": 287,
+                        "policies_evaluated": 4,
+                        "rules_evaluated": 12,
+                        "data_sources": ["Policy database v8.2", "Approval matrix", "Historical compliance data"],
+                        "check_version": "2.4.1"
+                      },
+                      "next_actions": [
+                        "1. Submit approval request to Operations Manager Sarah Chen",
+                        "2. Attach required documentation (cost breakdown, alternatives analysis)",
+                        "3. If emergency: Use phone approval procedure per ERP-003",
+                        "4. Once approved: Proceed with action execution",
+                        "5. Ensure EPA notification within 24 hours of oil spill"
+                      ]
+                    }
+                  },
+                  "pass_result": {
+                    "summary": "Action passes all compliance checks",
+                    "value": {
+                      "check_id": "COMP-2025-10-29-0049",
+                      "checked_at": "2025-10-29T01:49:20Z",
+                      "overall_status": "PASS",
+                      "compliance_score": 1.0,
+                      "can_proceed": true,
+                      "policy_checks": {
+                        "total_policies_checked": 2,
+                        "policies_passed": 2,
+                        "policies_failed": 0,
+                        "policies_requiring_approval": 0
+                      },
+                      "violations": {
+                        "total_violations": 0
+                      },
+                      "warnings": {
+                        "total_warnings": 0
+                      },
+                      "approvals_required": {
+                        "total_approvals": 0
+                      },
+                      "decision_recommendation": {
+                        "recommendation": "PROCEED",
+                        "confidence": 1.0,
+                        "rationale": "All compliance requirements satisfied. No approvals required. Action may proceed immediately.",
+                        "proceed_immediately": true
+                      }
+                    }
+                  },
+                  "fail_result": {
+                    "summary": "Action fails compliance - critical violation",
+                    "value": {
+                      "check_id": "COMP-2025-10-29-0050",
+                      "checked_at": "2025-10-29T01:49:25Z",
+                      "overall_status": "FAIL",
+                      "compliance_score": 0.23,
+                      "can_proceed": false,
+                      "proceed_conditions": "Critical safety violation must be remediated. Action cannot proceed until corrected.",
+                      "violations": {
+                        "total_violations": 1,
+                        "critical_violations": 1,
+                        "violation_details": [
+                          {
+                            "violation_id": "VIOL-001",
+                            "severity": "critical",
+                            "policy_id": "POL-SAF-012",
+                            "policy_name": "High-Voltage Work Safety Requirements",
+                            "violation_description": "Proposed crew does not have required high-voltage certification",
+                            "rule_violated": "All personnel performing high-voltage work must hold current HV certification (NFPA 70E qualified)",
+                            "impact": "Immediate safety risk. Work cannot proceed without certified personnel.",
+                            "remediation_required": true,
+                            "remediation_steps": [
+                              "Assign certified crew (minimum 2 HV-certified personnel)",
+                              "Verify certifications current within 3 years",
+                              "Update work order with certified crew assignment",
+                              "Resubmit for compliance check"
+                            ],
+                            "blocking": true,
+                            "policy_reference": "POL-SAF-012 Section 2.1: Personnel Qualifications"
+                          }
+                        ]
+                      },
+                      "decision_recommendation": {
+                        "recommendation": "DO_NOT_PROCEED",
+                        "confidence": 1.0,
+                        "rationale": "Critical safety violation present. Action blocked until remediated.",
+                        "proceed_immediately": false,
+                        "proceed_after_approval": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid compliance check request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_data": {
+                    "summary": "Missing required action data",
+                    "value": {
+                      "error": "InvalidRequestError",
+                      "message": "Invalid compliance check request",
+                      "details": "Missing required field: proposed_action.action_type. Cannot perform compliance check without action classification.",
+                      "timestamp": "2025-10-29T01:49:30Z",
+                      "request_id": "req_err_comp_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Policy not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "policy_not_found": {
+                    "summary": "Referenced policy does not exist",
+                    "value": {
+                      "error": "PolicyNotFoundError",
+                      "message": "Policy not found: POL-INVALID-999",
+                      "details": "Referenced policy does not exist in policy database. Check policy ID and try again.",
+                      "timestamp": "2025-10-29T01:49:35Z",
+                      "request_id": "req_404_comp_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/compliance/policies": {
+      "get": {
+        "summary": "List available policies",
+        "description": "Returns list of all policies in compliance database with metadata, categories, and applicability criteria.",
+        "operationId": "list_policies",
+        "tags": ["Policy Management"],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Filter by policy category",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["financial", "safety", "environmental", "operational", "regulatory", "procurement"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Policies retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ComplianceCheckRequest": {
+        "type": "object",
+        "required": ["check_id", "requesting_agent", "proposed_action"],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "description": "Unique compliance check identifier",
+            "example": "COMP-2025-10-29-0047"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-29-0047"
+          },
+          "requesting_agent": {
+            "type": "string",
+            "description": "Agent requesting compliance check",
+            "example": "planner_003"
+          },
+          "proposed_action": {
+            "type": "object",
+            "description": "Details of proposed action",
+            "required": ["action_id", "action_type", "action_description"],
+            "properties": {
+              "action_id": {"type": "string"},
+              "action_type": {"type": "string"},
+              "action_description": {"type": "string"},
+              "action_category": {"type": "string"},
+              "urgency": {"type": "string"},
+              "estimated_cost_usd": {"type": "number"},
+              "estimated_duration_hours": {"type": "number"},
+              "personnel_count": {"type": "integer"},
+              "equipment_involved": {"type": "array", "items": {"type": "string"}},
+              "environmental_impact": {"type": "object"},
+              "safety_considerations": {"type": "object"},
+              "customer_impact": {"type": "object"},
+              "proposed_by": {"type": "string"},
+              "timestamp": {"type": "string", "format": "date-time"}
+            }
+          },
+          "applicable_policies": {
+            "type": "array",
+            "description": "Specific policies to check (optional - auto-detected if not provided)",
+            "items": {"type": "string"}
+          },
+          "check_options": {
+            "type": "object",
+            "properties": {
+              "comprehensive_check": {"type": "boolean", "default": true},
+              "include_warnings": {"type": "boolean", "default": true},
+              "suggest_remediation": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "ComplianceCheckResponse": {
+        "type": "object",
+        "required": ["check_id", "checked_at", "overall_status", "can_proceed"],
+        "properties": {
+          "check_id": {"type": "string"},
+          "checked_at": {"type": "string", "format": "date-time"},
+          "action_id": {"type": "string"},
+          "incident_id": {"type": "string"},
+          "overall_status": {
+            "type": "string",
+            "enum": ["PASS", "FAIL", "REQUIRES_APPROVAL"],
+            "description": "PASS: Action compliant, proceed. FAIL: Critical violation, do not proceed. REQUIRES_APPROVAL: Compliant but needs authorization."
+          },
+          "compliance_score": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Overall compliance score (0-1)"
+          },
+          "can_proceed": {
+            "type": "boolean",
+            "description": "Whether action can proceed (may require approval first)"
+          },
+          "proceed_conditions": {
+            "type": "string",
+            "description": "Conditions that must be met to proceed"
+          },
+          "policy_checks": {
+            "type": "object",
+            "properties": {
+              "total_policies_checked": {"type": "integer"},
+              "policies_passed": {"type": "integer"},
+              "policies_failed": {"type": "integer"},
+              "policies_requiring_approval": {"type": "integer"},
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "policy_id": {"type": "string"},
+                    "policy_name": {"type": "string"},
+                    "policy_category": {"type": "string"},
+                    "check_status": {"type": "string"},
+                    "rule_evaluated": {"type": "string"},
+                    "evaluation_result": {"type": "object"},
+                    "violation_severity": {"type": "string"},
+                    "approval_required": {"type": "boolean"},
+                    "approver_role": {"type": "string"},
+                    "explanation": {"type": "string"},
+                    "remediation": {"type": "string"},
+                    "policy_reference": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "violations": {
+            "type": "object",
+            "properties": {
+              "total_violations": {"type": "integer"},
+              "critical_violations": {"type": "integer"},
+              "major_violations": {"type": "integer"},
+              "minor_violations": {"type": "integer"},
+              "violation_details": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "warnings": {
+            "type": "object",
+            "properties": {
+              "total_warnings": {"type": "integer"},
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "warning_id": {"type": "string"},
+                    "severity": {"type": "string"},
+                    "category": {"type": "string"},
+                    "message": {"type": "string"},
+                    "context": {"type": "string"},
+                    "recommendation": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "approvals_required": {
+            "type": "object",
+            "properties": {
+              "total_approvals": {"type": "integer"},
+              "approvals": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "approval_id": {"type": "string"},
+                    "approval_type": {"type": "string"},
+                    "approver_role": {"type": "string"},
+                    "approver_name": {"type": "string"},
+                    "approval_threshold": {"type": "string"},
+                    "estimated_time_minutes": {"type": "integer"},
+                    "approval_method": {"type": "string"},
+                    "emergency_override": {"type": "object"},
+                    "documentation_required": {"type": "array", "items": {"type": "string"}},
+                    "status": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "decision_recommendation": {
+            "type": "object",
+            "properties": {
+              "recommendation": {
+                "type": "string",
+                "enum": ["PROCEED", "PROCEED_WITH_APPROVAL", "DO_NOT_PROCEED", "REMEDIATE_THEN_RECHECK"]
+              },
+              "confidence": {"type": "number", "format": "float"},
+              "rationale": {"type": "string"},
+              "risk_assessment": {"type": "string"},
+              "proceed_immediately": {"type": "boolean"},
+              "proceed_after_approval": {"type": "boolean"}
+            }
+          },
+          "compliance_summary": {
+            "type": "object",
+            "properties": {
+              "overall_assessment": {"type": "string"},
+              "compliance_percentage": {"type": "integer"},
+              "key_findings": {"type": "array", "items": {"type": "string"}},
+              "action_classification": {"type": "string"}
+            }
+          },
+          "audit_trail": {
+            "type": "object",
+            "properties": {
+              "checked_by": {"type": "string"},
+              "check_timestamp": {"type": "string", "format": "date-time"},
+              "check_duration_ms": {"type": "integer"},
+              "policies_evaluated": {"type": "integer"},
+              "rules_evaluated": {"type": "integer"}
+            }
+          },
+          "next_actions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      },
+      "PolicyListResponse": {
+        "type": "object",
+        "required": ["total_policies", "policies"],
+        "properties": {
+          "total_policies": {"type": "integer"},
+          "categories": {
+            "type": "object",
+            "additionalProperties": {"type": "integer"}
+          },
+          "policies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "policy_id": {"type": "string"},
+                "policy_name": {"type": "string"},
+                "category": {"type": "string"},
+                "description": {"type": "string"},
+                "version": {"type": "string"},
+                "effective_date": {"type": "string", "format": "date"},
+                "last_updated": {"type": "string", "format": "date"},
+                "status": {"type": "string"}
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Compliance Check",
+      "description": "Verify action compliance against policies"
+    },
+    {
+      "name": "Policy Management",
+      "description": "Manage and query policy database"
+    }
+  ]
+}

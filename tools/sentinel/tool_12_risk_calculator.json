@@ -1,0 +1,1047 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Risk Assessment Calculator",
+    "description": "Quantifies risk levels across multiple dimensions for field assessment and incident triage by AEGIS-9 Sentinel agent. Performs objective, multi-factor risk scoring based on impact severity, time criticality, safety hazards, resource complexity, environmental factors, and cascading failure potential. Returns dimensional risk scores, aggregate risk rating, risk matrix positioning, and mitigation recommendations for informed field decision-making.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/risk/assess": {
+      "post": {
+        "summary": "Calculate comprehensive risk assessment",
+        "description": "Performs multi-dimensional risk assessment for field incidents. Calculates scores across impact severity, time criticality, safety hazards, resource complexity, environmental factors, and cascade potential. Returns dimensional scores, aggregate risk rating (LOW/MODERATE/HIGH/CRITICAL), risk matrix positioning, confidence level, and actionable mitigation recommendations.",
+        "operationId": "calculate_risk_assessment",
+        "tags": ["Risk Assessment"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskAssessmentRequest"
+              },
+              "examples": {
+                "transformer_failure_assessment": {
+                  "summary": "Risk assessment for transformer failure",
+                  "value": {
+                    "assessment_id": "RISK-2025-10-29-0047",
+                    "incident_id": "INC-2025-10-29-0047",
+                    "assessment_context": {
+                      "location": {
+                        "site_id": "SUB-ALPHA-DT-01",
+                        "site_name": "Downtown Substation Alpha",
+                        "facility_type": "electrical_substation",
+                        "urban_density": "high",
+                        "accessibility": "good"
+                      },
+                      "incident_type": "equipment_failure",
+                      "equipment_type": "transformer",
+                      "detected_at": "2025-10-29T00:43:15Z",
+                      "assessment_performed_by": "sentinel_002"
+                    },
+                    "impact_factors": {
+                      "customers_affected": 8547,
+                      "service_area_sq_km": 12.4,
+                      "critical_facilities": [
+                        {
+                          "facility_type": "hospital",
+                          "facility_name": "Memorial Hospital",
+                          "backup_power_available": true,
+                          "backup_runtime_hours": 48,
+                          "criticality_level": "essential"
+                        },
+                        {
+                          "facility_type": "data_center",
+                          "facility_name": "City Data Center",
+                          "backup_power_available": true,
+                          "backup_runtime_hours": 24,
+                          "criticality_level": "high"
+                        }
+                      ],
+                      "vulnerable_populations": {
+                        "elderly_care_facilities": 2,
+                        "medical_equipment_dependent": 45,
+                        "total_vulnerable": 47
+                      },
+                      "economic_impact": {
+                        "affected_businesses": 247,
+                        "business_district": true,
+                        "estimated_hourly_losses_usd": 52000
+                      },
+                      "infrastructure_impact": {
+                        "traffic_signals_affected": 18,
+                        "street_lighting_affected": 142,
+                        "water_pumping_affected": false,
+                        "telecommunications_affected": false
+                      }
+                    },
+                    "time_criticality": {
+                      "time_of_incident": "night",
+                      "day_of_week": "wednesday",
+                      "season": "fall",
+                      "weather_current": {
+                        "condition": "clear",
+                        "temperature_celsius": 12,
+                        "wind_speed_kmh": 15,
+                        "precipitation": false
+                      },
+                      "weather_forecast_6h": {
+                        "condition": "clear",
+                        "deterioration_expected": false
+                      },
+                      "estimated_repair_duration_hours": 8,
+                      "backup_expiration_concerns": [
+                        {
+                          "facility": "City Data Center",
+                          "backup_expires_hours": 24,
+                          "within_repair_window": true
+                        }
+                      ],
+                      "deadline_constraints": {
+                        "sla_response_time_minutes": 60,
+                        "regulatory_reporting_hours": 24,
+                        "public_safety_urgency": "medium"
+                      }
+                    },
+                    "safety_hazards": {
+                      "public_safety_threat": {
+                        "threat_level": "medium",
+                        "hazard_types": ["electrical_hazard", "oil_spill"],
+                        "exposed_personnel_count": 0,
+                        "public_access_restricted": true,
+                        "safety_perimeter_established": true,
+                        "perimeter_distance_meters": 50
+                      },
+                      "environmental_hazards": {
+                        "oil_leak": true,
+                        "oil_quantity_gallons": 150,
+                        "containment_status": "contained",
+                        "soil_contamination": false,
+                        "water_contamination_risk": "low",
+                        "air_quality_concerns": false
+                      },
+                      "electrical_hazards": {
+                        "live_voltage_present": false,
+                        "isolation_confirmed": true,
+                        "arc_flash_risk": "none",
+                        "ground_fault_potential": "low"
+                      },
+                      "structural_hazards": {
+                        "structural_damage": false,
+                        "collapse_risk": "none",
+                        "falling_debris": false
+                      },
+                      "fire_explosion_risk": {
+                        "fire_risk": "low",
+                        "explosion_risk": "none",
+                        "hazmat_present": false,
+                        "ignition_sources_controlled": true
+                      },
+                      "worker_safety": {
+                        "confined_space": false,
+                        "working_at_height": false,
+                        "heavy_equipment_operation": true,
+                        "ppe_requirements": ["standard_electrical", "oil_resistant"]
+                      }
+                    },
+                    "resource_complexity": {
+                      "specialized_skills_required": [
+                        "transformer_installation",
+                        "high_voltage_switching",
+                        "environmental_cleanup"
+                      ],
+                      "crew_size_required": 6,
+                      "specialized_equipment": [
+                        {
+                          "equipment_type": "heavy_lift_crane",
+                          "capacity_required": "30_ton",
+                          "availability": "confirmed",
+                          "mobilization_time_hours": 1.5
+                        },
+                        {
+                          "equipment_type": "oil_containment_system",
+                          "availability": "confirmed",
+                          "mobilization_time_hours": 0.5
+                        }
+                      ],
+                      "materials_required": [
+                        {
+                          "material": "replacement_transformer_500kva",
+                          "availability": "in_stock",
+                          "procurement_time_hours": 0,
+                          "cost_usd": 82000
+                        },
+                        {
+                          "material": "mineral_insulating_oil",
+                          "quantity_gallons": 220,
+                          "availability": "in_stock"
+                        }
+                      ],
+                      "logistics_complexity": {
+                        "transport_requirements": "heavy_equipment_transport",
+                        "site_access": "adequate",
+                        "staging_area_available": true,
+                        "road_closure_required": false,
+                        "traffic_management_required": false
+                      },
+                      "coordination_requirements": {
+                        "multi_agency_coordination": false,
+                        "utility_coordination": false,
+                        "emergency_services_coordination": false,
+                        "public_notification_required": true
+                      }
+                    },
+                    "cascade_potential": {
+                      "adjacent_equipment_at_risk": true,
+                      "adjacent_equipment": [
+                        "Transformer Unit 1 - same substation",
+                        "Voltage regulators - downstream"
+                      ],
+                      "system_redundancy": {
+                        "redundancy_available": true,
+                        "backup_circuits_active": true,
+                        "load_transfer_complete": true
+                      },
+                      "escalation_scenarios": [
+                        {
+                          "scenario": "Additional transformer failure during repair",
+                          "probability": "low",
+                          "impact": "critical",
+                          "mitigation": "Load monitoring and protective relays verified"
+                        },
+                        {
+                          "scenario": "Extended backup power failure at hospital",
+                          "probability": "very_low",
+                          "impact": "critical",
+                          "mitigation": "Restoration timeline well within backup capacity"
+                        }
+                      ],
+                      "dependency_analysis": {
+                        "dependent_systems": ["Street lighting", "Traffic signals"],
+                        "critical_dependencies": false
+                      }
+                    },
+                    "historical_context": {
+                      "similar_incidents_12months": 2,
+                      "location_incident_frequency": "low",
+                      "equipment_age_years": 32,
+                      "last_maintenance_date": "2024-08-15",
+                      "maintenance_history": "deferred"
+                    }
+                  }
+                },
+                "storm_damage_assessment": {
+                  "summary": "Risk assessment for storm damage",
+                  "value": {
+                    "assessment_id": "RISK-2025-10-29-0048",
+                    "incident_id": "INC-2025-10-29-0048",
+                    "assessment_context": {
+                      "incident_type": "storm_damage",
+                      "detected_at": "2025-10-29T00:15:00Z"
+                    },
+                    "impact_factors": {
+                      "customers_affected": 2340,
+                      "critical_facilities": []
+                    },
+                    "time_criticality": {
+                      "time_of_incident": "night",
+                      "weather_current": {
+                        "condition": "storm",
+                        "wind_speed_kmh": 65,
+                        "precipitation": true
+                      },
+                      "weather_forecast_6h": {
+                        "condition": "storm",
+                        "deterioration_expected": true
+                      },
+                      "estimated_repair_duration_hours": 6
+                    },
+                    "safety_hazards": {
+                      "public_safety_threat": {
+                        "threat_level": "high",
+                        "hazard_types": ["downed_powerlines", "road_hazard"],
+                        "public_access_restricted": false
+                      },
+                      "environmental_hazards": {
+                        "oil_leak": false
+                      },
+                      "electrical_hazards": {
+                        "live_voltage_present": true,
+                        "isolation_confirmed": false
+                      }
+                    },
+                    "resource_complexity": {
+                      "specialized_skills_required": ["emergency_line_work", "storm_response"],
+                      "crew_size_required": 4,
+                      "logistics_complexity": {
+                        "site_access": "difficult",
+                        "weather_restrictions": true
+                      }
+                    },
+                    "cascade_potential": {
+                      "adjacent_equipment_at_risk": false,
+                      "escalation_scenarios": [
+                        {
+                          "scenario": "Additional storm damage",
+                          "probability": "high",
+                          "impact": "high"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Risk assessment calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskAssessmentResponse"
+                },
+                "examples": {
+                  "transformer_risk_assessment": {
+                    "summary": "Comprehensive risk assessment for transformer failure",
+                    "value": {
+                      "assessment_id": "RISK-2025-10-29-0047",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "calculated_at": "2025-10-29T01:21:15.234Z",
+                      "calculated_by": "sentinel_002",
+                      "overall_risk_rating": "HIGH",
+                      "overall_risk_score": 72,
+                      "confidence_level": 0.92,
+                      "dimensional_scores": {
+                        "impact_severity": {
+                          "score": 78,
+                          "rating": "HIGH",
+                          "weight": 0.30,
+                          "weighted_contribution": 23.4,
+                          "factors": {
+                            "customer_impact": {
+                              "score": 68,
+                              "description": "8,547 customers affected - significant but manageable"
+                            },
+                            "critical_facility_impact": {
+                              "score": 85,
+                              "description": "Hospital and data center affected - adequate backup power"
+                            },
+                            "vulnerable_population_impact": {
+                              "score": 70,
+                              "description": "47 vulnerable individuals - requires monitoring"
+                            },
+                            "economic_impact": {
+                              "score": 75,
+                              "description": "Business district affected - $52K/hour estimated losses"
+                            },
+                            "infrastructure_impact": {
+                              "score": 82,
+                              "description": "Traffic signals and lighting affected - public safety concern"
+                            }
+                          },
+                          "justification": "Significant population and infrastructure impact. Critical facilities have adequate backup power reducing immediate risk."
+                        },
+                        "time_criticality": {
+                          "score": 55,
+                          "rating": "MODERATE",
+                          "weight": 0.20,
+                          "weighted_contribution": 11.0,
+                          "factors": {
+                            "urgency": {
+                              "score": 45,
+                              "description": "Night incident with 8-hour repair window - manageable timeline"
+                            },
+                            "weather_conditions": {
+                              "score": 20,
+                              "description": "Clear weather, no deterioration expected - favorable conditions"
+                            },
+                            "backup_duration": {
+                              "score": 60,
+                              "description": "Critical facilities backup adequate for repair duration"
+                            },
+                            "deadline_pressure": {
+                              "score": 65,
+                              "description": "SLA requirements achievable, regulatory deadlines manageable"
+                            }
+                          },
+                          "justification": "Adequate time window for controlled response. Weather conditions favorable. Backup power sufficient."
+                        },
+                        "safety_hazards": {
+                          "score": 42,
+                          "rating": "MODERATE",
+                          "weight": 0.25,
+                          "weighted_contribution": 10.5,
+                          "factors": {
+                            "public_safety": {
+                              "score": 45,
+                              "description": "Safety perimeter established, public access restricted"
+                            },
+                            "environmental_hazards": {
+                              "score": 35,
+                              "description": "Oil spill contained, no water/soil contamination"
+                            },
+                            "electrical_hazards": {
+                              "score": 25,
+                              "description": "Equipment isolated, no live voltage present"
+                            },
+                            "structural_hazards": {
+                              "score": 5,
+                              "description": "No structural concerns identified"
+                            },
+                            "fire_explosion_risk": {
+                              "score": 15,
+                              "description": "Low fire risk, ignition sources controlled"
+                            },
+                            "worker_safety": {
+                              "score": 55,
+                              "description": "Heavy equipment operation requires standard precautions"
+                            }
+                          },
+                          "justification": "Hazards are controlled and manageable with standard safety protocols. Oil containment successful."
+                        },
+                        "resource_complexity": {
+                          "score": 68,
+                          "rating": "MODERATE_HIGH",
+                          "weight": 0.15,
+                          "weighted_contribution": 10.2,
+                          "factors": {
+                            "skill_requirements": {
+                              "score": 75,
+                              "description": "Specialized transformer skills required - available"
+                            },
+                            "equipment_complexity": {
+                              "score": 70,
+                              "description": "Heavy crane and specialized equipment required - confirmed"
+                            },
+                            "material_availability": {
+                              "score": 15,
+                              "description": "All materials in stock, no procurement delays"
+                            },
+                            "logistics_difficulty": {
+                              "score": 40,
+                              "description": "Good site access, staging area available"
+                            },
+                            "coordination_burden": {
+                              "score": 50,
+                              "description": "Minimal inter-agency coordination needed"
+                            }
+                          },
+                          "justification": "Requires specialized resources but all confirmed available. Good logistics support."
+                        },
+                        "cascade_potential": {
+                          "score": 45,
+                          "rating": "MODERATE",
+                          "weight": 0.10,
+                          "weighted_contribution": 4.5,
+                          "factors": {
+                            "adjacent_equipment_risk": {
+                              "score": 55,
+                              "description": "Adjacent transformer monitored, redundancy active"
+                            },
+                            "system_vulnerability": {
+                              "score": 30,
+                              "description": "Backup circuits active, load transferred successfully"
+                            },
+                            "escalation_likelihood": {
+                              "score": 35,
+                              "description": "Low probability of escalation with current controls"
+                            },
+                            "dependency_chain": {
+                              "score": 50,
+                              "description": "Limited critical dependencies, mostly lighting/signals"
+                            }
+                          },
+                          "justification": "System redundancy adequate. Adjacent equipment monitored. Low escalation risk with current mitigations."
+                        }
+                      },
+                      "aggregate_calculation": {
+                        "total_weighted_score": 59.6,
+                        "normalized_score": 72,
+                        "score_range": "0-100",
+                        "calculation_method": "weighted_dimensional_aggregation",
+                        "factor_weights_applied": {
+                          "impact_severity": 0.30,
+                          "time_criticality": 0.20,
+                          "safety_hazards": 0.25,
+                          "resource_complexity": 0.15,
+                          "cascade_potential": 0.10
+                        }
+                      },
+                      "risk_matrix_position": {
+                        "probability_axis": "MODERATE",
+                        "consequence_axis": "HIGH",
+                        "matrix_quadrant": "HIGH_RISK",
+                        "risk_color": "orange",
+                        "action_urgency": "immediate_attention"
+                      },
+                      "risk_classification": {
+                        "primary_classification": "HIGH",
+                        "risk_level_numeric": 3,
+                        "risk_levels": {
+                          "1": "LOW (0-25)",
+                          "2": "MODERATE (26-50)",
+                          "3": "HIGH (51-75)",
+                          "4": "CRITICAL (76-100)"
+                        },
+                        "threshold_boundaries": {
+                          "low_moderate": 25,
+                          "moderate_high": 50,
+                          "high_critical": 75
+                        },
+                        "classification_justification": "Score 72 places incident in HIGH risk category. Significant impact and moderate complexity with adequate safety controls."
+                      },
+                      "key_risk_drivers": [
+                        {
+                          "driver": "Customer and Infrastructure Impact",
+                          "contribution_percent": 32.5,
+                          "severity": "high",
+                          "description": "8,547 customers affected plus traffic signals and lighting"
+                        },
+                        {
+                          "driver": "Critical Facility Dependency",
+                          "contribution_percent": 18.3,
+                          "severity": "high",
+                          "description": "Hospital and data center reliant on backup power"
+                        },
+                        {
+                          "driver": "Resource Specialization Requirements",
+                          "contribution_percent": 14.2,
+                          "severity": "moderate_high",
+                          "description": "Specialized crews and heavy equipment required"
+                        }
+                      ],
+                      "mitigation_recommendations": [
+                        {
+                          "priority": "IMMEDIATE",
+                          "recommendation": "Verify hospital and data center backup systems operational",
+                          "target_risk_reduction": "15%",
+                          "implementation": "Contact facility managers for backup status confirmation"
+                        },
+                        {
+                          "priority": "IMMEDIATE",
+                          "recommendation": "Deploy traffic control at affected intersections",
+                          "target_risk_reduction": "10%",
+                          "implementation": "Coordinate with police for temporary traffic management"
+                        },
+                        {
+                          "priority": "HIGH",
+                          "recommendation": "Continuous monitoring of adjacent transformer Unit 1",
+                          "target_risk_reduction": "8%",
+                          "implementation": "SCADA monitoring with alert thresholds"
+                        },
+                        {
+                          "priority": "HIGH",
+                          "recommendation": "Pre-position emergency generators as contingency",
+                          "target_risk_reduction": "12%",
+                          "implementation": "Stage generators for hospital and data center if backup power issues arise"
+                        },
+                        {
+                          "priority": "MODERATE",
+                          "recommendation": "Environmental monitoring during oil cleanup",
+                          "target_risk_reduction": "5%",
+                          "implementation": "Regular soil and drainage testing per EPA protocols"
+                        }
+                      ],
+                      "residual_risk_estimate": {
+                        "with_mitigations": 45,
+                        "residual_rating": "MODERATE",
+                        "risk_reduction_percent": 37.5,
+                        "acceptable_risk_threshold": 50,
+                        "residual_acceptable": true
+                      },
+                      "decision_support": {
+                        "proceed_recommendation": "PROCEED_WITH_CAUTION",
+                        "authorization_required": "operations_manager",
+                        "escalation_triggers": [
+                          "Hospital backup power failure",
+                          "Additional transformer failure",
+                          "Weather deterioration",
+                          "Worker injury"
+                        ],
+                        "go_no_go_assessment": "GO - proceed with enhanced monitoring and staged mitigations",
+                        "resource_authorization": "approved"
+                      },
+                      "comparison_benchmarks": {
+                        "similar_incident_avg_risk": 68,
+                        "this_incident_relative_risk": "above_average",
+                        "historical_high_risk_incidents": 23,
+                        "this_incident_percentile": 78
+                      },
+                      "confidence_assessment": {
+                        "overall_confidence": 0.92,
+                        "data_completeness": 0.96,
+                        "assessment_quality": "high",
+                        "uncertainty_factors": [
+                          "Exact repair duration may vary by ±2 hours",
+                          "Weather forecast accuracy 85% at 6-hour window"
+                        ],
+                        "confidence_drivers": [
+                          "Complete field assessment data",
+                          "Confirmed resource availability",
+                          "Historical incident database reference"
+                        ]
+                      },
+                      "validation": {
+                        "assessment_method": "AEGIS_Risk_Calculator_v2.4",
+                        "peer_review_status": "not_required",
+                        "quality_checks_passed": true,
+                        "calculation_verified": true
+                      },
+                      "metadata": {
+                        "calculation_time_ms": 287,
+                        "factors_analyzed": 42,
+                        "data_sources": ["field_assessment", "scada_data", "resource_management", "historical_database"],
+                        "revision_number": 1,
+                        "supersedes": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient data for assessment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "insufficient_data": {
+                    "summary": "Missing critical assessment data",
+                    "value": {
+                      "error": "InsufficientDataError",
+                      "message": "Insufficient data for risk assessment",
+                      "details": "Minimum required: impact_factors (customers_affected or critical_facilities) and safety_hazards. Received incomplete data.",
+                      "timestamp": "2025-10-29T01:21:20Z",
+                      "request_id": "req_err_risk_001",
+                      "suggestions": [
+                        "Provide customer impact data",
+                        "Include safety hazard assessment",
+                        "Specify time criticality factors"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/risk/matrix": {
+      "get": {
+        "summary": "Get risk matrix configuration",
+        "description": "Returns current risk assessment matrix configuration including dimensional weights, scoring thresholds, risk levels, and calculation methodology. Used for understanding risk assessment parameters.",
+        "operationId": "get_risk_matrix",
+        "tags": ["Risk Configuration"],
+        "responses": {
+          "200": {
+            "description": "Risk matrix configuration retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskMatrixResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RiskAssessmentRequest": {
+        "type": "object",
+        "required": ["assessment_id", "incident_id", "impact_factors", "safety_hazards"],
+        "properties": {
+          "assessment_id": {
+            "type": "string",
+            "description": "Unique assessment identifier",
+            "example": "RISK-2025-10-29-0047"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-29-0047"
+          },
+          "assessment_context": {
+            "type": "object",
+            "properties": {
+              "location": {"type": "object"},
+              "incident_type": {"type": "string"},
+              "equipment_type": {"type": "string"},
+              "detected_at": {"type": "string", "format": "date-time"},
+              "assessment_performed_by": {"type": "string"}
+            }
+          },
+          "impact_factors": {
+            "type": "object",
+            "description": "Impact severity factors",
+            "properties": {
+              "customers_affected": {"type": "integer"},
+              "service_area_sq_km": {"type": "number", "format": "float"},
+              "critical_facilities": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "vulnerable_populations": {"type": "object"},
+              "economic_impact": {"type": "object"},
+              "infrastructure_impact": {"type": "object"}
+            }
+          },
+          "time_criticality": {
+            "type": "object",
+            "properties": {
+              "time_of_incident": {"type": "string"},
+              "day_of_week": {"type": "string"},
+              "season": {"type": "string"},
+              "weather_current": {"type": "object"},
+              "weather_forecast_6h": {"type": "object"},
+              "estimated_repair_duration_hours": {"type": "number"},
+              "backup_expiration_concerns": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "deadline_constraints": {"type": "object"}
+            }
+          },
+          "safety_hazards": {
+            "type": "object",
+            "description": "Safety hazard assessment",
+            "properties": {
+              "public_safety_threat": {"type": "object"},
+              "environmental_hazards": {"type": "object"},
+              "electrical_hazards": {"type": "object"},
+              "structural_hazards": {"type": "object"},
+              "fire_explosion_risk": {"type": "object"},
+              "worker_safety": {"type": "object"}
+            }
+          },
+          "resource_complexity": {
+            "type": "object",
+            "properties": {
+              "specialized_skills_required": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "crew_size_required": {"type": "integer"},
+              "specialized_equipment": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "materials_required": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "logistics_complexity": {"type": "object"},
+              "coordination_requirements": {"type": "object"}
+            }
+          },
+          "cascade_potential": {
+            "type": "object",
+            "properties": {
+              "adjacent_equipment_at_risk": {"type": "boolean"},
+              "adjacent_equipment": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "system_redundancy": {"type": "object"},
+              "escalation_scenarios": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "dependency_analysis": {"type": "object"}
+            }
+          },
+          "historical_context": {
+            "type": "object",
+            "properties": {
+              "similar_incidents_12months": {"type": "integer"},
+              "location_incident_frequency": {"type": "string"},
+              "equipment_age_years": {"type": "integer"},
+              "last_maintenance_date": {"type": "string", "format": "date"},
+              "maintenance_history": {"type": "string"}
+            }
+          }
+        }
+      },
+      "RiskAssessmentResponse": {
+        "type": "object",
+        "required": ["assessment_id", "incident_id", "overall_risk_rating", "overall_risk_score", "dimensional_scores"],
+        "properties": {
+          "assessment_id": {"type": "string"},
+          "incident_id": {"type": "string"},
+          "calculated_at": {"type": "string", "format": "date-time"},
+          "calculated_by": {"type": "string"},
+          "overall_risk_rating": {
+            "type": "string",
+            "enum": ["LOW", "MODERATE", "HIGH", "CRITICAL"]
+          },
+          "overall_risk_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "confidence_level": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "dimensional_scores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "score": {"type": "integer"},
+                "rating": {"type": "string"},
+                "weight": {"type": "number", "format": "float"},
+                "weighted_contribution": {"type": "number", "format": "float"},
+                "factors": {"type": "object"},
+                "justification": {"type": "string"}
+              }
+            }
+          },
+          "aggregate_calculation": {
+            "type": "object",
+            "properties": {
+              "total_weighted_score": {"type": "number", "format": "float"},
+              "normalized_score": {"type": "integer"},
+              "score_range": {"type": "string"},
+              "calculation_method": {"type": "string"},
+              "factor_weights_applied": {"type": "object"}
+            }
+          },
+          "risk_matrix_position": {
+            "type": "object",
+            "properties": {
+              "probability_axis": {"type": "string"},
+              "consequence_axis": {"type": "string"},
+              "matrix_quadrant": {"type": "string"},
+              "risk_color": {"type": "string"},
+              "action_urgency": {"type": "string"}
+            }
+          },
+          "risk_classification": {
+            "type": "object",
+            "properties": {
+              "primary_classification": {"type": "string"},
+              "risk_level_numeric": {"type": "integer"},
+              "risk_levels": {"type": "object"},
+              "threshold_boundaries": {"type": "object"},
+              "classification_justification": {"type": "string"}
+            }
+          },
+          "key_risk_drivers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "driver": {"type": "string"},
+                "contribution_percent": {"type": "number", "format": "float"},
+                "severity": {"type": "string"},
+                "description": {"type": "string"}
+              }
+            }
+          },
+          "mitigation_recommendations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priority": {"type": "string"},
+                "recommendation": {"type": "string"},
+                "target_risk_reduction": {"type": "string"},
+                "implementation": {"type": "string"}
+              }
+            }
+          },
+          "residual_risk_estimate": {
+            "type": "object",
+            "properties": {
+              "with_mitigations": {"type": "integer"},
+              "residual_rating": {"type": "string"},
+              "risk_reduction_percent": {"type": "number", "format": "float"},
+              "acceptable_risk_threshold": {"type": "integer"},
+              "residual_acceptable": {"type": "boolean"}
+            }
+          },
+          "decision_support": {
+            "type": "object",
+            "properties": {
+              "proceed_recommendation": {"type": "string"},
+              "authorization_required": {"type": "string"},
+              "escalation_triggers": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "go_no_go_assessment": {"type": "string"},
+              "resource_authorization": {"type": "string"}
+            }
+          },
+          "comparison_benchmarks": {
+            "type": "object",
+            "properties": {
+              "similar_incident_avg_risk": {"type": "integer"},
+              "this_incident_relative_risk": {"type": "string"},
+              "historical_high_risk_incidents": {"type": "integer"},
+              "this_incident_percentile": {"type": "integer"}
+            }
+          },
+          "confidence_assessment": {
+            "type": "object",
+            "properties": {
+              "overall_confidence": {"type": "number", "format": "float"},
+              "data_completeness": {"type": "number", "format": "float"},
+              "assessment_quality": {"type": "string"},
+              "uncertainty_factors": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "confidence_drivers": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "validation": {
+            "type": "object",
+            "properties": {
+              "assessment_method": {"type": "string"},
+              "peer_review_status": {"type": "string"},
+              "quality_checks_passed": {"type": "boolean"},
+              "calculation_verified": {"type": "boolean"}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "calculation_time_ms": {"type": "integer"},
+              "factors_analyzed": {"type": "integer"},
+              "data_sources": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "revision_number": {"type": "integer"},
+              "supersedes": {"type": "string"}
+            }
+          }
+        }
+      },
+      "RiskMatrixResponse": {
+        "type": "object",
+        "required": ["matrix_version", "dimensional_weights", "risk_levels"],
+        "properties": {
+          "matrix_version": {"type": "string"},
+          "last_updated": {"type": "string", "format": "date-time"},
+          "dimensional_weights": {
+            "type": "object",
+            "additionalProperties": {"type": "number", "format": "float"}
+          },
+          "risk_levels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "min_score": {"type": "integer"},
+                "max_score": {"type": "integer"},
+                "label": {"type": "string"},
+                "color": {"type": "string"},
+                "action_required": {"type": "string"}
+              }
+            }
+          },
+          "scoring_methodology": {"type": "string"},
+          "calculation_algorithm": {"type": "string"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Risk Assessment",
+      "description": "Calculate multi-dimensional risk assessments"
+    },
+    {
+      "name": "Risk Configuration",
+      "description": "Query risk matrix and assessment configuration"
+    }
+  ]
+}

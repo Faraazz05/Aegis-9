@@ -1,0 +1,108 @@
+apiVersion: codeengine.cloud.ibm.com/v1beta1
+kind: Application
+metadata:
+  name: aegis9-app
+  namespace: aegis9
+spec:
+  replicas: 2
+  containers:
+  - name: aegis9-backend
+    image: icr.io/aegis9/backend:latest
+    port: 5000
+    env:
+    - name: FLASK_ENV
+      value: production
+    - name: DATABASE_URL
+      valueFrom:
+        secretKeyRef:
+          name: database-config
+          key: url
+    - name: WATSONX_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: watsonx-credentials
+          key: api-key
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+    livenessProbe:
+      httpGet:
+        path: /health
+        port: 5000
+      initialDelaySeconds: 30
+      periodSeconds: 10
+  - name: aegis9-frontend
+    image: icr.io/aegis9/frontend:latest
+    port: 3000
+    env:
+    - name: REACT_APP_API_URL
+      value: https://api.aegis9.example.com
+    - name: NODE_ENV
+      value: production
+    resources:
+      limits:
+        cpu: 200m
+        memory: 256Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
+  
+  imagePullSecrets:
+  - name: icr-secret
+  
+  route:
+    targetPort: 3000
+    visibility: public
+  
+  serviceAccountName: aegis9-codeengine
+
+---
+apiVersion: codeengine.cloud.ibm.com/v1beta1
+kind: Job
+metadata:
+  name: aegis9-db-migration
+  namespace: aegis9
+spec:
+  parallelism: 1
+  completions: 1
+  backoffLimit: 3
+  template:
+    spec:
+      containers:
+      - name: migration
+        image: icr.io/aegis9/migrations:latest
+        command: ["python", "migrations/run.py"]
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: database-config
+              key: url
+      restartPolicy: Never
+
+---
+apiVersion: codeengine.cloud.ibm.com/v1beta1
+kind: Function
+metadata:
+  name: aegis9-webhook-handler
+  namespace: aegis9
+spec:
+  runtime: python-3.11
+  codeLanguage: python
+  sourceURL: https://github.com/aegis9/webhook-handler/archive/main.zip
+  environmentVariables:
+  - name: BACKEND_URL
+    value: https://backend.aegis9.example.com
+  - name: SLACK_WEBHOOK
+    valueFrom:
+      secretKeyRef:
+        name: slack-credentials
+        key: webhook-url
+  scalingConfiguration:
+    maxInstances: 100
+    minInstances: 1
+    concurrency: 10

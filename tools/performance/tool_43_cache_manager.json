@@ -1,0 +1,549 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Response Cache Manager",
+    "description": "High-performance distributed caching system for frequently accessed data. Dramatically reduces latency (70-90% reduction) by caching SOP lookups, crew data, inventory catalogs, equipment specifications, and other read-heavy resources. Implements Redis-backed caching with configurable TTL (default 5 minutes), intelligent cache warming, automatic invalidation, and cache hit rate monitoring. Supports cache clustering, multi-level caching (L1 in-memory, L2 Redis), and cache-aside pattern. Used by ALL AEGIS-9 agents for performance optimization.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/cache/get": {
+      "post": {
+        "summary": "Get cached data",
+        "description": "Retrieves data from cache by key. Returns cached data if available and not expired, otherwise returns cache miss. Supports batch retrieval of multiple keys.",
+        "operationId": "get_cache",
+        "tags": ["Cache Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CacheGetRequest"
+              },
+              "examples": {
+                "get_sop": {
+                  "summary": "Get cached SOP document",
+                  "value": {
+                    "cache_keys": ["sop:SOP-ERP-001"],
+                    "namespace": "sop_documents",
+                    "include_metadata": true
+                  }
+                },
+                "batch_get_crews": {
+                  "summary": "Batch get crew data",
+                  "value": {
+                    "cache_keys": ["crew:CREW-A-3", "crew:CREW-A-5", "crew:CREW-B-2"],
+                    "namespace": "crew_data",
+                    "include_metadata": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cache lookup completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CacheGetResponse"
+                },
+                "examples": {
+                  "cache_hit": {
+                    "summary": "Cache hit - data returned",
+                    "value": {
+                      "lookup_id": "CACHE-LOOKUP-2025-10-29-0047",
+                      "looked_up_at": "2025-10-29T16:00:15.234Z",
+                      "total_keys": 1,
+                      "hits": 1,
+                      "misses": 0,
+                      "hit_rate": 1.0,
+                      "results": [
+                        {
+                          "cache_key": "sop:SOP-ERP-001",
+                          "status": "hit",
+                          "data": {
+                            "sop_id": "SOP-ERP-001",
+                            "title": "Emergency Response Planning",
+                            "version": "3.2",
+                            "effective_date": "2024-06-01",
+                            "sections": [
+                              {"section": "1.0", "title": "Purpose and Scope"},
+                              {"section": "2.0", "title": "Roles and Responsibilities"},
+                              {"section": "3.0", "title": "Incident Classification"},
+                              {"section": "4.0", "title": "Response Procedures"},
+                              {"section": "5.0", "title": "Documentation Requirements"}
+                            ],
+                            "applies_to": ["critical_incidents", "equipment_failures", "emergency_response"]
+                          },
+                          "cache_metadata": {
+                            "cached_at": "2025-10-29T15:55:15Z",
+                            "expires_at": "2025-10-29T16:00:15Z",
+                            "ttl_seconds": 300,
+                            "remaining_ttl_seconds": 0,
+                            "cache_tier": "L2_redis",
+                            "data_size_bytes": 4847,
+                            "hit_count": 247,
+                            "last_accessed": "2025-10-29T16:00:15Z"
+                          }
+                        }
+                      ],
+                      "performance": {
+                        "lookup_time_ms": 3,
+                        "network_latency_ms": 1,
+                        "deserialization_time_ms": 1,
+                        "total_time_ms": 5,
+                        "latency_reduction_vs_db_ms": 142,
+                        "latency_reduction_percentage": 96.6
+                      }
+                    }
+                  },
+                  "cache_miss": {
+                    "summary": "Cache miss - data not in cache",
+                    "value": {
+                      "lookup_id": "CACHE-LOOKUP-2025-10-29-0048",
+                      "looked_up_at": "2025-10-29T16:00:20Z",
+                      "total_keys": 1,
+                      "hits": 0,
+                      "misses": 1,
+                      "hit_rate": 0.0,
+                      "results": [
+                        {
+                          "cache_key": "crew:CREW-C-8",
+                          "status": "miss",
+                          "data": null,
+                          "miss_reason": "Key not found in cache",
+                          "recommendation": "Fetch from primary data source and cache with PUT operation"
+                        }
+                      ],
+                      "performance": {
+                        "lookup_time_ms": 2,
+                        "total_time_ms": 2
+                      }
+                    }
+                  },
+                  "batch_mixed_results": {
+                    "summary": "Batch lookup with hits and misses",
+                    "value": {
+                      "lookup_id": "CACHE-LOOKUP-2025-10-29-0049",
+                      "total_keys": 3,
+                      "hits": 2,
+                      "misses": 1,
+                      "hit_rate": 0.667,
+                      "results": [
+                        {
+                          "cache_key": "crew:CREW-A-3",
+                          "status": "hit",
+                          "data": {"crew_id": "CREW-A-3", "crew_size": 6, "supervisor": "John Anderson"}
+                        },
+                        {
+                          "cache_key": "crew:CREW-A-5",
+                          "status": "miss"
+                        },
+                        {
+                          "cache_key": "crew:CREW-B-2",
+                          "status": "hit",
+                          "data": {"crew_id": "CREW-B-2", "crew_size": 4, "supervisor": "Maria Garcia"}
+                        }
+                      ],
+                      "performance": {
+                        "lookup_time_ms": 4,
+                        "latency_reduction_percentage": 88.2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/cache/put": {
+      "post": {
+        "summary": "Store data in cache",
+        "description": "Stores data in cache with specified TTL. Supports batch storage of multiple key-value pairs. Automatically serializes complex objects.",
+        "operationId": "put_cache",
+        "tags": ["Cache Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CachePutRequest"
+              },
+              "examples": {
+                "cache_sop": {
+                  "summary": "Cache SOP document",
+                  "value": {
+                    "entries": [
+                      {
+                        "cache_key": "sop:SOP-ERP-001",
+                        "data": {
+                          "sop_id": "SOP-ERP-001",
+                          "title": "Emergency Response Planning",
+                          "version": "3.2",
+                          "content": "..."
+                        },
+                        "ttl_seconds": 300
+                      }
+                    ],
+                    "namespace": "sop_documents",
+                    "overwrite": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data cached successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CachePutResponse"
+                },
+                "examples": {
+                  "cached": {
+                    "summary": "Data cached successfully",
+                    "value": {
+                      "cache_operation_id": "CACHE-PUT-2025-10-29-0047",
+                      "cached_at": "2025-10-29T16:00:25Z",
+                      "total_entries": 1,
+                      "entries_cached": 1,
+                      "entries_failed": 0,
+                      "results": [
+                        {
+                          "cache_key": "sop:SOP-ERP-001",
+                          "status": "cached",
+                          "expires_at": "2025-10-29T16:05:25Z",
+                          "ttl_seconds": 300,
+                          "data_size_bytes": 4847,
+                          "cache_tier": "L2_redis"
+                        }
+                      ],
+                      "performance": {
+                        "serialization_time_ms": 2,
+                        "write_time_ms": 3,
+                        "total_time_ms": 5
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/cache/invalidate": {
+      "post": {
+        "summary": "Invalidate cache entries",
+        "description": "Invalidates (deletes) cache entries by key or pattern. Supports wildcard patterns for bulk invalidation.",
+        "operationId": "invalidate_cache",
+        "tags": ["Cache Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CacheInvalidateRequest"
+              },
+              "examples": {
+                "invalidate_single": {
+                  "summary": "Invalidate single cache entry",
+                  "value": {
+                    "cache_keys": ["sop:SOP-ERP-001"],
+                    "reason": "SOP updated to version 3.3"
+                  }
+                },
+                "invalidate_pattern": {
+                  "summary": "Invalidate all crew data",
+                  "value": {
+                    "cache_pattern": "crew:*",
+                    "reason": "Crew roster updated"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cache invalidated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "invalidation_id": {"type": "string"},
+                    "invalidated_at": {"type": "string", "format": "date-time"},
+                    "keys_invalidated": {"type": "integer"},
+                    "status": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/cache/stats": {
+      "get": {
+        "summary": "Get cache statistics",
+        "description": "Retrieves cache performance statistics including hit rate, memory usage, and performance metrics.",
+        "operationId": "get_cache_stats",
+        "tags": ["Cache Operations"],
+        "responses": {
+          "200": {
+            "description": "Statistics retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CacheStatsResponse"
+                },
+                "examples": {
+                  "cache_stats": {
+                    "summary": "Cache performance statistics",
+                    "value": {
+                      "stats_id": "CACHE-STATS-2025-10-29-001",
+                      "generated_at": "2025-10-29T16:00:30Z",
+                      "time_period": "last_24_hours",
+                      "overall_statistics": {
+                        "total_requests": 145782,
+                        "cache_hits": 128947,
+                        "cache_misses": 16835,
+                        "hit_rate": 0.884,
+                        "miss_rate": 0.116,
+                        "average_latency_ms": 4.2,
+                        "p95_latency_ms": 8.1,
+                        "p99_latency_ms": 12.3
+                      },
+                      "by_namespace": [
+                        {
+                          "namespace": "sop_documents",
+                          "requests": 47893,
+                          "hits": 46127,
+                          "hit_rate": 0.963,
+                          "average_latency_ms": 3.8,
+                          "total_data_size_mb": 247,
+                          "entries_count": 42
+                        },
+                        {
+                          "namespace": "crew_data",
+                          "requests": 38471,
+                          "hits": 33842,
+                          "hit_rate": 0.879,
+                          "average_latency_ms": 4.1,
+                          "total_data_size_mb": 89,
+                          "entries_count": 156
+                        },
+                        {
+                          "namespace": "inventory_catalog",
+                          "requests": 42318,
+                          "hits": 36127,
+                          "hit_rate": 0.854,
+                          "average_latency_ms": 4.7,
+                          "total_data_size_mb": 523,
+                          "entries_count": 2847
+                        },
+                        {
+                          "namespace": "equipment_specs",
+                          "requests": 17100,
+                          "hits": 12851,
+                          "hit_rate": 0.751,
+                          "average_latency_ms": 5.1,
+                          "total_data_size_mb": 178,
+                          "entries_count": 1247
+                        }
+                      ],
+                      "memory_usage": {
+                        "total_memory_mb": 1037,
+                        "used_memory_mb": 1037,
+                        "available_memory_mb": 1011,
+                        "memory_utilization_percentage": 50.6,
+                        "evictions_count": 127,
+                        "eviction_policy": "LRU"
+                      },
+                      "performance_impact": {
+                        "average_cache_latency_ms": 4.2,
+                        "average_database_latency_ms": 147,
+                        "latency_reduction_ms": 142.8,
+                        "latency_reduction_percentage": 97.1,
+                        "estimated_database_queries_avoided": 128947,
+                        "estimated_cost_savings_usd": 387
+                      },
+                      "cache_health": {
+                        "status": "healthy",
+                        "connection_status": "connected",
+                        "cluster_nodes": 3,
+                        "replication_lag_ms": 12,
+                        "last_backup": "2025-10-29T04:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CacheGetRequest": {
+        "type": "object",
+        "required": ["cache_keys"],
+        "properties": {
+          "cache_keys": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Cache keys to retrieve"
+          },
+          "namespace": {"type": "string", "description": "Cache namespace for key organization"},
+          "include_metadata": {"type": "boolean", "default": false, "description": "Include cache metadata in response"}
+        }
+      },
+      "CacheGetResponse": {
+        "type": "object",
+        "required": ["lookup_id", "looked_up_at", "total_keys", "hits", "misses", "results"],
+        "properties": {
+          "lookup_id": {"type": "string"},
+          "looked_up_at": {"type": "string", "format": "date-time"},
+          "total_keys": {"type": "integer"},
+          "hits": {"type": "integer"},
+          "misses": {"type": "integer"},
+          "hit_rate": {"type": "number"},
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cache_key": {"type": "string"},
+                "status": {"type": "string", "enum": ["hit", "miss", "expired"]},
+                "data": {"type": "object", "description": "Cached data (null if miss)"},
+                "cache_metadata": {"type": "object"},
+                "miss_reason": {"type": "string"}
+              }
+            }
+          },
+          "performance": {"type": "object"}
+        }
+      },
+      "CachePutRequest": {
+        "type": "object",
+        "required": ["entries"],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["cache_key", "data"],
+              "properties": {
+                "cache_key": {"type": "string"},
+                "data": {"type": "object"},
+                "ttl_seconds": {"type": "integer", "default": 300}
+              }
+            }
+          },
+          "namespace": {"type": "string"},
+          "overwrite": {"type": "boolean", "default": true}
+        }
+      },
+      "CachePutResponse": {
+        "type": "object",
+        "properties": {
+          "cache_operation_id": {"type": "string"},
+          "cached_at": {"type": "string", "format": "date-time"},
+          "total_entries": {"type": "integer"},
+          "entries_cached": {"type": "integer"},
+          "results": {"type": "array", "items": {"type": "object"}},
+          "performance": {"type": "object"}
+        }
+      },
+      "CacheInvalidateRequest": {
+        "type": "object",
+        "properties": {
+          "cache_keys": {"type": "array", "items": {"type": "string"}},
+          "cache_pattern": {"type": "string", "description": "Wildcard pattern for bulk invalidation"},
+          "reason": {"type": "string"}
+        }
+      },
+      "CacheStatsResponse": {
+        "type": "object",
+        "properties": {
+          "stats_id": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "overall_statistics": {"type": "object"},
+          "by_namespace": {"type": "array", "items": {"type": "object"}},
+          "memory_usage": {"type": "object"},
+          "performance_impact": {"type": "object"},
+          "cache_health": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Cache Operations", "description": "High-performance caching for latency optimization"}]
+}

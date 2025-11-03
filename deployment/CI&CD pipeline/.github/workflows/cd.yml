@@ -1,0 +1,126 @@
+name: CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    name: Deploy to Staging
+    environment: staging
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+    
+    - name: Update kubeconfig
+      run: |
+        aws eks update-kubeconfig --name aegis9-staging --region us-east-1
+    
+    - name: Deploy to Kubernetes
+      run: |
+        kubectl set image deployment/aegis9-backend \
+          aegis9-backend=icr.io/aegis9/backend:${{ github.sha }} \
+          -n aegis9 --record
+        kubectl rollout status deployment/aegis9-backend -n aegis9 --timeout=5m
+    
+    - name: Run smoke tests
+      run: |
+        chmod +x scripts/smoke_tests.sh
+        ./scripts/smoke_tests.sh https://staging-api.aegis9.example.com
+
+  deploy-production:
+    runs-on: ubuntu-latest
+    name: Deploy to Production
+    environment: production
+    needs: deploy-staging
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_PROD }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_PROD }}
+        aws-region: us-east-1
+    
+    - name: Update kubeconfig
+      run: |
+        aws eks update-kubeconfig --name aegis9-production --region us-east-1
+    
+    - name: Create backup
+      run: |
+        kubectl exec -it postgres-pod -n aegis9 -- \
+          pg_dump aegis9_prod > backup_$(date +%Y%m%d).sql
+    
+    - name: Deploy to Kubernetes
+      run: |
+        kubectl set image deployment/aegis9-backend \
+          aegis9-backend=icr.io/aegis9/backend:${{ github.sha }} \
+          -n aegis9 --record
+        kubectl set image deployment/aegis9-frontend \
+          aegis9-frontend=icr.io/aegis9/frontend:${{ github.sha }} \
+          -n aegis9 --record
+        
+        kubectl rollout status deployment/aegis9-backend -n aegis9 --timeout=5m
+        kubectl rollout status deployment/aegis9-frontend -n aegis9 --timeout=5m
+    
+    - name: Run health checks
+      run: |
+        chmod +x scripts/health_check.sh
+        ./scripts/health_check.sh https://api.aegis9.example.com
+    
+    - name: Slack notification
+      if: always()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        text: 'Aegis-9 Production Deployment ${{ job.status }}'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+        fields: |
+          repo,message,commit,author
+
+  rollback:
+    runs-on: ubuntu-latest
+    name: Rollback on Failure
+    if: failure()
+    needs: deploy-production
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_PROD }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_PROD }}
+        aws-region: us-east-1
+    
+    - name: Rollback deployment
+      run: |
+        kubectl rollout undo deployment/aegis9-backend -n aegis9
+        kubectl rollout undo deployment/aegis9-frontend -n aegis9
+        kubectl rollout status deployment/aegis9-backend -n aegis9 --timeout=5m
+    
+    - name: Alert on rollback
+      uses: 8398a7/action-slack@v3
+      with:
+        status: custom
+        custom_payload: |
+          {
+            text: '⚠️ Aegis-9 Production deployment rolled back',
+            attachments: [{
+              color: 'warning',
+              text: 'Reason: ${{ job.status }}'
+            }]
+          }
+        webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}

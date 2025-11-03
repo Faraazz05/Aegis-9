@@ -1,0 +1,1418 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Agent Handoff Coordinator",
+    "description": "Facilitates seamless work transitions between agents in the AEGIS-9 multi-agent system. Packages data payloads, logs handoff events, notifies target agents, and maintains handoff audit trail. Essential for coordinated multi-agent orchestration and workflow continuity.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/handoff/initiate": {
+      "post": {
+        "summary": "Initiate agent handoff",
+        "description": "Initiates handoff from source agent to target agent. Packages context data, validates handoff eligibility, creates audit log entry, and notifies target agent. Returns handoff confirmation with unique handoff ID for tracking.",
+        "operationId": "initiate_handoff",
+        "tags": ["Handoff Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoffRequest"
+              },
+              "examples": {
+                "orchestrator_to_sentinel": {
+                  "summary": "Orchestrator hands off to Sentinel for damage assessment",
+                  "value": {
+                    "source_agent_id": "orchestrator_001",
+                    "target_agent_id": "sentinel_002",
+                    "handoff_type": "task_delegation",
+                    "priority": "high",
+                    "context": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "task_description": "Conduct on-site damage assessment of failed transformer",
+                      "incident_type": "equipment_failure",
+                      "location": {
+                        "site_id": "SUB-ALPHA-DT-01",
+                        "site_name": "Downtown Substation Alpha"
+                      },
+                      "required_actions": [
+                        "Visual inspection of transformer damage",
+                        "Oil leakage assessment",
+                        "Safety perimeter verification",
+                        "Document findings with photos"
+                      ],
+                      "sops_applicable": ["SOP-TR-001", "SOP-EL-045"],
+                      "deadline": "2025-10-28T15:30:00Z"
+                    },
+                    "data_payload": {
+                      "incident_details": {
+                        "reported_at": "2025-10-28T14:32:15Z",
+                        "customers_affected": 8547,
+                        "isolation_completed": true
+                      },
+                      "crew_assigned": "ERC-14",
+                      "equipment_available": ["thermal_camera", "oil_test_kit"]
+                    },
+                    "expected_deliverables": [
+                      "Damage assessment report",
+                      "Safety clearance status",
+                      "Replacement equipment specifications"
+                    ],
+                    "notification_preferences": {
+                      "notify_immediately": true,
+                      "notification_channels": ["agent_queue", "email"],
+                      "escalation_minutes": 15
+                    },
+                    "metadata": {
+                      "reason": "Field assessment required before planning restoration",
+                      "urgency_level": "high",
+                      "estimated_duration_hours": 2
+                    }
+                  }
+                },
+                "sentinel_to_planner": {
+                  "summary": "Sentinel hands off to Planner for work order generation",
+                  "value": {
+                    "source_agent_id": "sentinel_002",
+                    "target_agent_id": "planner_003",
+                    "handoff_type": "sequential_workflow",
+                    "priority": "critical",
+                    "context": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "task_description": "Generate work orders for transformer replacement based on assessment findings",
+                      "assessment_completed": true
+                    },
+                    "data_payload": {
+                      "assessment_results": {
+                        "damage_severity": "complete_failure",
+                        "replacement_required": true,
+                        "transformer_specs": {
+                          "capacity_kva": 500,
+                          "voltage_primary": 13800,
+                          "voltage_secondary": 480
+                        },
+                        "estimated_work_hours": 12,
+                        "specialized_equipment_needed": ["crane", "transport_truck"]
+                      },
+                      "safety_clearances": {
+                        "oil_containment": "complete",
+                        "fire_risk": "none",
+                        "personnel_safety": "cleared"
+                      }
+                    },
+                    "expected_deliverables": [
+                      "Transformer removal work order",
+                      "Installation work order",
+                      "Testing and commissioning work order"
+                    ],
+                    "notification_preferences": {
+                      "notify_immediately": true,
+                      "notification_channels": ["agent_queue"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Handoff initiated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffResponse"
+                },
+                "examples": {
+                  "handoff_success": {
+                    "summary": "Successful handoff confirmation",
+                    "value": {
+                      "handoff_id": "HO-2025-10-28-0047",
+                      "status": "initiated",
+                      "source_agent_id": "orchestrator_001",
+                      "target_agent_id": "sentinel_002",
+                      "handoff_type": "task_delegation",
+                      "priority": "high",
+                      "initiated_at": "2025-10-28T14:38:45Z",
+                      "context_packaged": true,
+                      "data_payload_size_kb": 18.7,
+                      "notification_sent": true,
+                      "notification_channels": ["agent_queue", "email"],
+                      "target_agent_status": "notified",
+                      "expected_acknowledgment_by": "2025-10-28T14:53:45Z",
+                      "audit_log_entry_id": "LOG-2025-10-28-1247-004",
+                      "incident_id": "INC-2025-10-28-001",
+                      "tracking_url": "/handoff/HO-2025-10-28-0047",
+                      "estimated_completion": "2025-10-28T16:38:45Z",
+                      "metadata": {
+                        "handoff_chain_position": 2,
+                        "previous_handoff_id": "HO-2025-10-28-0046",
+                        "workflow_stage": "assessment"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid handoff parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_agent": {
+                    "summary": "Invalid target agent",
+                    "value": {
+                      "error": "ValidationError",
+                      "message": "Invalid target agent ID",
+                      "details": "Agent ID 'invalid_agent_999' does not exist in the system",
+                      "timestamp": "2025-10-29T00:16:00Z",
+                      "request_id": "req_err_ho_001"
+                    }
+                  },
+                  "agent_unavailable": {
+                    "summary": "Target agent unavailable",
+                    "value": {
+                      "error": "AgentUnavailableError",
+                      "message": "Target agent is currently unavailable",
+                      "details": "sentinel_002 is at maximum capacity (5 active tasks). Retry after 10 minutes or select alternative agent.",
+                      "timestamp": "2025-10-29T00:16:05Z",
+                      "request_id": "req_err_ho_002"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/handoff/{handoff_id}": {
+      "get": {
+        "summary": "Get handoff status and details",
+        "description": "Retrieves complete handoff information including current status, timeline, data payload, acknowledgment details, and completion status. Used for tracking handoff progress.",
+        "operationId": "get_handoff_status",
+        "tags": ["Handoff Tracking"],
+        "parameters": [
+          {
+            "name": "handoff_id",
+            "in": "path",
+            "description": "Unique handoff identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^HO-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$",
+              "example": "HO-2025-10-28-0047"
+            }
+          },
+          {
+            "name": "include_payload",
+            "in": "query",
+            "description": "Include full data payload in response",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "include_timeline",
+            "in": "query",
+            "description": "Include handoff timeline events",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Handoff details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffDetail"
+                },
+                "examples": {
+                  "handoff_in_progress": {
+                    "summary": "Handoff in progress",
+                    "value": {
+                      "handoff_id": "HO-2025-10-28-0047",
+                      "status": "in_progress",
+                      "source_agent": {
+                        "agent_id": "orchestrator_001",
+                        "agent_name": "Orchestrator Agent 001",
+                        "agent_type": "orchestrator"
+                      },
+                      "target_agent": {
+                        "agent_id": "sentinel_002",
+                        "agent_name": "Sentinel Agent 002",
+                        "agent_type": "sentinel"
+                      },
+                      "handoff_type": "task_delegation",
+                      "priority": "high",
+                      "incident_id": "INC-2025-10-28-001",
+                      "initiated_at": "2025-10-28T14:38:45Z",
+                      "acknowledged_at": "2025-10-28T14:39:12Z",
+                      "acknowledgment_latency_seconds": 27,
+                      "expected_completion": "2025-10-28T16:38:45Z",
+                      "context": {
+                        "task_description": "Conduct on-site damage assessment of failed transformer",
+                        "required_actions": [
+                          "Visual inspection of transformer damage",
+                          "Oil leakage assessment",
+                          "Safety perimeter verification",
+                          "Document findings with photos"
+                        ]
+                      },
+                      "progress": {
+                        "percent_complete": 65,
+                        "current_action": "Completing safety perimeter verification",
+                        "last_update": "2025-10-28T15:52:30Z"
+                      },
+                      "timeline": [
+                        {
+                          "timestamp": "2025-10-28T14:38:45Z",
+                          "event": "handoff_initiated",
+                          "actor": "orchestrator_001",
+                          "details": "Handoff request created and logged"
+                        },
+                        {
+                          "timestamp": "2025-10-28T14:38:46Z",
+                          "event": "notification_sent",
+                          "actor": "system",
+                          "details": "Target agent notified via agent_queue and email"
+                        },
+                        {
+                          "timestamp": "2025-10-28T14:39:12Z",
+                          "event": "handoff_acknowledged",
+                          "actor": "sentinel_002",
+                          "details": "Target agent acknowledged handoff and began work"
+                        },
+                        {
+                          "timestamp": "2025-10-28T15:52:30Z",
+                          "event": "progress_update",
+                          "actor": "sentinel_002",
+                          "details": "Assessment 65% complete"
+                        }
+                      ],
+                      "expected_deliverables": [
+                        "Damage assessment report",
+                        "Safety clearance status",
+                        "Replacement equipment specifications"
+                      ],
+                      "metadata": {
+                        "handoff_chain_position": 2,
+                        "previous_handoff_id": "HO-2025-10-28-0046",
+                        "workflow_stage": "assessment"
+                      }
+                    }
+                  },
+                  "handoff_completed": {
+                    "summary": "Completed handoff",
+                    "value": {
+                      "handoff_id": "HO-2025-10-28-0048",
+                      "status": "completed",
+                      "source_agent": {
+                        "agent_id": "sentinel_002",
+                        "agent_name": "Sentinel Agent 002",
+                        "agent_type": "sentinel"
+                      },
+                      "target_agent": {
+                        "agent_id": "planner_003",
+                        "agent_name": "Planner Agent 003",
+                        "agent_type": "planner"
+                      },
+                      "handoff_type": "sequential_workflow",
+                      "priority": "critical",
+                      "incident_id": "INC-2025-10-28-001",
+                      "initiated_at": "2025-10-28T15:24:15Z",
+                      "acknowledged_at": "2025-10-28T15:24:42Z",
+                      "completed_at": "2025-10-28T15:47:32Z",
+                      "total_duration_minutes": 23.28,
+                      "acknowledgment_latency_seconds": 27,
+                      "progress": {
+                        "percent_complete": 100,
+                        "current_action": "Work orders generated successfully",
+                        "last_update": "2025-10-28T15:47:32Z"
+                      },
+                      "deliverables_completed": [
+                        {
+                          "deliverable": "Transformer removal work order",
+                          "status": "completed",
+                          "reference": "WO-2025-1247-A"
+                        },
+                        {
+                          "deliverable": "Installation work order",
+                          "status": "completed",
+                          "reference": "WO-2025-1247-B"
+                        },
+                        {
+                          "deliverable": "Testing and commissioning work order",
+                          "status": "completed",
+                          "reference": "WO-2025-1247-C"
+                        }
+                      ],
+                      "next_handoff_id": "HO-2025-10-28-0049",
+                      "metadata": {
+                        "handoff_chain_position": 3,
+                        "workflow_stage": "planning_complete"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid handoff ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Handoff not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "Handoff ID does not exist",
+                    "value": {
+                      "error": "NotFoundError",
+                      "message": "Handoff not found: HO-2025-10-28-9999",
+                      "details": "The specified handoff ID does not exist in the system",
+                      "timestamp": "2025-10-29T00:16:10Z",
+                      "request_id": "req_404_ho_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/handoff/{handoff_id}/acknowledge": {
+      "post": {
+        "summary": "Acknowledge handoff receipt",
+        "description": "Target agent acknowledges receipt of handoff and confirms readiness to begin work. Updates handoff status and logs acknowledgment timestamp.",
+        "operationId": "acknowledge_handoff",
+        "tags": ["Handoff Operations"],
+        "parameters": [
+          {
+            "name": "handoff_id",
+            "in": "path",
+            "description": "Unique handoff identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^HO-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$",
+              "example": "HO-2025-10-28-0047"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoffAcknowledgment"
+              },
+              "examples": {
+                "acknowledgment": {
+                  "summary": "Target agent acknowledges handoff",
+                  "value": {
+                    "agent_id": "sentinel_002",
+                    "acknowledgment_status": "accepted",
+                    "estimated_completion_time": "2025-10-28T16:38:45Z",
+                    "notes": "Assessment crew en route. Will begin work upon arrival at 14:50.",
+                    "resource_requirements_met": true,
+                    "additional_resources_needed": []
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handoff acknowledged successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffAcknowledgmentResponse"
+                },
+                "examples": {
+                  "ack_success": {
+                    "summary": "Acknowledgment confirmation",
+                    "value": {
+                      "handoff_id": "HO-2025-10-28-0047",
+                      "acknowledgment_id": "ACK-2025-10-28-0047-001",
+                      "status": "acknowledged",
+                      "acknowledged_by": "sentinel_002",
+                      "acknowledged_at": "2025-10-28T14:39:12Z",
+                      "latency_seconds": 27,
+                      "estimated_completion_time": "2025-10-28T16:38:45Z",
+                      "source_agent_notified": true,
+                      "workflow_status": "in_progress"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid acknowledgment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "already_acknowledged": {
+                    "summary": "Handoff already acknowledged",
+                    "value": {
+                      "error": "DuplicateAcknowledgmentError",
+                      "message": "Handoff already acknowledged",
+                      "details": "This handoff was already acknowledged at 2025-10-28T14:39:12Z by sentinel_002",
+                      "timestamp": "2025-10-29T00:16:15Z",
+                      "request_id": "req_err_ho_003"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Handoff not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/handoff/{handoff_id}/complete": {
+      "post": {
+        "summary": "Mark handoff as complete",
+        "description": "Target agent marks handoff as complete after finishing assigned work. Provides deliverables, final status, and optionally triggers next handoff in workflow chain.",
+        "operationId": "complete_handoff",
+        "tags": ["Handoff Operations"],
+        "parameters": [
+          {
+            "name": "handoff_id",
+            "in": "path",
+            "description": "Unique handoff identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^HO-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$",
+              "example": "HO-2025-10-28-0047"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoffCompletion"
+              },
+              "examples": {
+                "completion": {
+                  "summary": "Complete handoff with deliverables",
+                  "value": {
+                    "agent_id": "sentinel_002",
+                    "completion_status": "success",
+                    "completion_notes": "Damage assessment completed. Transformer replacement required. All safety protocols verified.",
+                    "deliverables": [
+                      {
+                        "name": "Damage Assessment Report",
+                        "type": "document",
+                        "reference": "RPT-2025-10-28-001",
+                        "url": "/documents/RPT-2025-10-28-001.pdf"
+                      },
+                      {
+                        "name": "Safety Clearance Status",
+                        "type": "status",
+                        "reference": "SAFE-CLR-001",
+                        "value": "cleared"
+                      },
+                      {
+                        "name": "Replacement Equipment Specifications",
+                        "type": "specification",
+                        "reference": "SPEC-TRANS-500KVA",
+                        "details": {
+                          "capacity_kva": 500,
+                          "voltage_primary": 13800,
+                          "voltage_secondary": 480
+                        }
+                      }
+                    ],
+                    "next_handoff_required": true,
+                    "recommended_next_agent": "planner_003",
+                    "recommended_next_task": "Generate work orders for transformer replacement",
+                    "metadata": {
+                      "actual_duration_minutes": 74,
+                      "resources_used": ["ERC-14", "thermal_camera", "oil_test_kit"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handoff marked as complete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffCompletionResponse"
+                },
+                "examples": {
+                  "completion_success": {
+                    "summary": "Completion confirmation",
+                    "value": {
+                      "handoff_id": "HO-2025-10-28-0047",
+                      "completion_id": "CMPL-2025-10-28-0047-001",
+                      "status": "completed",
+                      "completed_by": "sentinel_002",
+                      "completed_at": "2025-10-28T15:18:33Z",
+                      "total_duration_minutes": 39.8,
+                      "deliverables_count": 3,
+                      "source_agent_notified": true,
+                      "next_handoff_initiated": true,
+                      "next_handoff_id": "HO-2025-10-28-0048",
+                      "workflow_stage": "planning_initiated"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid completion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_acknowledged": {
+                    "summary": "Handoff not yet acknowledged",
+                    "value": {
+                      "error": "InvalidStateError",
+                      "message": "Cannot complete handoff that has not been acknowledged",
+                      "details": "Handoff must be acknowledged before it can be marked as complete",
+                      "timestamp": "2025-10-29T00:16:20Z",
+                      "request_id": "req_err_ho_004"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Handoff not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/handoff/search": {
+      "post": {
+        "summary": "Search handoffs by criteria",
+        "description": "Search and filter handoffs by various criteria including status, agents, incident, date range, and priority. Returns list of matching handoffs with summary information.",
+        "operationId": "search_handoffs",
+        "tags": ["Handoff Tracking"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoffSearchRequest"
+              },
+              "examples": {
+                "active_handoffs": {
+                  "summary": "Search for active handoffs",
+                  "value": {
+                    "filters": {
+                      "status": ["initiated", "acknowledged", "in_progress"],
+                      "priority": ["critical", "high"],
+                      "incident_id": "INC-2025-10-28-001"
+                    },
+                    "sort_by": "initiated_at",
+                    "sort_order": "desc",
+                    "page": 1,
+                    "page_size": 20
+                  }
+                },
+                "agent_handoffs": {
+                  "summary": "Search handoffs by agent",
+                  "value": {
+                    "filters": {
+                      "target_agent_id": "planner_003",
+                      "status": ["initiated", "acknowledged"],
+                      "date_range": {
+                        "from": "2025-10-28T00:00:00Z",
+                        "to": "2025-10-28T23:59:59Z"
+                      }
+                    },
+                    "sort_by": "priority",
+                    "sort_order": "desc"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handoff search completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffSearchResponse"
+                },
+                "examples": {
+                  "search_results": {
+                    "summary": "List of matching handoffs",
+                    "value": {
+                      "search_id": "search_8f3e7c2a-9b1d-4f5e-8a2c-6d9e1f4b7a3c",
+                      "total_results": 4,
+                      "page": 1,
+                      "page_size": 20,
+                      "handoffs": [
+                        {
+                          "handoff_id": "HO-2025-10-28-0049",
+                          "status": "in_progress",
+                          "source_agent_id": "planner_003",
+                          "target_agent_id": "scheduler_004",
+                          "handoff_type": "sequential_workflow",
+                          "priority": "critical",
+                          "incident_id": "INC-2025-10-28-001",
+                          "initiated_at": "2025-10-28T15:50:00Z",
+                          "acknowledged_at": "2025-10-28T15:50:28Z",
+                          "progress_percent": 45
+                        },
+                        {
+                          "handoff_id": "HO-2025-10-28-0048",
+                          "status": "completed",
+                          "source_agent_id": "sentinel_002",
+                          "target_agent_id": "planner_003",
+                          "handoff_type": "sequential_workflow",
+                          "priority": "critical",
+                          "incident_id": "INC-2025-10-28-001",
+                          "initiated_at": "2025-10-28T15:24:15Z",
+                          "acknowledged_at": "2025-10-28T15:24:42Z",
+                          "completed_at": "2025-10-28T15:47:32Z"
+                        }
+                      ],
+                      "timestamp": "2025-10-29T00:16:25Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid search parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HandoffRequest": {
+        "type": "object",
+        "required": ["source_agent_id", "target_agent_id", "handoff_type", "priority", "context"],
+        "properties": {
+          "source_agent_id": {
+            "type": "string",
+            "description": "ID of agent initiating handoff",
+            "pattern": "^[a-z_]+_[0-9]{3}$",
+            "example": "orchestrator_001"
+          },
+          "target_agent_id": {
+            "type": "string",
+            "description": "ID of agent receiving handoff",
+            "pattern": "^[a-z_]+_[0-9]{3}$",
+            "example": "sentinel_002"
+          },
+          "handoff_type": {
+            "type": "string",
+            "description": "Type of handoff",
+            "enum": ["task_delegation", "sequential_workflow", "parallel_collaboration", "escalation", "information_sharing"],
+            "example": "task_delegation"
+          },
+          "priority": {
+            "type": "string",
+            "description": "Handoff priority level",
+            "enum": ["critical", "high", "medium", "low"],
+            "example": "high"
+          },
+          "context": {
+            "type": "object",
+            "description": "Handoff context information",
+            "required": ["task_description"],
+            "properties": {
+              "incident_id": {
+                "type": "string",
+                "example": "INC-2025-10-28-001"
+              },
+              "task_description": {
+                "type": "string",
+                "example": "Conduct on-site damage assessment"
+              },
+              "incident_type": {
+                "type": "string",
+                "example": "equipment_failure"
+              },
+              "location": {
+                "type": "object"
+              },
+              "required_actions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sops_applicable": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "deadline": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "data_payload": {
+            "type": "object",
+            "description": "Data to be transferred to target agent",
+            "additionalProperties": true
+          },
+          "expected_deliverables": {
+            "type": "array",
+            "description": "List of expected outputs from target agent",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notification_preferences": {
+            "type": "object",
+            "properties": {
+              "notify_immediately": {
+                "type": "boolean",
+                "default": true
+              },
+              "notification_channels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["agent_queue", "email", "sms", "webhook"]
+                }
+              },
+              "escalation_minutes": {
+                "type": "integer",
+                "description": "Minutes until escalation if not acknowledged"
+              }
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Additional metadata",
+            "additionalProperties": true
+          }
+        }
+      },
+      "HandoffResponse": {
+        "type": "object",
+        "required": ["handoff_id", "status", "source_agent_id", "target_agent_id", "initiated_at"],
+        "properties": {
+          "handoff_id": {
+            "type": "string",
+            "description": "Unique handoff identifier",
+            "example": "HO-2025-10-28-0047"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["initiated", "acknowledged", "in_progress", "completed", "failed", "cancelled"],
+            "example": "initiated"
+          },
+          "source_agent_id": {
+            "type": "string",
+            "example": "orchestrator_001"
+          },
+          "target_agent_id": {
+            "type": "string",
+            "example": "sentinel_002"
+          },
+          "handoff_type": {
+            "type": "string",
+            "example": "task_delegation"
+          },
+          "priority": {
+            "type": "string",
+            "example": "high"
+          },
+          "initiated_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-28T14:38:45Z"
+          },
+          "context_packaged": {
+            "type": "boolean",
+            "example": true
+          },
+          "data_payload_size_kb": {
+            "type": "number",
+            "format": "float",
+            "example": 18.7
+          },
+          "notification_sent": {
+            "type": "boolean",
+            "example": true
+          },
+          "notification_channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "target_agent_status": {
+            "type": "string",
+            "example": "notified"
+          },
+          "expected_acknowledgment_by": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "audit_log_entry_id": {
+            "type": "string",
+            "example": "LOG-2025-10-28-1247-004"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-28-001"
+          },
+          "tracking_url": {
+            "type": "string",
+            "example": "/handoff/HO-2025-10-28-0047"
+          },
+          "estimated_completion": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "HandoffDetail": {
+        "type": "object",
+        "required": ["handoff_id", "status", "source_agent", "target_agent", "initiated_at"],
+        "properties": {
+          "handoff_id": {
+            "type": "string",
+            "example": "HO-2025-10-28-0047"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["initiated", "acknowledged", "in_progress", "completed", "failed", "cancelled"],
+            "example": "in_progress"
+          },
+          "source_agent": {
+            "type": "object",
+            "properties": {
+              "agent_id": {"type": "string"},
+              "agent_name": {"type": "string"},
+              "agent_type": {"type": "string"}
+            }
+          },
+          "target_agent": {
+            "type": "object",
+            "properties": {
+              "agent_id": {"type": "string"},
+              "agent_name": {"type": "string"},
+              "agent_type": {"type": "string"}
+            }
+          },
+          "handoff_type": {
+            "type": "string",
+            "example": "task_delegation"
+          },
+          "priority": {
+            "type": "string",
+            "example": "high"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-28-001"
+          },
+          "initiated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "acknowledged_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "acknowledgment_latency_seconds": {
+            "type": "integer"
+          },
+          "total_duration_minutes": {
+            "type": "number",
+            "format": "float"
+          },
+          "expected_completion": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "data_payload": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "progress": {
+            "type": "object",
+            "properties": {
+              "percent_complete": {"type": "integer"},
+              "current_action": {"type": "string"},
+              "last_update": {"type": "string", "format": "date-time"}
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "timestamp": {"type": "string", "format": "date-time"},
+                "event": {"type": "string"},
+                "actor": {"type": "string"},
+                "details": {"type": "string"}
+              }
+            }
+          },
+          "expected_deliverables": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "deliverables_completed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deliverable": {"type": "string"},
+                "status": {"type": "string"},
+                "reference": {"type": "string"}
+              }
+            }
+          },
+          "next_handoff_id": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "HandoffAcknowledgment": {
+        "type": "object",
+        "required": ["agent_id", "acknowledgment_status"],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[a-z_]+_[0-9]{3}$",
+            "example": "sentinel_002"
+          },
+          "acknowledgment_status": {
+            "type": "string",
+            "enum": ["accepted", "rejected", "deferred"],
+            "example": "accepted"
+          },
+          "estimated_completion_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notes": {
+            "type": "string",
+            "example": "Assessment crew en route. Will begin work upon arrival."
+          },
+          "resource_requirements_met": {
+            "type": "boolean",
+            "default": true
+          },
+          "additional_resources_needed": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      },
+      "HandoffAcknowledgmentResponse": {
+        "type": "object",
+        "required": ["handoff_id", "status", "acknowledged_by", "acknowledged_at"],
+        "properties": {
+          "handoff_id": {"type": "string"},
+          "acknowledgment_id": {"type": "string"},
+          "status": {"type": "string"},
+          "acknowledged_by": {"type": "string"},
+          "acknowledged_at": {"type": "string", "format": "date-time"},
+          "latency_seconds": {"type": "integer"},
+          "estimated_completion_time": {"type": "string", "format": "date-time"},
+          "source_agent_notified": {"type": "boolean"},
+          "workflow_status": {"type": "string"}
+        }
+      },
+      "HandoffCompletion": {
+        "type": "object",
+        "required": ["agent_id", "completion_status"],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[a-z_]+_[0-9]{3}$"
+          },
+          "completion_status": {
+            "type": "string",
+            "enum": ["success", "partial_success", "failed"],
+            "example": "success"
+          },
+          "completion_notes": {
+            "type": "string"
+          },
+          "deliverables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "type": {"type": "string"},
+                "reference": {"type": "string"},
+                "url": {"type": "string"},
+                "value": {"type": "string"},
+                "details": {"type": "object"}
+              }
+            }
+          },
+          "next_handoff_required": {
+            "type": "boolean",
+            "default": false
+          },
+          "recommended_next_agent": {
+            "type": "string"
+          },
+          "recommended_next_task": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "HandoffCompletionResponse": {
+        "type": "object",
+        "required": ["handoff_id", "status", "completed_by", "completed_at"],
+        "properties": {
+          "handoff_id": {"type": "string"},
+          "completion_id": {"type": "string"},
+          "status": {"type": "string"},
+          "completed_by": {"type": "string"},
+          "completed_at": {"type": "string", "format": "date-time"},
+          "total_duration_minutes": {"type": "number", "format": "float"},
+          "deliverables_count": {"type": "integer"},
+          "source_agent_notified": {"type": "boolean"},
+          "next_handoff_initiated": {"type": "boolean"},
+          "next_handoff_id": {"type": "string"},
+          "workflow_stage": {"type": "string"}
+        }
+      },
+      "HandoffSearchRequest": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["initiated", "acknowledged", "in_progress", "completed", "failed", "cancelled"]
+                }
+              },
+              "priority": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["critical", "high", "medium", "low"]
+                }
+              },
+              "source_agent_id": {"type": "string"},
+              "target_agent_id": {"type": "string"},
+              "incident_id": {"type": "string"},
+              "handoff_type": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "date_range": {
+                "type": "object",
+                "properties": {
+                  "from": {"type": "string", "format": "date-time"},
+                  "to": {"type": "string", "format": "date-time"}
+                }
+              }
+            }
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["initiated_at", "priority", "status"],
+            "default": "initiated_at"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "desc"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      },
+      "HandoffSearchResponse": {
+        "type": "object",
+        "required": ["search_id", "total_results", "handoffs", "timestamp"],
+        "properties": {
+          "search_id": {"type": "string", "format": "uuid"},
+          "total_results": {"type": "integer"},
+          "page": {"type": "integer"},
+          "page_size": {"type": "integer"},
+          "handoffs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "handoff_id": {"type": "string"},
+                "status": {"type": "string"},
+                "source_agent_id": {"type": "string"},
+                "target_agent_id": {"type": "string"},
+                "handoff_type": {"type": "string"},
+                "priority": {"type": "string"},
+                "incident_id": {"type": "string"},
+                "initiated_at": {"type": "string", "format": "date-time"},
+                "acknowledged_at": {"type": "string", "format": "date-time"},
+                "completed_at": {"type": "string", "format": "date-time"},
+                "progress_percent": {"type": "integer"}
+              }
+            }
+          },
+          "timestamp": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type or code",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Invalid target agent ID"
+          },
+          "details": {
+            "type": "string",
+            "description": "Additional error details",
+            "example": "Agent ID 'invalid_agent_999' does not exist in the system"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the error occurred",
+            "example": "2025-10-29T00:16:00Z"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Unique identifier for the failed request",
+            "example": "req_err_ho_001"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Handoff Operations",
+      "description": "Initiate, acknowledge, and complete agent handoffs"
+    },
+    {
+      "name": "Handoff Tracking",
+      "description": "Track handoff status and search handoff history"
+    }
+  ]
+}

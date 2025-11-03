@@ -1,0 +1,763 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Calendar Booking System",
+    "description": "Manages crew calendar bookings and time slot reservations with conflict detection, double-booking prevention, and automated notifications. Books crew time slots for work assignments, validates availability, checks work hour compliance, and prevents scheduling conflicts. Sends notifications to crew members, supervisors, and stakeholders. Supports booking modifications, cancellations, and emergency assignments. Integrates with time tracking and payroll systems. Used by AEGIS-9 Scheduler agent for crew assignment management.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/calendar/book": {
+      "post": {
+        "summary": "Book crew time slot",
+        "description": "Reserves crew time slot for work assignment. Validates availability, checks for conflicts, verifies work hour compliance, and creates booking. Sends notifications to crew and stakeholders. Returns booking confirmation with unique booking ID.",
+        "operationId": "book_crew_time",
+        "tags": ["Calendar Booking"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              },
+              "examples": {
+                "transformer_crew_booking": {
+                  "summary": "Book crew for transformer replacement",
+                  "value": {
+                    "booking_request_id": "BOOK-REQ-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "work_order_title": "Emergency Replacement - 500 kVA Transformer",
+                    "crew_members": [
+                      {
+                        "employee_id": "EMP-1047",
+                        "name": "John Anderson",
+                        "role": "Crew Supervisor"
+                      },
+                      {
+                        "employee_id": "EMP-2134",
+                        "name": "Maria Garcia",
+                        "role": "HV Electrician"
+                      },
+                      {
+                        "employee_id": "EMP-2187",
+                        "name": "David Chen",
+                        "role": "HV Electrician"
+                      },
+                      {
+                        "employee_id": "EMP-3021",
+                        "name": "Robert Johnson",
+                        "role": "Crane Operator"
+                      },
+                      {
+                        "employee_id": "EMP-3145",
+                        "name": "James Wilson",
+                        "role": "Rigging Specialist"
+                      },
+                      {
+                        "employee_id": "EMP-4087",
+                        "name": "Lisa Martinez",
+                        "role": "Environmental Technician"
+                      }
+                    ],
+                    "time_slot": {
+                      "start_time": "2025-10-29T14:00:00Z",
+                      "end_time": "2025-10-30T00:00:00Z",
+                      "duration_hours": 10,
+                      "timezone": "America/New_York"
+                    },
+                    "work_location": {
+                      "site_id": "SUB-ALPHA-DT-01",
+                      "site_name": "Downtown Substation Alpha",
+                      "address": "1234 Main Street, Downtown",
+                      "coordinates": {
+                        "latitude": 40.7589,
+                        "longitude": -73.9851
+                      }
+                    },
+                    "booking_details": {
+                      "priority": "critical",
+                      "work_type": "emergency_equipment_replacement",
+                      "estimated_cost_usd": 104000,
+                      "customer_impact": "8547 customers affected"
+                    },
+                    "notification_settings": {
+                      "notify_crew": true,
+                      "notify_supervisor": true,
+                      "notification_method": "email_and_sms",
+                      "advance_notification_hours": 0.5,
+                      "include_work_order_details": true
+                    },
+                    "booking_options": {
+                      "allow_overtime": true,
+                      "emergency_callout": true,
+                      "check_conflicts": true,
+                      "validate_work_hours": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booking created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                },
+                "examples": {
+                  "booking_confirmed": {
+                    "summary": "Booking confirmed with notifications sent",
+                    "value": {
+                      "booking_id": "BOOK-2025-10-29-0047",
+                      "booking_request_id": "BOOK-REQ-2025-10-29-0047",
+                      "booked_at": "2025-10-29T13:23:15.234Z",
+                      "status": "confirmed",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "booking_summary": {
+                        "total_crew_members": 6,
+                        "start_time": "2025-10-29T14:00:00Z",
+                        "end_time": "2025-10-30T00:00:00Z",
+                        "duration_hours": 10,
+                        "work_location": "Downtown Substation Alpha",
+                        "booking_type": "emergency_callout"
+                      },
+                      "crew_bookings": [
+                        {
+                          "employee_id": "EMP-1047",
+                          "name": "John Anderson",
+                          "role": "Crew Supervisor",
+                          "booking_id": "BOOK-2025-10-29-0047-001",
+                          "status": "confirmed",
+                          "start_time": "2025-10-29T14:00:00Z",
+                          "end_time": "2025-10-30T00:00:00Z",
+                          "duration_hours": 10,
+                          "conflicts_detected": false,
+                          "work_hour_status": {
+                            "hours_worked_this_week": 32,
+                            "hours_after_booking": 42,
+                            "overtime_hours": 2,
+                            "within_limits": true,
+                            "overtime_authorized": true
+                          },
+                          "notification_sent": true,
+                          "notification_timestamp": "2025-10-29T13:23:16Z",
+                          "notification_method": "email_and_sms",
+                          "confirmation_required_by": "2025-10-29T13:53:16Z"
+                        },
+                        {
+                          "employee_id": "EMP-2134",
+                          "name": "Maria Garcia",
+                          "role": "HV Electrician",
+                          "booking_id": "BOOK-2025-10-29-0047-002",
+                          "status": "confirmed",
+                          "start_time": "2025-10-29T14:00:00Z",
+                          "end_time": "2025-10-30T00:00:00Z",
+                          "duration_hours": 10,
+                          "conflicts_detected": false,
+                          "work_hour_status": {
+                            "hours_worked_this_week": 40,
+                            "hours_after_booking": 50,
+                            "overtime_hours": 10,
+                            "within_limits": true,
+                            "overtime_authorized": true
+                          },
+                          "notification_sent": true,
+                          "notification_timestamp": "2025-10-29T13:23:16Z"
+                        },
+                        {
+                          "employee_id": "EMP-2187",
+                          "name": "David Chen",
+                          "role": "HV Electrician",
+                          "booking_id": "BOOK-2025-10-29-0047-003",
+                          "status": "confirmed",
+                          "start_time": "2025-10-29T14:00:00Z",
+                          "end_time": "2025-10-30T00:00:00Z",
+                          "duration_hours": 10,
+                          "conflicts_detected": false,
+                          "work_hour_status": {
+                            "hours_worked_this_week": 38,
+                            "hours_after_booking": 48,
+                            "overtime_hours": 8,
+                            "within_limits": true
+                          },
+                          "notification_sent": true,
+                          "notification_timestamp": "2025-10-29T13:23:16Z"
+                        },
+                        {
+                          "employee_id": "EMP-3021",
+                          "name": "Robert Johnson",
+                          "role": "Crane Operator",
+                          "booking_id": "BOOK-2025-10-29-0047-004",
+                          "status": "confirmed",
+                          "start_time": "2025-10-29T14:00:00Z",
+                          "end_time": "2025-10-30T00:00:00Z",
+                          "duration_hours": 10,
+                          "conflicts_detected": false,
+                          "work_hour_status": {
+                            "hours_worked_this_week": 35,
+                            "hours_after_booking": 45,
+                            "overtime_hours": 5,
+                            "within_limits": true
+                          },
+                          "notification_sent": true,
+                          "notification_timestamp": "2025-10-29T13:23:16Z"
+                        },
+                        {
+                          "employee_id": "EMP-3145",
+                          "name": "James Wilson",
+                          "role": "Rigging Specialist",
+                          "booking_id": "BOOK-2025-10-29-0047-005",
+                          "status": "confirmed",
+                          "start_time": "2025-10-29T14:00:00Z",
+                          "end_time": "2025-10-30T00:00:00Z",
+                          "duration_hours": 10,
+                          "conflicts_detected": false,
+                          "work_hour_status": {
+                            "hours_worked_this_week": 36,
+                            "hours_after_booking": 46,
+                            "overtime_hours": 6,
+                            "within_limits": true
+                          },
+                          "notification_sent": true,
+                          "notification_timestamp": "2025-10-29T13:23:16Z"
+                        },
+                        {
+                          "employee_id": "EMP-4087",
+                          "name": "Lisa Martinez",
+                          "role": "Environmental Technician",
+                          "booking_id": "BOOK-2025-10-29-0047-006",
+                          "status": "confirmed",
+                          "start_time": "2025-10-29T14:00:00Z",
+                          "end_time": "2025-10-30T00:00:00Z",
+                          "duration_hours": 10,
+                          "conflicts_detected": false,
+                          "work_hour_status": {
+                            "hours_worked_this_week": 30,
+                            "hours_after_booking": 40,
+                            "overtime_hours": 0,
+                            "within_limits": true
+                          },
+                          "notification_sent": true,
+                          "notification_timestamp": "2025-10-29T13:23:16Z"
+                        }
+                      ],
+                      "validation_results": {
+                        "all_crew_available": true,
+                        "conflicts_found": 0,
+                        "work_hour_violations": 0,
+                        "overtime_required": true,
+                        "overtime_authorized": true,
+                        "validation_passed": true
+                      },
+                      "notifications_sent": {
+                        "total_notifications": 9,
+                        "crew_notifications": 6,
+                        "supervisor_notifications": 1,
+                        "operations_center_notifications": 1,
+                        "management_notifications": 1,
+                        "notification_details": [
+                          {
+                            "recipient": "John Anderson",
+                            "recipient_type": "crew_member",
+                            "method": "email_and_sms",
+                            "status": "sent",
+                            "sent_at": "2025-10-29T13:23:16Z",
+                            "subject": "CRITICAL: Emergency Work Assignment - Transformer Replacement",
+                            "message_preview": "You are assigned to emergency transformer replacement starting 2:00 PM today (30 minutes from now). Report to Downtown Substation Alpha. Duration: 10 hours."
+                          },
+                          {
+                            "recipient": "Operations Supervisor",
+                            "recipient_type": "supervisor",
+                            "method": "email",
+                            "status": "sent",
+                            "sent_at": "2025-10-29T13:23:17Z",
+                            "subject": "Crew Booking Confirmation: WO-2025-10-29-0047",
+                            "message_preview": "6 crew members booked for emergency transformer replacement. Crew A-3 (Emergency Response Team 3) assigned. Start: 2:00 PM."
+                          },
+                          {
+                            "recipient": "Operations Center",
+                            "recipient_type": "dispatch",
+                            "method": "system_alert",
+                            "status": "sent",
+                            "sent_at": "2025-10-29T13:23:17Z"
+                          },
+                          {
+                            "recipient": "Operations Manager",
+                            "recipient_type": "management",
+                            "method": "email",
+                            "status": "sent",
+                            "sent_at": "2025-10-29T13:23:18Z",
+                            "subject": "Emergency Crew Assignment Notification",
+                            "message_preview": "Emergency crew callout authorized. 6 crew members, 10-hour assignment, overtime approved. Estimated cost: $104,000."
+                          }
+                        ]
+                      },
+                      "calendar_entries": {
+                        "calendar_system": "Microsoft Outlook",
+                        "entries_created": 6,
+                        "calendar_invite_sent": true,
+                        "calendar_details": {
+                          "event_title": "WO-2025-10-29-0047: Emergency Transformer Replacement",
+                          "location": "Downtown Substation Alpha, 1234 Main Street",
+                          "description": "Emergency equipment replacement work order. 500 kVA transformer failure. 8,547 customers affected including critical facilities.",
+                          "priority": "high",
+                          "reminder_minutes": 30
+                        }
+                      },
+                      "integration_updates": {
+                        "time_tracking_system": {
+                          "status": "updated",
+                          "time_cards_created": 6,
+                          "system": "Kronos"
+                        },
+                        "payroll_system": {
+                          "status": "updated",
+                          "overtime_flagged": true,
+                          "system": "ADP"
+                        },
+                        "gps_fleet_tracking": {
+                          "status": "updated",
+                          "geofence_alert_enabled": true,
+                          "system": "Geotab"
+                        }
+                      },
+                      "confirmation_requirements": {
+                        "crew_confirmation_required": true,
+                        "confirmation_deadline": "2025-10-29T13:53:16Z",
+                        "confirmation_method": "reply_to_sms_or_call_operations",
+                        "automatic_confirmation_if_no_response": false,
+                        "escalation_if_no_confirmation": "Contact supervisor after 30 minutes"
+                      },
+                      "booking_metadata": {
+                        "booking_created_by": "scheduler_agent",
+                        "booking_source": "aegis9_scheduler",
+                        "booking_type": "emergency_callout",
+                        "advance_notice_hours": 0.62,
+                        "booking_processing_time_ms": 234
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid booking data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_crew": {
+                    "summary": "Missing crew member data",
+                    "value": {
+                      "error": "InvalidBookingRequestError",
+                      "message": "Invalid booking request",
+                      "details": "Missing required field: crew_members. Cannot create booking without crew assignments.",
+                      "timestamp": "2025-10-29T13:23:20Z",
+                      "request_id": "req_err_book_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - crew already booked or scheduling conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "double_booking": {
+                    "summary": "Crew member already booked",
+                    "value": {
+                      "error": "BookingConflictError",
+                      "message": "Booking conflict detected",
+                      "details": "Cannot book crew members. 2 of 6 crew members already booked for overlapping time period.",
+                      "timestamp": "2025-10-29T13:23:25Z",
+                      "request_id": "req_409_book_001",
+                      "conflicts": [
+                        {
+                          "employee_id": "EMP-1047",
+                          "name": "John Anderson",
+                          "conflict_type": "double_booking",
+                          "existing_booking": {
+                            "booking_id": "BOOK-2025-10-29-0032",
+                            "work_order_id": "WO-2025-10-29-0032",
+                            "start_time": "2025-10-29T12:00:00Z",
+                            "end_time": "2025-10-29T16:00:00Z",
+                            "status": "in_progress"
+                          },
+                          "requested_booking": {
+                            "start_time": "2025-10-29T14:00:00Z",
+                            "end_time": "2025-10-30T00:00:00Z"
+                          },
+                          "overlap_hours": 2
+                        },
+                        {
+                          "employee_id": "EMP-2134",
+                          "name": "Maria Garcia",
+                          "conflict_type": "work_hour_violation",
+                          "issue": "Would exceed maximum weekly hours (60-hour limit)",
+                          "current_hours_this_week": 52,
+                          "hours_after_booking": 62,
+                          "maximum_allowed": 60,
+                          "requires_waiver": true
+                        }
+                      ],
+                      "resolution_options": [
+                        "Wait for existing booking to complete (available at 4:00 PM)",
+                        "Substitute conflicted crew members with available personnel",
+                        "Request work hour waiver from operations manager"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/calendar/booking/{booking_id}": {
+      "get": {
+        "summary": "Get booking details",
+        "description": "Retrieves details of existing booking including crew assignments, status, and notifications.",
+        "operationId": "get_booking",
+        "tags": ["Calendar Booking"],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "BOOK-2025-10-29-0047"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Booking details retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update booking",
+        "description": "Updates existing booking (time changes, crew changes). Sends updated notifications.",
+        "operationId": "update_booking",
+        "tags": ["Calendar Booking"],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Booking updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Cancel booking",
+        "description": "Cancels booking and sends cancellation notifications to all parties.",
+        "operationId": "cancel_booking",
+        "tags": ["Calendar Booking"],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Booking cancelled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "booking_id": {"type": "string"},
+                    "status": {"type": "string", "example": "cancelled"},
+                    "cancelled_at": {"type": "string", "format": "date-time"},
+                    "cancellation_notifications_sent": {"type": "integer"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BookingRequest": {
+        "type": "object",
+        "required": ["booking_request_id", "work_order_id", "crew_members", "time_slot"],
+        "properties": {
+          "booking_request_id": {
+            "type": "string",
+            "example": "BOOK-REQ-2025-10-29-0047"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-2025-10-29-0047"
+          },
+          "work_order_title": {
+            "type": "string"
+          },
+          "crew_members": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["employee_id", "role"],
+              "properties": {
+                "employee_id": {"type": "string"},
+                "name": {"type": "string"},
+                "role": {"type": "string"}
+              }
+            }
+          },
+          "time_slot": {
+            "type": "object",
+            "required": ["start_time", "duration_hours"],
+            "properties": {
+              "start_time": {"type": "string", "format": "date-time"},
+              "end_time": {"type": "string", "format": "date-time"},
+              "duration_hours": {"type": "number"},
+              "timezone": {"type": "string", "default": "UTC"}
+            }
+          },
+          "work_location": {
+            "type": "object",
+            "properties": {
+              "site_id": {"type": "string"},
+              "site_name": {"type": "string"},
+              "address": {"type": "string"},
+              "coordinates": {"type": "object"}
+            }
+          },
+          "booking_details": {
+            "type": "object",
+            "properties": {
+              "priority": {"type": "string"},
+              "work_type": {"type": "string"},
+              "estimated_cost_usd": {"type": "number"}
+            }
+          },
+          "notification_settings": {
+            "type": "object",
+            "properties": {
+              "notify_crew": {"type": "boolean", "default": true},
+              "notify_supervisor": {"type": "boolean", "default": true},
+              "notification_method": {"type": "string", "enum": ["email", "sms", "email_and_sms"], "default": "email_and_sms"}
+            }
+          },
+          "booking_options": {
+            "type": "object",
+            "properties": {
+              "allow_overtime": {"type": "boolean", "default": false},
+              "emergency_callout": {"type": "boolean", "default": false},
+              "check_conflicts": {"type": "boolean", "default": true},
+              "validate_work_hours": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "BookingUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "time_slot": {"type": "object"},
+          "crew_members": {"type": "array", "items": {"type": "object"}},
+          "update_reason": {"type": "string"}
+        }
+      },
+      "BookingResponse": {
+        "type": "object",
+        "required": ["booking_id", "booked_at", "status"],
+        "properties": {
+          "booking_id": {"type": "string"},
+          "booking_request_id": {"type": "string"},
+          "booked_at": {"type": "string", "format": "date-time"},
+          "status": {"type": "string", "enum": ["confirmed", "pending", "cancelled"]},
+          "work_order_id": {"type": "string"},
+          "booking_summary": {"type": "object"},
+          "crew_bookings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "employee_id": {"type": "string"},
+                "name": {"type": "string"},
+                "role": {"type": "string"},
+                "booking_id": {"type": "string"},
+                "status": {"type": "string"},
+                "start_time": {"type": "string", "format": "date-time"},
+                "end_time": {"type": "string", "format": "date-time"},
+                "conflicts_detected": {"type": "boolean"},
+                "work_hour_status": {"type": "object"},
+                "notification_sent": {"type": "boolean"}
+              }
+            }
+          },
+          "validation_results": {"type": "object"},
+          "notifications_sent": {"type": "object"},
+          "calendar_entries": {"type": "object"},
+          "confirmation_requirements": {"type": "object"},
+          "booking_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "conflicts": {"type": "array", "items": {"type": "object"}},
+          "resolution_options": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Calendar Booking",
+      "description": "Manage crew calendar bookings and time slot reservations"
+    }
+  ]
+}

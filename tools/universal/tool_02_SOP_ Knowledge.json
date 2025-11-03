@@ -1,0 +1,1691 @@
+{
+	"openapi": "3.0.3",
+	"info": {
+		"title": "SOP Knowledge Search",
+		"description": "Fast retrieval of relevant Standard Operating Procedures from indexed SOP database. Returns relevant sections with citations and relevance scores. Essential for all AEGIS-9 agents to reference SOPs in every decision-making process.",
+		"version": "1.0.0",
+		"contact": {
+			"name": "AEGIS-9 API Support",
+			"email": "sp_mohdfaraz@outlook.com"
+		}
+	},
+	"servers": [
+		{
+			"url": "http://localhost:5000/api/v1",
+			"description": "Development server"
+		},
+		{
+			"url": "https://aegis9-backend.example.com/api/v1",
+			"description": "Production server"
+		}
+	],
+	"paths": {
+		"/sop/search": {
+			"post": {
+				"summary": "Search SOPs by query text",
+				"description": "Performs semantic search across indexed SOP database and returns relevant procedures with relevance scores, excerpts, and citations. Supports filters for hazard type, priority, and agent specialization.",
+				"operationId": "search_sops",
+				"tags": [
+					"SOP Search"
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SOPSearchRequest"
+							},
+							"examples": {
+								"transformer_failure": {
+									"summary": "Search for transformer failure protocol",
+									"value": {
+										"query": "transformer failure protocol",
+										"agent_id": "orchestrator_001",
+										"max_results": 5,
+										"min_relevance_score": 0.7,
+										"filters": {
+											"hazard_type": [
+												"electrical",
+												"equipment_failure"
+											],
+											"priority": [
+												"high",
+												"critical"
+											],
+											"sop_category": [
+												"emergency_response",
+												"equipment_restoration"
+											]
+										},
+										"include_excerpts": true,
+										"excerpt_length": 200
+									}
+								},
+								"power_restoration": {
+									"summary": "Search for power restoration sequence",
+									"value": {
+										"query": "power restoration sequence steps",
+										"agent_id": "planner_003",
+										"max_results": 10,
+										"min_relevance_score": 0.6,
+										"filters": {
+											"hazard_type": [
+												"power_outage"
+											],
+											"sop_category": [
+												"restoration_procedures"
+											]
+										},
+										"include_excerpts": true,
+										"excerpt_length": 300
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "SOP search completed successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SOPSearchResponse"
+								},
+								"examples": {
+									"search_results": {
+										"summary": "Successful SOP search with multiple results",
+										"value": {
+											"search_id": "search_7f4e9c2a-1b8d-4e5f-9a3c-2d7b6e1f8a4c",
+											"query": "transformer failure protocol",
+											"total_results": 3,
+											"search_time_ms": 87,
+											"results": [
+												{
+													"sop_id": "SOP-TR-001",
+													"title": "Transformer Failure Emergency Response Protocol",
+													"version": "2.3",
+													"relevance_score": 0.96,
+													"hazard_types": [
+														"electrical",
+														"equipment_failure"
+													],
+													"priority": "critical",
+													"category": "emergency_response",
+													"excerpt": "Upon detection of transformer failure: 1) Immediately isolate affected transformer from grid 2) Assess oil leakage and fire risk 3) Deploy emergency response team within 15 minutes 4) Establish safety perimeter of minimum 50 meters...",
+													"sections": [
+														{
+															"section_id": "SOP-TR-001-S1",
+															"section_title": "Immediate Response Actions",
+															"relevance_score": 0.98,
+															"page_number": 3
+														},
+														{
+															"section_id": "SOP-TR-001-S2",
+															"section_title": "Safety Protocols and Perimeter Control",
+															"relevance_score": 0.94,
+															"page_number": 5
+														}
+													],
+													"citation": "AEGIS-9 Emergency Operations Manual, Section 4.2, Version 2.3, Updated 2025-08-15",
+													"url": "/sop/documents/SOP-TR-001",
+													"last_updated": "2025-08-15T10:30:00Z",
+													"applicable_agents": [
+														"orchestrator",
+														"sentinel",
+														"planner"
+													]
+												},
+												{
+													"sop_id": "SOP-EL-045",
+													"title": "High-Voltage Equipment Failure Response",
+													"version": "1.8",
+													"relevance_score": 0.87,
+													"hazard_types": [
+														"electrical",
+														"equipment_failure"
+													],
+													"priority": "high",
+													"category": "emergency_response",
+													"excerpt": "High-voltage equipment failures require immediate isolation and specialized response teams. Response priorities: 1) Personnel safety - ensure all personnel clear of danger zone 2) Equipment isolation - use remote switching where available...",
+													"sections": [
+														{
+															"section_id": "SOP-EL-045-S3",
+															"section_title": "Transformer and Substation Equipment Protocols",
+															"relevance_score": 0.89,
+															"page_number": 12
+														}
+													],
+													"citation": "AEGIS-9 Electrical Safety Standards, Chapter 7, Version 1.8, Updated 2025-06-22",
+													"url": "/sop/documents/SOP-EL-045",
+													"last_updated": "2025-06-22T14:20:00Z",
+													"applicable_agents": [
+														"sentinel",
+														"planner",
+														"scheduler"
+													]
+												},
+												{
+													"sop_id": "SOP-GEN-023",
+													"title": "General Equipment Failure Assessment",
+													"version": "3.1",
+													"relevance_score": 0.74,
+													"hazard_types": [
+														"equipment_failure"
+													],
+													"priority": "medium",
+													"category": "assessment_procedures",
+													"excerpt": "Standard assessment procedures for equipment failures include: visual inspection, thermal imaging, electrical testing, and operational history review. Document all findings using standardized forms...",
+													"sections": [
+														{
+															"section_id": "SOP-GEN-023-S1",
+															"section_title": "Initial Assessment Checklist",
+															"relevance_score": 0.76,
+															"page_number": 2
+														}
+													],
+													"citation": "AEGIS-9 Field Operations Manual, Section 2.4, Version 3.1, Updated 2025-09-10",
+													"url": "/sop/documents/SOP-GEN-023",
+													"last_updated": "2025-09-10T09:15:00Z",
+													"applicable_agents": [
+														"planner",
+														"scheduler",
+														"supply"
+													]
+												}
+											],
+											"filters_applied": {
+												"hazard_type": [
+													"electrical",
+													"equipment_failure"
+												],
+												"priority": [
+													"high",
+													"critical"
+												],
+												"sop_category": [
+													"emergency_response",
+													"equipment_restoration"
+												]
+											},
+											"timestamp": "2025-10-28T22:52:00Z",
+											"suggestions": [
+												"Consider also searching: 'substation emergency protocols'",
+												"Related SOPs: SOP-TR-002 (Transformer Maintenance)"
+											]
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request - invalid search parameters",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								},
+								"examples": {
+									"empty_query": {
+										"summary": "Empty search query",
+										"value": {
+											"error": "ValidationError",
+											"message": "Search query cannot be empty",
+											"details": "The 'query' field must contain at least 3 characters",
+											"timestamp": "2025-10-28T22:52:05Z",
+											"request_id": "req_err_sop_001"
+										}
+									}
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized - invalid or missing authentication token",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								},
+								"examples": {
+									"search_index_error": {
+										"summary": "Search index unavailable",
+										"value": {
+											"error": "SearchIndexError",
+											"message": "SOP search index temporarily unavailable",
+											"details": "Elasticsearch cluster connection timeout. Retry after 30 seconds.",
+											"timestamp": "2025-10-28T22:52:10Z",
+											"request_id": "req_err_sop_002"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/sop/{sop_id}": {
+			"get": {
+				"summary": "Retrieve specific SOP by ID",
+				"description": "Fetches complete SOP document including all sections, metadata, related procedures, and version history. Returns full document content with structured sections.",
+				"operationId": "get_sop_by_id",
+				"tags": [
+					"SOP Retrieval"
+				],
+				"parameters": [
+					{
+						"name": "sop_id",
+						"in": "path",
+						"description": "Unique identifier of the SOP document",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"pattern": "^SOP-[A-Z]{2,3}-[0-9]{3}$",
+							"example": "SOP-TR-001"
+						}
+					},
+					{
+						"name": "version",
+						"in": "query",
+						"description": "Specific version to retrieve (defaults to latest)",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"pattern": "^[0-9]+\\.[0-9]+$",
+							"example": "2.3"
+						}
+					},
+					{
+						"name": "include_history",
+						"in": "query",
+						"description": "Include version history in response",
+						"required": false,
+						"schema": {
+							"type": "boolean",
+							"default": false
+						}
+					},
+					{
+						"name": "format",
+						"in": "query",
+						"description": "Response format",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"json",
+								"markdown",
+								"pdf"
+							],
+							"default": "json"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "SOP retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SOPDocument"
+								},
+								"examples": {
+									"full_sop": {
+										"summary": "Complete SOP document",
+										"value": {
+											"sop_id": "SOP-TR-001",
+											"title": "Transformer Failure Emergency Response Protocol",
+											"version": "2.3",
+											"status": "active",
+											"category": "emergency_response",
+											"hazard_types": [
+												"electrical",
+												"equipment_failure"
+											],
+											"priority": "critical",
+											"author": "AEGIS-9 Emergency Operations Team",
+											"approved_by": "Chief Operations Officer",
+											"effective_date": "2025-08-15",
+											"review_date": "2026-08-15",
+											"last_updated": "2025-08-15T10:30:00Z",
+											"applicable_agents": [
+												"orchestrator",
+												"sentinel",
+												"planner"
+											],
+											"summary": "Comprehensive protocol for responding to transformer failures including immediate actions, safety procedures, damage assessment, and restoration sequencing.",
+											"sections": [
+												{
+													"section_number": "1",
+													"section_id": "SOP-TR-001-S1",
+													"title": "Immediate Response Actions",
+													"content": "Upon detection of transformer failure:\\n1. Immediately isolate affected transformer from grid using remote switching\\n2. Dispatch emergency response team (ETA target: 15 minutes)\\n3. Assess oil leakage and fire risk\\n4. Establish safety perimeter (minimum 50 meters)\\n5. Notify incident command and coordinate with local fire services if needed",
+													"page_number": 3,
+													"subsections": [
+														{
+															"subsection_number": "1.1",
+															"title": "Grid Isolation Procedures",
+															"content": "Remote isolation must be performed before any field response..."
+														}
+													]
+												},
+												{
+													"section_number": "2",
+													"section_id": "SOP-TR-001-S2",
+													"title": "Safety Protocols and Perimeter Control",
+													"content": "Safety perimeter establishment:\\n- Minimum 50m radius for oil-filled transformers\\n- 75m radius if fire or explosion risk detected\\n- Deploy barrier tape and warning signage\\n- Post safety observers at access points",
+													"page_number": 5
+												}
+											],
+											"related_sops": [
+												{
+													"sop_id": "SOP-TR-002",
+													"title": "Transformer Maintenance and Testing",
+													"relationship": "preventive_maintenance"
+												},
+												{
+													"sop_id": "SOP-EL-045",
+													"title": "High-Voltage Equipment Failure Response",
+													"relationship": "related_procedure"
+												}
+											],
+											"references": [
+												"IEEE Std C57.12.00-2015: General Requirements for Liquid-Immersed Distribution, Power, and Regulating Transformers",
+												"NFPA 850: Recommended Practice for Fire Protection for Electric Generating Plants"
+											],
+											"attachments": [
+												{
+													"name": "Transformer Emergency Response Checklist",
+													"type": "pdf",
+													"url": "/sop/attachments/SOP-TR-001-checklist.pdf"
+												}
+											],
+											"keywords": [
+												"transformer",
+												"failure",
+												"emergency",
+												"electrical",
+												"grid isolation",
+												"safety perimeter"
+											],
+											"citation": "AEGIS-9 Emergency Operations Manual, Section 4.2, Version 2.3, Updated 2025-08-15"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request - invalid SOP ID format",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "SOP not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								},
+								"examples": {
+									"sop_not_found": {
+										"summary": "SOP ID does not exist",
+										"value": {
+											"error": "NotFoundError",
+											"message": "SOP not found: SOP-INVALID-999",
+											"details": "The requested SOP ID does not exist in the database",
+											"timestamp": "2025-10-28T22:52:15Z",
+											"request_id": "req_404_sop_001"
+										}
+									}
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/sop/categories": {
+			"get": {
+				"summary": "List all SOP categories and statistics",
+				"description": "Returns complete list of SOP categories with document counts, hazard type mappings, and agent assignments. Useful for filtering and navigation.",
+				"operationId": "list_sop_categories",
+				"tags": [
+					"SOP Management"
+				],
+				"parameters": [
+					{
+						"name": "include_counts",
+						"in": "query",
+						"description": "Include document counts per category",
+						"required": false,
+						"schema": {
+							"type": "boolean",
+							"default": true
+						}
+					},
+					{
+						"name": "agent_filter",
+						"in": "query",
+						"description": "Filter categories by agent applicability",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"orchestrator",
+								"sentinel",
+								"governor",
+								"planner",
+								"scheduler",
+								"supply",
+								"auditor"
+							],
+							"example": "planner"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "SOP categories retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SOPCategoriesResponse"
+								},
+								"examples": {
+									"category_list": {
+										"summary": "Complete category listing",
+										"value": {
+											"total_categories": 8,
+											"total_sops": 127,
+											"categories": [
+												{
+													"category_id": "emergency_response",
+													"name": "Emergency Response Procedures",
+													"description": "Immediate response protocols for critical incidents",
+													"sop_count": 32,
+													"priority_levels": [
+														"critical",
+														"high"
+													],
+													"applicable_agents": [
+														"orchestrator",
+														"sentinel",
+														"planner"
+													],
+													"hazard_types": [
+														"electrical",
+														"equipment_failure",
+														"natural_disaster"
+													]
+												},
+												{
+													"category_id": "equipment_restoration",
+													"name": "Equipment Restoration Procedures",
+													"description": "Protocols for restoring damaged or failed equipment",
+													"sop_count": 28,
+													"priority_levels": [
+														"high",
+														"medium"
+													],
+													"applicable_agents": [
+														"planner",
+														"scheduler",
+														"supply"
+													],
+													"hazard_types": [
+														"equipment_failure",
+														"maintenance"
+													]
+												},
+												{
+													"category_id": "safety_protocols",
+													"name": "Safety and Compliance Protocols",
+													"description": "Safety standards and regulatory compliance procedures",
+													"sop_count": 19,
+													"priority_levels": [
+														"critical",
+														"high"
+													],
+													"applicable_agents": [
+														"governor",
+														"sentinel",
+														"auditor"
+													],
+													"hazard_types": [
+														"safety",
+														"compliance",
+														"environmental"
+													]
+												},
+												{
+													"category_id": "assessment_procedures",
+													"name": "Damage Assessment Procedures",
+													"description": "Methodologies for assessing incident impacts",
+													"sop_count": 15,
+													"priority_levels": [
+														"high",
+														"medium"
+													],
+													"applicable_agents": [
+														"sentinel",
+														"planner"
+													],
+													"hazard_types": [
+														"assessment",
+														"documentation"
+													]
+												},
+												{
+													"category_id": "resource_management",
+													"name": "Resource and Supply Management",
+													"description": "Protocols for managing materials, equipment, and personnel",
+													"sop_count": 18,
+													"priority_levels": [
+														"medium"
+													],
+													"applicable_agents": [
+														"supply",
+														"scheduler",
+														"planner"
+													],
+													"hazard_types": [
+														"logistics",
+														"procurement"
+													]
+												},
+												{
+													"category_id": "restoration_procedures",
+													"name": "Service Restoration Procedures",
+													"description": "Step-by-step service restoration workflows",
+													"sop_count": 11,
+													"priority_levels": [
+														"high"
+													],
+													"applicable_agents": [
+														"planner",
+														"scheduler"
+													],
+													"hazard_types": [
+														"power_outage",
+														"service_disruption"
+													]
+												},
+												{
+													"category_id": "audit_compliance",
+													"name": "Audit and Compliance Documentation",
+													"description": "Audit trail and regulatory compliance procedures",
+													"sop_count": 4,
+													"priority_levels": [
+														"medium"
+													],
+													"applicable_agents": [
+														"auditor",
+														"governor"
+													],
+													"hazard_types": [
+														"compliance",
+														"documentation"
+													]
+												}
+											],
+											"timestamp": "2025-10-28T22:52:20Z"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/sop/validate": {
+			"post": {
+				"summary": "Validate SOP applicability for specific scenario",
+				"description": "Validates whether specific SOPs are applicable to a given incident scenario. Returns applicability score and recommendations for alternative or additional SOPs.",
+				"operationId": "validate_sop_applicability",
+				"tags": [
+					"SOP Management"
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SOPValidationRequest"
+							},
+							"examples": {
+								"scenario_validation": {
+									"summary": "Validate SOPs for incident scenario",
+									"value": {
+										"sop_ids": [
+											"SOP-TR-001",
+											"SOP-EL-045"
+										],
+										"scenario": {
+											"incident_type": "transformer_failure",
+											"hazard_level": "high",
+											"location_type": "urban_substation",
+											"weather_conditions": "clear",
+											"time_of_day": "daytime",
+											"resources_available": [
+												"emergency_crew",
+												"specialized_equipment"
+											]
+										},
+										"agent_id": "orchestrator_001",
+										"context": {
+											"incident_id": "INC-2025-10-28-001",
+											"priority": "critical"
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "SOP validation completed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SOPValidationResponse"
+								},
+								"examples": {
+									"validation_result": {
+										"summary": "Validation results with recommendations",
+										"value": {
+											"validation_id": "val_3e8f7c2a-9b1d-4f5e-8a2c-6d9e1f4b7a3c",
+											"scenario_match_score": 0.92,
+											"validations": [
+												{
+													"sop_id": "SOP-TR-001",
+													"applicability_score": 0.98,
+													"status": "highly_applicable",
+													"rationale": "SOP directly addresses transformer failure in urban substation settings with available emergency crews",
+													"confidence": 0.96,
+													"missing_requirements": [],
+													"recommendations": [
+														"Follow Section 1 for immediate response",
+														"Ensure Section 2 safety perimeter protocols are implemented"
+													]
+												},
+												{
+													"sop_id": "SOP-EL-045",
+													"applicability_score": 0.87,
+													"status": "applicable",
+													"rationale": "Provides supplementary high-voltage equipment protocols",
+													"confidence": 0.89,
+													"missing_requirements": [
+														"thermal_imaging_equipment"
+													],
+													"recommendations": [
+														"Use in conjunction with SOP-TR-001",
+														"Reference Section 3 for specialized equipment protocols"
+													]
+												}
+											],
+											"additional_sops_recommended": [
+												{
+													"sop_id": "SOP-TR-002",
+													"title": "Transformer Maintenance and Testing",
+													"reason": "Post-incident testing protocols",
+													"priority": "medium"
+												}
+											],
+											"warnings": [],
+											"timestamp": "2025-10-28T22:52:25Z"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request - invalid validation parameters",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"SOPSearchRequest": {
+				"type": "object",
+				"required": [
+					"query",
+					"agent_id"
+				],
+				"properties": {
+					"query": {
+						"type": "string",
+						"description": "Search query text (keywords or natural language)",
+						"minLength": 3,
+						"maxLength": 500,
+						"example": "transformer failure protocol"
+					},
+					"agent_id": {
+						"type": "string",
+						"description": "ID of the agent performing the search",
+						"pattern": "^[a-z_]+_[0-9]{3}$",
+						"example": "orchestrator_001"
+					},
+					"max_results": {
+						"type": "integer",
+						"description": "Maximum number of results to return",
+						"minimum": 1,
+						"maximum": 50,
+						"default": 10,
+						"example": 5
+					},
+					"min_relevance_score": {
+						"type": "number",
+						"format": "float",
+						"description": "Minimum relevance score threshold (0.0 to 1.0)",
+						"minimum": 0,
+						"maximum": 1,
+						"default": 0.5,
+						"example": 0.7
+					},
+					"filters": {
+						"type": "object",
+						"description": "Optional filters to narrow search results",
+						"properties": {
+							"hazard_type": {
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"electrical",
+										"equipment_failure",
+										"natural_disaster",
+										"power_outage",
+										"fire",
+										"flood",
+										"storm",
+										"safety",
+										"compliance",
+										"environmental"
+									]
+								},
+								"example": [
+									"electrical",
+									"equipment_failure"
+								]
+							},
+							"priority": {
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"critical",
+										"high",
+										"medium",
+										"low"
+									]
+								},
+								"example": [
+									"high",
+									"critical"
+								]
+							},
+							"sop_category": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"example": [
+									"emergency_response",
+									"equipment_restoration"
+								]
+							},
+							"date_range": {
+								"type": "object",
+								"properties": {
+									"from": {
+										"type": "string",
+										"format": "date",
+										"example": "2025-01-01"
+									},
+									"to": {
+										"type": "string",
+										"format": "date",
+										"example": "2025-12-31"
+									}
+								}
+							}
+						}
+					},
+					"include_excerpts": {
+						"type": "boolean",
+						"description": "Include relevant text excerpts in results",
+						"default": true
+					},
+					"excerpt_length": {
+						"type": "integer",
+						"description": "Maximum length of excerpts in characters",
+						"minimum": 50,
+						"maximum": 1000,
+						"default": 200,
+						"example": 200
+					}
+				}
+			},
+			"SOPSearchResponse": {
+				"type": "object",
+				"required": [
+					"search_id",
+					"query",
+					"total_results",
+					"results",
+					"timestamp"
+				],
+				"properties": {
+					"search_id": {
+						"type": "string",
+						"description": "Unique identifier for this search operation",
+						"format": "uuid",
+						"example": "search_7f4e9c2a-1b8d-4e5f-9a3c-2d7b6e1f8a4c"
+					},
+					"query": {
+						"type": "string",
+						"description": "The search query that was executed",
+						"example": "transformer failure protocol"
+					},
+					"total_results": {
+						"type": "integer",
+						"description": "Total number of results found",
+						"minimum": 0,
+						"example": 3
+					},
+					"search_time_ms": {
+						"type": "integer",
+						"description": "Search execution time in milliseconds",
+						"example": 87
+					},
+					"results": {
+						"type": "array",
+						"description": "Array of matching SOP results",
+						"items": {
+							"$ref": "#/components/schemas/SOPSearchResult"
+						}
+					},
+					"filters_applied": {
+						"type": "object",
+						"description": "Filters that were applied to the search",
+						"additionalProperties": true
+					},
+					"timestamp": {
+						"type": "string",
+						"format": "date-time",
+						"description": "When the search was executed",
+						"example": "2025-10-28T22:52:00Z"
+					},
+					"suggestions": {
+						"type": "array",
+						"description": "Search suggestions or related queries",
+						"items": {
+							"type": "string"
+						},
+						"example": [
+							"Consider also searching: 'substation emergency protocols'"
+						]
+					}
+				}
+			},
+			"SOPSearchResult": {
+				"type": "object",
+				"required": [
+					"sop_id",
+					"title",
+					"version",
+					"relevance_score"
+				],
+				"properties": {
+					"sop_id": {
+						"type": "string",
+						"description": "Unique SOP identifier",
+						"pattern": "^SOP-[A-Z]{2,3}-[0-9]{3}$",
+						"example": "SOP-TR-001"
+					},
+					"title": {
+						"type": "string",
+						"description": "Title of the SOP",
+						"example": "Transformer Failure Emergency Response Protocol"
+					},
+					"version": {
+						"type": "string",
+						"description": "Version number of the SOP",
+						"pattern": "^[0-9]+\\.[0-9]+$",
+						"example": "2.3"
+					},
+					"relevance_score": {
+						"type": "number",
+						"format": "float",
+						"description": "Relevance score (0.0 to 1.0)",
+						"minimum": 0,
+						"maximum": 1,
+						"example": 0.96
+					},
+					"hazard_types": {
+						"type": "array",
+						"description": "Applicable hazard types",
+						"items": {
+							"type": "string"
+						},
+						"example": [
+							"electrical",
+							"equipment_failure"
+						]
+					},
+					"priority": {
+						"type": "string",
+						"description": "Priority level of the SOP",
+						"enum": [
+							"critical",
+							"high",
+							"medium",
+							"low"
+						],
+						"example": "critical"
+					},
+					"category": {
+						"type": "string",
+						"description": "SOP category",
+						"example": "emergency_response"
+					},
+					"excerpt": {
+						"type": "string",
+						"description": "Relevant excerpt from the SOP",
+						"example": "Upon detection of transformer failure: 1) Immediately isolate..."
+					},
+					"sections": {
+						"type": "array",
+						"description": "Relevant sections within the SOP",
+						"items": {
+							"type": "object",
+							"properties": {
+								"section_id": {
+									"type": "string",
+									"example": "SOP-TR-001-S1"
+								},
+								"section_title": {
+									"type": "string",
+									"example": "Immediate Response Actions"
+								},
+								"relevance_score": {
+									"type": "number",
+									"format": "float",
+									"example": 0.98
+								},
+								"page_number": {
+									"type": "integer",
+									"example": 3
+								}
+							}
+						}
+					},
+					"citation": {
+						"type": "string",
+						"description": "Citation information for the SOP",
+						"example": "AEGIS-9 Emergency Operations Manual, Section 4.2, Version 2.3"
+					},
+					"url": {
+						"type": "string",
+						"description": "URL to retrieve full SOP document",
+						"example": "/sop/documents/SOP-TR-001"
+					},
+					"last_updated": {
+						"type": "string",
+						"format": "date-time",
+						"description": "When the SOP was last updated",
+						"example": "2025-08-15T10:30:00Z"
+					},
+					"applicable_agents": {
+						"type": "array",
+						"description": "Agents that should use this SOP",
+						"items": {
+							"type": "string"
+						},
+						"example": [
+							"orchestrator",
+							"sentinel",
+							"planner"
+						]
+					}
+				}
+			},
+			"SOPDocument": {
+				"type": "object",
+				"required": [
+					"sop_id",
+					"title",
+					"version",
+					"status",
+					"category"
+				],
+				"properties": {
+					"sop_id": {
+						"type": "string",
+						"pattern": "^SOP-[A-Z]{2,3}-[0-9]{3}$",
+						"example": "SOP-TR-001"
+					},
+					"title": {
+						"type": "string",
+						"example": "Transformer Failure Emergency Response Protocol"
+					},
+					"version": {
+						"type": "string",
+						"pattern": "^[0-9]+\\.[0-9]+$",
+						"example": "2.3"
+					},
+					"status": {
+						"type": "string",
+						"enum": [
+							"draft",
+							"active",
+							"under_review",
+							"archived"
+						],
+						"example": "active"
+					},
+					"category": {
+						"type": "string",
+						"example": "emergency_response"
+					},
+					"hazard_types": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"example": [
+							"electrical",
+							"equipment_failure"
+						]
+					},
+					"priority": {
+						"type": "string",
+						"enum": [
+							"critical",
+							"high",
+							"medium",
+							"low"
+						],
+						"example": "critical"
+					},
+					"author": {
+						"type": "string",
+						"example": "AEGIS-9 Emergency Operations Team"
+					},
+					"approved_by": {
+						"type": "string",
+						"example": "Chief Operations Officer"
+					},
+					"effective_date": {
+						"type": "string",
+						"format": "date",
+						"example": "2025-08-15"
+					},
+					"review_date": {
+						"type": "string",
+						"format": "date",
+						"example": "2026-08-15"
+					},
+					"last_updated": {
+						"type": "string",
+						"format": "date-time",
+						"example": "2025-08-15T10:30:00Z"
+					},
+					"applicable_agents": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"example": [
+							"orchestrator",
+							"sentinel",
+							"planner"
+						]
+					},
+					"summary": {
+						"type": "string",
+						"example": "Comprehensive protocol for responding to transformer failures..."
+					},
+					"sections": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"section_number": {
+									"type": "string",
+									"example": "1"
+								},
+								"section_id": {
+									"type": "string",
+									"example": "SOP-TR-001-S1"
+								},
+								"title": {
+									"type": "string",
+									"example": "Immediate Response Actions"
+								},
+								"content": {
+									"type": "string",
+									"example": "Upon detection of transformer failure..."
+								},
+								"page_number": {
+									"type": "integer",
+									"example": 3
+								},
+								"subsections": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"subsection_number": {
+												"type": "string"
+											},
+											"title": {
+												"type": "string"
+											},
+											"content": {
+												"type": "string"
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"related_sops": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"sop_id": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"relationship": {
+									"type": "string",
+									"enum": [
+										"prerequisite",
+										"related_procedure",
+										"follow_up",
+										"preventive_maintenance"
+									]
+								}
+							}
+						}
+					},
+					"references": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"example": [
+							"IEEE Std C57.12.00-2015"
+						]
+					},
+					"attachments": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"type": {
+									"type": "string"
+								},
+								"url": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"keywords": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"example": [
+							"transformer",
+							"failure",
+							"emergency"
+						]
+					},
+					"citation": {
+						"type": "string",
+						"example": "AEGIS-9 Emergency Operations Manual, Section 4.2, Version 2.3"
+					}
+				}
+			},
+			"SOPCategoriesResponse": {
+				"type": "object",
+				"required": [
+					"total_categories",
+					"total_sops",
+					"categories",
+					"timestamp"
+				],
+				"properties": {
+					"total_categories": {
+						"type": "integer",
+						"description": "Total number of SOP categories",
+						"example": 8
+					},
+					"total_sops": {
+						"type": "integer",
+						"description": "Total number of SOPs across all categories",
+						"example": 127
+					},
+					"categories": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"category_id": {
+									"type": "string",
+									"example": "emergency_response"
+								},
+								"name": {
+									"type": "string",
+									"example": "Emergency Response Procedures"
+								},
+								"description": {
+									"type": "string",
+									"example": "Immediate response protocols for critical incidents"
+								},
+								"sop_count": {
+									"type": "integer",
+									"example": 32
+								},
+								"priority_levels": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"example": [
+										"critical",
+										"high"
+									]
+								},
+								"applicable_agents": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"example": [
+										"orchestrator",
+										"sentinel",
+										"planner"
+									]
+								},
+								"hazard_types": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"example": [
+										"electrical",
+										"equipment_failure"
+									]
+								}
+							}
+						}
+					},
+					"timestamp": {
+						"type": "string",
+						"format": "date-time",
+						"example": "2025-10-28T22:52:20Z"
+					}
+				}
+			},
+			"SOPValidationRequest": {
+				"type": "object",
+				"required": [
+					"sop_ids",
+					"scenario",
+					"agent_id"
+				],
+				"properties": {
+					"sop_ids": {
+						"type": "array",
+						"description": "List of SOP IDs to validate",
+						"items": {
+							"type": "string",
+							"pattern": "^SOP-[A-Z]{2,3}-[0-9]{3}$"
+						},
+						"minItems": 1,
+						"maxItems": 20,
+						"example": [
+							"SOP-TR-001",
+							"SOP-EL-045"
+						]
+					},
+					"scenario": {
+						"type": "object",
+						"description": "Incident scenario details",
+						"required": [
+							"incident_type",
+							"hazard_level"
+						],
+						"properties": {
+							"incident_type": {
+								"type": "string",
+								"example": "transformer_failure"
+							},
+							"hazard_level": {
+								"type": "string",
+								"enum": [
+									"low",
+									"medium",
+									"high",
+									"critical"
+								],
+								"example": "high"
+							},
+							"location_type": {
+								"type": "string",
+								"example": "urban_substation"
+							},
+							"weather_conditions": {
+								"type": "string",
+								"example": "clear"
+							},
+							"time_of_day": {
+								"type": "string",
+								"enum": [
+									"daytime",
+									"nighttime"
+								],
+								"example": "daytime"
+							},
+							"resources_available": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"example": [
+									"emergency_crew",
+									"specialized_equipment"
+								]
+							}
+						}
+					},
+					"agent_id": {
+						"type": "string",
+						"pattern": "^[a-z_]+_[0-9]{3}$",
+						"example": "orchestrator_001"
+					},
+					"context": {
+						"type": "object",
+						"description": "Additional context",
+						"additionalProperties": true
+					}
+				}
+			},
+			"SOPValidationResponse": {
+				"type": "object",
+				"required": [
+					"validation_id",
+					"scenario_match_score",
+					"validations",
+					"timestamp"
+				],
+				"properties": {
+					"validation_id": {
+						"type": "string",
+						"format": "uuid",
+						"example": "val_3e8f7c2a-9b1d-4f5e-8a2c-6d9e1f4b7a3c"
+					},
+					"scenario_match_score": {
+						"type": "number",
+						"format": "float",
+						"description": "Overall scenario matching score",
+						"minimum": 0,
+						"maximum": 1,
+						"example": 0.92
+					},
+					"validations": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"sop_id": {
+									"type": "string",
+									"example": "SOP-TR-001"
+								},
+								"applicability_score": {
+									"type": "number",
+									"format": "float",
+									"example": 0.98
+								},
+								"status": {
+									"type": "string",
+									"enum": [
+										"highly_applicable",
+										"applicable",
+										"partially_applicable",
+										"not_applicable"
+									],
+									"example": "highly_applicable"
+								},
+								"rationale": {
+									"type": "string",
+									"example": "SOP directly addresses transformer failure in urban settings"
+								},
+								"confidence": {
+									"type": "number",
+									"format": "float",
+									"example": 0.96
+								},
+								"missing_requirements": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"example": []
+								},
+								"recommendations": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"example": [
+										"Follow Section 1 for immediate response"
+									]
+								}
+							}
+						}
+					},
+					"additional_sops_recommended": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"sop_id": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"reason": {
+									"type": "string"
+								},
+								"priority": {
+									"type": "string",
+									"enum": [
+										"critical",
+										"high",
+										"medium",
+										"low"
+									]
+								}
+							}
+						}
+					},
+					"warnings": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"example": []
+					},
+					"timestamp": {
+						"type": "string",
+						"format": "date-time",
+						"example": "2025-10-28T22:52:25Z"
+					}
+				}
+			},
+			"ErrorResponse": {
+				"type": "object",
+				"required": [
+					"error",
+					"message",
+					"timestamp"
+				],
+				"properties": {
+					"error": {
+						"type": "string",
+						"description": "Error type or code",
+						"example": "ValidationError"
+					},
+					"message": {
+						"type": "string",
+						"description": "Human-readable error message",
+						"example": "Search query cannot be empty"
+					},
+					"details": {
+						"type": "string",
+						"description": "Additional error details",
+						"example": "The 'query' field must contain at least 3 characters"
+					},
+					"timestamp": {
+						"type": "string",
+						"format": "date-time",
+						"description": "When the error occurred",
+						"example": "2025-10-28T22:52:05Z"
+					},
+					"request_id": {
+						"type": "string",
+						"description": "Unique identifier for the failed request",
+						"example": "req_err_sop_001"
+					}
+				}
+			}
+		}
+	},
+	"tags": [
+		{
+			"name": "SOP Search",
+			"description": "Search and retrieval operations for SOP documents"
+		},
+		{
+			"name": "SOP Retrieval",
+			"description": "Direct retrieval of specific SOP documents by ID"
+		},
+		{
+			"name": "SOP Management",
+			"description": "SOP categorization, validation, and management operations"
+		}
+	]
+}

@@ -1,0 +1,1359 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Real-Time Status Logger",
+    "description": "Comprehensive logging system for all agent actions, decisions, and system events. Provides complete audit trail, debugging capabilities, and agent behavior monitoring. Logs timestamp, actor, action type, result, and contextual details to persistent database. Essential for transparency, compliance, and system diagnostics across all AEGIS-9 agents.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/log/create": {
+      "post": {
+        "summary": "Create new log entry",
+        "description": "Creates a new log entry recording an action, decision, or event. Automatically captures timestamp, actor information, action details, result, and contextual metadata. Returns unique log ID for reference and tracking.",
+        "operationId": "create_log_entry",
+        "tags": ["Log Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogEntryRequest"
+              },
+              "examples": {
+                "agent_decision": {
+                  "summary": "Log agent decision",
+                  "value": {
+                    "actor_id": "orchestrator_001",
+                    "actor_type": "agent",
+                    "action_type": "decision",
+                    "action_category": "incident_response",
+                    "action_description": "Initiated emergency response protocol for transformer failure",
+                    "action_result": "success",
+                    "severity": "info",
+                    "context": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "decision_basis": "SOP-TR-001 - Transformer Failure Emergency Response Protocol",
+                      "alternatives_considered": ["Wait for additional assessment", "Immediate full shutdown"],
+                      "rationale": "Critical priority requires immediate isolation to prevent cascading failure",
+                      "confidence_score": 0.94
+                    },
+                    "metadata": {
+                      "incident_priority": "critical",
+                      "customers_affected": 8547,
+                      "response_time_seconds": 32
+                    },
+                    "related_entities": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "sop_id": "SOP-TR-001"
+                    },
+                    "tags": ["emergency_response", "transformer_failure", "critical_decision"]
+                  }
+                },
+                "handoff_action": {
+                  "summary": "Log agent handoff",
+                  "value": {
+                    "actor_id": "orchestrator_001",
+                    "actor_type": "agent",
+                    "action_type": "handoff",
+                    "action_category": "agent_coordination",
+                    "action_description": "Handed off damage assessment task to Sentinel agent",
+                    "action_result": "success",
+                    "severity": "info",
+                    "context": {
+                      "handoff_id": "HO-2025-10-28-0047",
+                      "source_agent": "orchestrator_001",
+                      "target_agent": "sentinel_002",
+                      "task_description": "Conduct on-site damage assessment",
+                      "handoff_reason": "Field assessment required before restoration planning"
+                    },
+                    "metadata": {
+                      "acknowledgment_time_seconds": 27,
+                      "data_payload_size_kb": 18.7
+                    },
+                    "related_entities": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "handoff_id": "HO-2025-10-28-0047"
+                    },
+                    "tags": ["agent_handoff", "task_delegation", "sentinel"]
+                  }
+                },
+                "sop_reference": {
+                  "summary": "Log SOP reference",
+                  "value": {
+                    "actor_id": "planner_003",
+                    "actor_type": "agent",
+                    "action_type": "sop_reference",
+                    "action_category": "knowledge_access",
+                    "action_description": "Referenced SOP for transformer replacement work order generation",
+                    "action_result": "success",
+                    "severity": "info",
+                    "context": {
+                      "sop_id": "SOP-TR-001",
+                      "sop_title": "Transformer Failure Emergency Response Protocol",
+                      "sections_referenced": ["Section 3: Replacement Procedures", "Section 4: Safety Requirements"],
+                      "query": "transformer replacement work steps",
+                      "relevance_score": 0.96
+                    },
+                    "metadata": {
+                      "search_time_ms": 87,
+                      "cache_hit": true
+                    },
+                    "related_entities": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "sop_id": "SOP-TR-001"
+                    },
+                    "tags": ["sop_access", "knowledge_retrieval", "work_order_planning"]
+                  }
+                },
+                "error_event": {
+                  "summary": "Log error event",
+                  "value": {
+                    "actor_id": "supply_005",
+                    "actor_type": "agent",
+                    "action_type": "error",
+                    "action_category": "resource_management",
+                    "action_description": "Failed to allocate required materials for work order",
+                    "action_result": "failure",
+                    "severity": "error",
+                    "context": {
+                      "work_order_id": "WO-2025-1247-B",
+                      "error_code": "MAT_UNAVAILABLE",
+                      "error_message": "Requested transformer (500 kVA) not available in inventory",
+                      "attempted_action": "Allocate materials for transformer installation",
+                      "fallback_action": "Initiated procurement request for emergency delivery"
+                    },
+                    "metadata": {
+                      "requested_item": "500 kVA Distribution Transformer",
+                      "inventory_status": "out_of_stock",
+                      "lead_time_hours": 8
+                    },
+                    "related_entities": {
+                      "work_order_id": "WO-2025-1247-B",
+                      "material_id": "MAT-TRANS-500KVA"
+                    },
+                    "tags": ["material_shortage", "procurement_required", "supply_issue"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Log entry created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogEntryResponse"
+                },
+                "examples": {
+                  "log_created": {
+                    "summary": "Successful log creation",
+                    "value": {
+                      "log_id": "LOG-2025-10-29-0001247",
+                      "status": "logged",
+                      "timestamp": "2025-10-29T00:28:15.847Z",
+                      "actor_id": "orchestrator_001",
+                      "action_type": "decision",
+                      "action_description": "Initiated emergency response protocol for transformer failure",
+                      "action_result": "success",
+                      "severity": "info",
+                      "sequence_number": 1247,
+                      "database_persisted": true,
+                      "indexed": true,
+                      "retention_period_days": 2555,
+                      "log_url": "/log/LOG-2025-10-29-0001247",
+                      "related_logs": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid log parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_required": {
+                    "summary": "Missing required fields",
+                    "value": {
+                      "error": "ValidationError",
+                      "message": "Missing required fields",
+                      "details": "Required fields missing: actor_id, action_description",
+                      "timestamp": "2025-10-29T00:28:20Z",
+                      "request_id": "req_err_log_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "database_error": {
+                    "summary": "Database connection failure",
+                    "value": {
+                      "error": "DatabaseError",
+                      "message": "Failed to persist log entry",
+                      "details": "Database connection timeout. Log queued for retry.",
+                      "timestamp": "2025-10-29T00:28:25Z",
+                      "request_id": "req_err_log_002"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/log/batch": {
+      "post": {
+        "summary": "Create multiple log entries in batch",
+        "description": "Creates multiple log entries in a single request for improved performance. Supports up to 100 log entries per batch. Returns array of log IDs corresponding to each entry.",
+        "operationId": "create_batch_logs",
+        "tags": ["Log Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchLogRequest"
+              },
+              "examples": {
+                "batch_logs": {
+                  "summary": "Batch log creation",
+                  "value": {
+                    "entries": [
+                      {
+                        "actor_id": "planner_003",
+                        "actor_type": "agent",
+                        "action_type": "work_order_created",
+                        "action_category": "workflow_management",
+                        "action_description": "Created work order for transformer removal",
+                        "action_result": "success",
+                        "severity": "info",
+                        "context": {
+                          "work_order_id": "WO-2025-1247-A"
+                        }
+                      },
+                      {
+                        "actor_id": "planner_003",
+                        "actor_type": "agent",
+                        "action_type": "work_order_created",
+                        "action_category": "workflow_management",
+                        "action_description": "Created work order for transformer installation",
+                        "action_result": "success",
+                        "severity": "info",
+                        "context": {
+                          "work_order_id": "WO-2025-1247-B"
+                        }
+                      },
+                      {
+                        "actor_id": "planner_003",
+                        "actor_type": "agent",
+                        "action_type": "work_order_created",
+                        "action_category": "workflow_management",
+                        "action_description": "Created work order for testing and commissioning",
+                        "action_result": "success",
+                        "severity": "info",
+                        "context": {
+                          "work_order_id": "WO-2025-1247-C"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Batch logs created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchLogResponse"
+                },
+                "examples": {
+                  "batch_success": {
+                    "summary": "Successful batch creation",
+                    "value": {
+                      "batch_id": "BATCH-2025-10-29-0047",
+                      "status": "completed",
+                      "total_entries": 3,
+                      "successful": 3,
+                      "failed": 0,
+                      "timestamp": "2025-10-29T00:28:30Z",
+                      "log_ids": [
+                        "LOG-2025-10-29-0001248",
+                        "LOG-2025-10-29-0001249",
+                        "LOG-2025-10-29-0001250"
+                      ],
+                      "processing_time_ms": 47
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid batch parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/log/{log_id}": {
+      "get": {
+        "summary": "Retrieve specific log entry",
+        "description": "Retrieves complete details of a specific log entry including all context, metadata, and related entities. Used for audit trail review and debugging.",
+        "operationId": "get_log_entry",
+        "tags": ["Log Retrieval"],
+        "parameters": [
+          {
+            "name": "log_id",
+            "in": "path",
+            "description": "Unique log identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^LOG-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{7}$",
+              "example": "LOG-2025-10-29-0001247"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Log entry retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogEntryDetail"
+                },
+                "examples": {
+                  "log_detail": {
+                    "summary": "Complete log entry",
+                    "value": {
+                      "log_id": "LOG-2025-10-29-0001247",
+                      "timestamp": "2025-10-29T00:28:15.847Z",
+                      "sequence_number": 1247,
+                      "actor_id": "orchestrator_001",
+                      "actor_type": "agent",
+                      "actor_name": "Orchestrator Agent 001",
+                      "action_type": "decision",
+                      "action_category": "incident_response",
+                      "action_description": "Initiated emergency response protocol for transformer failure",
+                      "action_result": "success",
+                      "severity": "info",
+                      "execution_time_ms": 32,
+                      "context": {
+                        "incident_id": "INC-2025-10-28-001",
+                        "decision_basis": "SOP-TR-001",
+                        "alternatives_considered": ["Wait for additional assessment", "Immediate full shutdown"],
+                        "rationale": "Critical priority requires immediate isolation",
+                        "confidence_score": 0.94
+                      },
+                      "metadata": {
+                        "incident_priority": "critical",
+                        "customers_affected": 8547,
+                        "response_time_seconds": 32
+                      },
+                      "related_entities": {
+                        "incident_id": "INC-2025-10-28-001",
+                        "sop_id": "SOP-TR-001"
+                      },
+                      "tags": ["emergency_response", "transformer_failure", "critical_decision"],
+                      "related_logs": [
+                        {
+                          "log_id": "LOG-2025-10-29-0001246",
+                          "relationship": "previous_action",
+                          "action_description": "Incident detected via SCADA"
+                        },
+                        {
+                          "log_id": "LOG-2025-10-29-0001248",
+                          "relationship": "subsequent_action",
+                          "action_description": "Handoff to Sentinel for assessment"
+                        }
+                      ],
+                      "system_info": {
+                        "hostname": "aegis9-prod-01",
+                        "process_id": 45821,
+                        "thread_id": 147,
+                        "version": "1.2.3"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid log ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Log entry not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "Log ID does not exist",
+                    "value": {
+                      "error": "NotFoundError",
+                      "message": "Log entry not found: LOG-2025-10-29-9999999",
+                      "details": "The specified log ID does not exist in the system",
+                      "timestamp": "2025-10-29T00:28:35Z",
+                      "request_id": "req_404_log_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/log/search": {
+      "post": {
+        "summary": "Search logs by criteria",
+        "description": "Search and filter logs by multiple criteria including actor, action type, time range, severity, tags, and related entities. Supports pagination and sorting. Returns matching log entries with summary information.",
+        "operationId": "search_logs",
+        "tags": ["Log Retrieval"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogSearchRequest"
+              },
+              "examples": {
+                "agent_logs": {
+                  "summary": "Search logs by agent",
+                  "value": {
+                    "filters": {
+                      "actor_id": "orchestrator_001",
+                      "time_range": {
+                        "from": "2025-10-28T00:00:00Z",
+                        "to": "2025-10-29T23:59:59Z"
+                      },
+                      "severity": ["info", "warning", "error"]
+                    },
+                    "sort_by": "timestamp",
+                    "sort_order": "desc",
+                    "page": 1,
+                    "page_size": 50
+                  }
+                },
+                "error_logs": {
+                  "summary": "Search error logs for incident",
+                  "value": {
+                    "filters": {
+                      "action_result": ["failure"],
+                      "severity": ["error", "critical"],
+                      "related_entity": {
+                        "entity_type": "incident_id",
+                        "entity_id": "INC-2025-10-28-001"
+                      },
+                      "time_range": {
+                        "from": "2025-10-28T14:00:00Z",
+                        "to": "2025-10-28T18:00:00Z"
+                      }
+                    },
+                    "sort_by": "timestamp",
+                    "sort_order": "asc"
+                  }
+                },
+                "tag_search": {
+                  "summary": "Search by tags",
+                  "value": {
+                    "filters": {
+                      "tags": ["agent_handoff", "critical_decision"],
+                      "action_types": ["handoff", "decision"]
+                    },
+                    "sort_by": "timestamp",
+                    "sort_order": "desc",
+                    "page": 1,
+                    "page_size": 20
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Log search completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogSearchResponse"
+                },
+                "examples": {
+                  "search_results": {
+                    "summary": "Matching log entries",
+                    "value": {
+                      "search_id": "search_9e3f7c2a-8b1d-4f5e-9a2c-6d9e1f4b7a3c",
+                      "total_results": 147,
+                      "page": 1,
+                      "page_size": 50,
+                      "total_pages": 3,
+                      "logs": [
+                        {
+                          "log_id": "LOG-2025-10-29-0001247",
+                          "timestamp": "2025-10-29T00:28:15.847Z",
+                          "actor_id": "orchestrator_001",
+                          "action_type": "decision",
+                          "action_description": "Initiated emergency response protocol",
+                          "action_result": "success",
+                          "severity": "info",
+                          "tags": ["emergency_response", "critical_decision"]
+                        },
+                        {
+                          "log_id": "LOG-2025-10-28-0001189",
+                          "timestamp": "2025-10-28T15:24:15Z",
+                          "actor_id": "orchestrator_001",
+                          "action_type": "handoff",
+                          "action_description": "Handed off planning task to Planner agent",
+                          "action_result": "success",
+                          "severity": "info",
+                          "tags": ["agent_handoff", "workflow_coordination"]
+                        }
+                      ],
+                      "aggregations": {
+                        "by_action_type": {
+                          "decision": 34,
+                          "handoff": 28,
+                          "sop_reference": 42,
+                          "work_order_created": 23
+                        },
+                        "by_severity": {
+                          "info": 138,
+                          "warning": 7,
+                          "error": 2
+                        },
+                        "by_result": {
+                          "success": 145,
+                          "failure": 2
+                        }
+                      },
+                      "timestamp": "2025-10-29T00:28:40Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid search parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/log/stats": {
+      "get": {
+        "summary": "Get logging statistics and metrics",
+        "description": "Retrieves comprehensive logging statistics including log volume, action type distribution, error rates, agent activity, and system health metrics. Supports time range filtering.",
+        "operationId": "get_log_stats",
+        "tags": ["Log Analytics"],
+        "parameters": [
+          {
+            "name": "time_range",
+            "in": "query",
+            "description": "Time range in seconds (default: last 24 hours)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 86400,
+              "example": 86400
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "description": "Grouping dimension for statistics",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["hour", "day", "agent", "action_type", "severity"],
+              "default": "hour"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Statistics retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogStatsResponse"
+                },
+                "examples": {
+                  "stats": {
+                    "summary": "Logging statistics",
+                    "value": {
+                      "timestamp": "2025-10-29T00:28:45Z",
+                      "time_range_seconds": 86400,
+                      "time_range_start": "2025-10-28T00:28:45Z",
+                      "time_range_end": "2025-10-29T00:28:45Z",
+                      "total_logs": 12847,
+                      "logs_per_second": 0.15,
+                      "by_severity": {
+                        "debug": 247,
+                        "info": 11834,
+                        "warning": 687,
+                        "error": 74,
+                        "critical": 5
+                      },
+                      "by_action_type": {
+                        "decision": 1847,
+                        "handoff": 1234,
+                        "sop_reference": 2456,
+                        "work_order_created": 987,
+                        "resource_allocated": 1543,
+                        "status_update": 3124,
+                        "error": 79,
+                        "other": 1577
+                      },
+                      "by_agent": {
+                        "orchestrator_001": 2847,
+                        "sentinel_002": 1923,
+                        "planner_003": 2156,
+                        "scheduler_004": 1789,
+                        "supply_005": 1432,
+                        "auditor_001": 987,
+                        "governor_001": 1713
+                      },
+                      "by_result": {
+                        "success": 12768,
+                        "failure": 79
+                      },
+                      "error_rate": 0.0061,
+                      "success_rate": 0.9939,
+                      "most_active_agents": [
+                        {
+                          "agent_id": "orchestrator_001",
+                          "log_count": 2847,
+                          "error_count": 3,
+                          "success_rate": 0.9989
+                        },
+                        {
+                          "agent_id": "planner_003",
+                          "log_count": 2156,
+                          "error_count": 8,
+                          "success_rate": 0.9963
+                        }
+                      ],
+                      "top_action_types": [
+                        {
+                          "action_type": "status_update",
+                          "count": 3124,
+                          "percentage": 24.3
+                        },
+                        {
+                          "action_type": "sop_reference",
+                          "count": 2456,
+                          "percentage": 19.1
+                        }
+                      ],
+                      "timeline": [
+                        {
+                          "timestamp": "2025-10-28T00:00:00Z",
+                          "log_count": 487,
+                          "error_count": 2
+                        },
+                        {
+                          "timestamp": "2025-10-28T01:00:00Z",
+                          "log_count": 523,
+                          "error_count": 1
+                        }
+                      ],
+                      "health_indicators": {
+                        "database_write_latency_ms": 12.4,
+                        "indexing_delay_seconds": 0.8,
+                        "storage_usage_gb": 247.3,
+                        "retention_compliance": "healthy"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LogEntryRequest": {
+        "type": "object",
+        "required": ["actor_id", "actor_type", "action_type", "action_description", "action_result"],
+        "properties": {
+          "actor_id": {
+            "type": "string",
+            "description": "ID of the entity performing the action",
+            "example": "orchestrator_001"
+          },
+          "actor_type": {
+            "type": "string",
+            "description": "Type of actor",
+            "enum": ["agent", "human_operator", "system", "external_service"],
+            "example": "agent"
+          },
+          "action_type": {
+            "type": "string",
+            "description": "Type of action being logged",
+            "enum": ["decision", "handoff", "sop_reference", "work_order_created", "resource_allocated", "status_update", "error", "warning", "api_call", "data_access", "configuration_change"],
+            "example": "decision"
+          },
+          "action_category": {
+            "type": "string",
+            "description": "Category of the action",
+            "enum": ["incident_response", "agent_coordination", "knowledge_access", "workflow_management", "resource_management", "compliance", "system_maintenance"],
+            "example": "incident_response"
+          },
+          "action_description": {
+            "type": "string",
+            "description": "Human-readable description of the action",
+            "maxLength": 1000,
+            "example": "Initiated emergency response protocol for transformer failure"
+          },
+          "action_result": {
+            "type": "string",
+            "description": "Result of the action",
+            "enum": ["success", "failure", "partial_success", "pending"],
+            "example": "success"
+          },
+          "severity": {
+            "type": "string",
+            "description": "Log severity level",
+            "enum": ["debug", "info", "warning", "error", "critical"],
+            "default": "info",
+            "example": "info"
+          },
+          "context": {
+            "type": "object",
+            "description": "Contextual information about the action",
+            "additionalProperties": true,
+            "example": {
+              "incident_id": "INC-2025-10-28-001",
+              "decision_basis": "SOP-TR-001"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Additional metadata",
+            "additionalProperties": true,
+            "example": {
+              "incident_priority": "critical",
+              "response_time_seconds": 32
+            }
+          },
+          "related_entities": {
+            "type": "object",
+            "description": "Related entity references",
+            "additionalProperties": true,
+            "example": {
+              "incident_id": "INC-2025-10-28-001",
+              "sop_id": "SOP-TR-001"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "description": "Tags for categorization and search",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "example": ["emergency_response", "transformer_failure"]
+          },
+          "execution_time_ms": {
+            "type": "integer",
+            "description": "Action execution time in milliseconds",
+            "minimum": 0,
+            "example": 32
+          }
+        }
+      },
+      "LogEntryResponse": {
+        "type": "object",
+        "required": ["log_id", "status", "timestamp"],
+        "properties": {
+          "log_id": {
+            "type": "string",
+            "description": "Unique log identifier",
+            "example": "LOG-2025-10-29-0001247"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["logged", "queued", "failed"],
+            "example": "logged"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Precise timestamp with milliseconds",
+            "example": "2025-10-29T00:28:15.847Z"
+          },
+          "actor_id": {
+            "type": "string",
+            "example": "orchestrator_001"
+          },
+          "action_type": {
+            "type": "string",
+            "example": "decision"
+          },
+          "action_description": {
+            "type": "string",
+            "example": "Initiated emergency response protocol"
+          },
+          "action_result": {
+            "type": "string",
+            "example": "success"
+          },
+          "severity": {
+            "type": "string",
+            "example": "info"
+          },
+          "sequence_number": {
+            "type": "integer",
+            "description": "Monotonically increasing sequence number",
+            "example": 1247
+          },
+          "database_persisted": {
+            "type": "boolean",
+            "description": "Whether log was persisted to database",
+            "example": true
+          },
+          "indexed": {
+            "type": "boolean",
+            "description": "Whether log was indexed for search",
+            "example": true
+          },
+          "retention_period_days": {
+            "type": "integer",
+            "description": "Number of days log will be retained",
+            "example": 2555
+          },
+          "log_url": {
+            "type": "string",
+            "description": "URL to retrieve log details",
+            "example": "/log/LOG-2025-10-29-0001247"
+          },
+          "related_logs": {
+            "type": "array",
+            "description": "IDs of related log entries",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "BatchLogRequest": {
+        "type": "object",
+        "required": ["entries"],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "description": "Array of log entries to create",
+            "items": {
+              "$ref": "#/components/schemas/LogEntryRequest"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        }
+      },
+      "BatchLogResponse": {
+        "type": "object",
+        "required": ["batch_id", "status", "total_entries", "successful", "failed", "timestamp"],
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "description": "Unique batch identifier",
+            "example": "BATCH-2025-10-29-0047"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["completed", "partial", "failed"],
+            "example": "completed"
+          },
+          "total_entries": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 3
+          },
+          "successful": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 3
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T00:28:30Z"
+          },
+          "log_ids": {
+            "type": "array",
+            "description": "Array of created log IDs",
+            "items": {
+              "type": "string"
+            },
+            "example": ["LOG-2025-10-29-0001248", "LOG-2025-10-29-0001249"]
+          },
+          "errors": {
+            "type": "array",
+            "description": "Array of errors for failed entries",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entry_index": {"type": "integer"},
+                "error": {"type": "string"},
+                "details": {"type": "string"}
+              }
+            }
+          },
+          "processing_time_ms": {
+            "type": "integer",
+            "example": 47
+          }
+        }
+      },
+      "LogEntryDetail": {
+        "type": "object",
+        "required": ["log_id", "timestamp", "actor_id", "action_type", "action_description", "action_result"],
+        "properties": {
+          "log_id": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "sequence_number": {"type": "integer"},
+          "actor_id": {"type": "string"},
+          "actor_type": {"type": "string"},
+          "actor_name": {"type": "string"},
+          "action_type": {"type": "string"},
+          "action_category": {"type": "string"},
+          "action_description": {"type": "string"},
+          "action_result": {"type": "string"},
+          "severity": {"type": "string"},
+          "execution_time_ms": {"type": "integer"},
+          "context": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "related_entities": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "related_logs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "log_id": {"type": "string"},
+                "relationship": {"type": "string"},
+                "action_description": {"type": "string"}
+              }
+            }
+          },
+          "system_info": {
+            "type": "object",
+            "properties": {
+              "hostname": {"type": "string"},
+              "process_id": {"type": "integer"},
+              "thread_id": {"type": "integer"},
+              "version": {"type": "string"}
+            }
+          }
+        }
+      },
+      "LogSearchRequest": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "properties": {
+              "actor_id": {"type": "string"},
+              "actor_type": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "action_types": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "action_result": {
+                "type": "array",
+                "items": {"type": "string", "enum": ["success", "failure", "partial_success", "pending"]}
+              },
+              "severity": {
+                "type": "array",
+                "items": {"type": "string", "enum": ["debug", "info", "warning", "error", "critical"]}
+              },
+              "tags": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "time_range": {
+                "type": "object",
+                "properties": {
+                  "from": {"type": "string", "format": "date-time"},
+                  "to": {"type": "string", "format": "date-time"}
+                }
+              },
+              "related_entity": {
+                "type": "object",
+                "properties": {
+                  "entity_type": {"type": "string"},
+                  "entity_id": {"type": "string"}
+                }
+              },
+              "search_text": {
+                "type": "string",
+                "description": "Full-text search in action_description"
+              }
+            }
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["timestamp", "severity", "actor_id", "action_type"],
+            "default": "timestamp"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "desc"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 50
+          }
+        }
+      },
+      "LogSearchResponse": {
+        "type": "object",
+        "required": ["search_id", "total_results", "logs", "timestamp"],
+        "properties": {
+          "search_id": {"type": "string", "format": "uuid"},
+          "total_results": {"type": "integer"},
+          "page": {"type": "integer"},
+          "page_size": {"type": "integer"},
+          "total_pages": {"type": "integer"},
+          "logs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "log_id": {"type": "string"},
+                "timestamp": {"type": "string", "format": "date-time"},
+                "actor_id": {"type": "string"},
+                "action_type": {"type": "string"},
+                "action_description": {"type": "string"},
+                "action_result": {"type": "string"},
+                "severity": {"type": "string"},
+                "tags": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "aggregations": {
+            "type": "object",
+            "properties": {
+              "by_action_type": {"type": "object"},
+              "by_severity": {"type": "object"},
+              "by_result": {"type": "object"}
+            }
+          },
+          "timestamp": {"type": "string", "format": "date-time"}
+        }
+      },
+      "LogStatsResponse": {
+        "type": "object",
+        "required": ["timestamp", "total_logs"],
+        "properties": {
+          "timestamp": {"type": "string", "format": "date-time"},
+          "time_range_seconds": {"type": "integer"},
+          "time_range_start": {"type": "string", "format": "date-time"},
+          "time_range_end": {"type": "string", "format": "date-time"},
+          "total_logs": {"type": "integer"},
+          "logs_per_second": {"type": "number", "format": "float"},
+          "by_severity": {
+            "type": "object",
+            "additionalProperties": {"type": "integer"}
+          },
+          "by_action_type": {
+            "type": "object",
+            "additionalProperties": {"type": "integer"}
+          },
+          "by_agent": {
+            "type": "object",
+            "additionalProperties": {"type": "integer"}
+          },
+          "by_result": {
+            "type": "object",
+            "additionalProperties": {"type": "integer"}
+          },
+          "error_rate": {"type": "number", "format": "float"},
+          "success_rate": {"type": "number", "format": "float"},
+          "most_active_agents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "agent_id": {"type": "string"},
+                "log_count": {"type": "integer"},
+                "error_count": {"type": "integer"},
+                "success_rate": {"type": "number", "format": "float"}
+              }
+            }
+          },
+          "top_action_types": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action_type": {"type": "string"},
+                "count": {"type": "integer"},
+                "percentage": {"type": "number", "format": "float"}
+              }
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "timestamp": {"type": "string", "format": "date-time"},
+                "log_count": {"type": "integer"},
+                "error_count": {"type": "integer"}
+              }
+            }
+          },
+          "health_indicators": {
+            "type": "object",
+            "properties": {
+              "database_write_latency_ms": {"type": "number", "format": "float"},
+              "indexing_delay_seconds": {"type": "number", "format": "float"},
+              "storage_usage_gb": {"type": "number", "format": "float"},
+              "retention_compliance": {"type": "string"}
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type or code",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Missing required fields"
+          },
+          "details": {
+            "type": "string",
+            "description": "Additional error details",
+            "example": "Required fields missing: actor_id, action_description"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the error occurred",
+            "example": "2025-10-29T00:28:20Z"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Unique identifier for the failed request",
+            "example": "req_err_log_001"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Log Operations",
+      "description": "Create and manage log entries"
+    },
+    {
+      "name": "Log Retrieval",
+      "description": "Search and retrieve log entries"
+    },
+    {
+      "name": "Log Analytics",
+      "description": "Analyze logging statistics and metrics"
+    }
+  ]
+}

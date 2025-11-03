@@ -1,0 +1,115 @@
+apiVersion: codeengine.cloud.ibm.com/v1beta1
+kind: ConfigMap
+metadata:
+  name: database-config
+  namespace: aegis9
+data:
+  connection_string: |
+    postgresql://user:password@db.example.com:5432/aegis9
+  pool_size: "20"
+  max_overflow: "40"
+  pool_pre_ping: "true"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: database-config
+  namespace: aegis9
+type: Opaque
+stringData:
+  url: postgresql://aegis9user:${DB_PASSWORD}@db.c.dbaas.example.com:32604/aegis9_prod
+  username: aegis9user
+  password: ${DB_PASSWORD}
+  admin_username: admin
+  admin_password: ${DB_ADMIN_PASSWORD}
+
+---
+apiVersion: codeengine.cloud.ibm.com/v1beta1
+kind: ConfigMap
+metadata:
+  name: db-init
+  namespace: aegis9
+data:
+  init.sql: |
+    -- Aegis-9 Database Initialization
+    CREATE TABLE IF NOT EXISTS incidents (
+      id SERIAL PRIMARY KEY,
+      incident_id VARCHAR(50) UNIQUE NOT NULL,
+      title VARCHAR(255) NOT NULL,
+      description TEXT,
+      severity VARCHAR(20),
+      status VARCHAR(20),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS work_orders (
+      id SERIAL PRIMARY KEY,
+      order_id VARCHAR(50) UNIQUE NOT NULL,
+      incident_id VARCHAR(50) NOT NULL,
+      title VARCHAR(255),
+      description TEXT,
+      status VARCHAR(20),
+      assigned_to VARCHAR(100),
+      priority VARCHAR(20),
+      due_date TIMESTAMP,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (incident_id) REFERENCES incidents(incident_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS resources (
+      id SERIAL PRIMARY KEY,
+      resource_id VARCHAR(50) UNIQUE NOT NULL,
+      resource_type VARCHAR(50),
+      availability_status VARCHAR(20),
+      location VARCHAR(255),
+      last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id SERIAL PRIMARY KEY,
+      agent_name VARCHAR(100),
+      action VARCHAR(255),
+      details JSONB,
+      timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      user_id VARCHAR(100)
+    );
+
+    CREATE INDEX idx_incidents_status ON incidents(status);
+    CREATE INDEX idx_work_orders_incident ON work_orders(incident_id);
+    CREATE INDEX idx_work_orders_status ON work_orders(status);
+    CREATE INDEX idx_audit_timestamp ON audit_logs(timestamp);
+
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: aegis9-db-init
+  namespace: aegis9
+spec:
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      containers:
+      - name: db-init
+        image: postgres:15-alpine
+        env:
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: database-config
+              key: password
+        command:
+        - sh
+        - -c
+        - |
+          psql -h db.example.com -U aegis9user -d aegis9_prod < /init/init.sql
+        volumeMounts:
+        - name: init-script
+          mountPath: /init
+      volumes:
+      - name: init-script
+        configMap:
+          name: db-init
+      restartPolicy: Never

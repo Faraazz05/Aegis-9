@@ -1,0 +1,549 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Evidence Collector System",
+    "description": "Comprehensive evidence management system for audit trail documentation. Attaches supporting evidence (documents, approvals, photos, data snapshots, signatures) to audit log entries. Manages evidence lifecycle including upload, verification, storage, retrieval, and retention. Maintains chain of custody with cryptographic verification. Supports multiple file types, enforces size limits, validates integrity with checksums, and provides tamper-proof storage. Generates evidence reference IDs for cross-referencing. Used by AEGIS-9 Auditor agent for complete audit documentation.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/audit/attach-evidence": {
+      "post": {
+        "summary": "Attach evidence to audit log",
+        "description": "Attaches supporting evidence files or data to existing audit log entry. Uploads files to secure storage, generates checksums, creates evidence reference IDs, and maintains chain of custody. Returns evidence reference IDs for traceability.",
+        "operationId": "attach_evidence",
+        "tags": ["Evidence Management"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceAttachmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Evidence attached successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceAttachmentResponse"
+                },
+                "examples": {
+                  "evidence_attached": {
+                    "summary": "Evidence successfully attached to log",
+                    "value": {
+                      "attachment_id": "EVID-ATTACH-2025-10-29-0047",
+                      "attached_at": "2025-10-29T15:46:15.234Z",
+                      "log_entry_id": "LOG-2025-10-29-0047-00008",
+                      "status": "attached",
+                      "evidence_summary": {
+                        "total_items": 3,
+                        "total_size_kb": 1247,
+                        "items_attached": 3,
+                        "items_failed": 0
+                      },
+                      "evidence_items": [
+                        {
+                          "evidence_id": "EVID-2025-10-29-0047-001",
+                          "evidence_type": "document",
+                          "file_type": "pdf",
+                          "filename": "Budget_Approval_WO-2025-10-29-0047.pdf",
+                          "original_filename": "Budget_Approval_WO-2025-10-29-0047.pdf",
+                          "file_size_bytes": 423842,
+                          "file_size_kb": 414,
+                          "description": "Emergency procurement budget approval - signed by Operations Manager Sarah Johnson",
+                          "uploaded_at": "2025-10-29T15:46:15Z",
+                          "uploaded_by": "auditor_agent",
+                          "storage": {
+                            "storage_location": "evidence_vault_primary",
+                            "storage_path": "2025/10/29/EVID-2025-10-29-0047-001.pdf",
+                            "backup_location": "evidence_vault_backup",
+                            "backup_path": "2025/10/29/EVID-2025-10-29-0047-001.pdf",
+                            "encrypted": true,
+                            "encryption_algorithm": "AES-256-GCM"
+                          },
+                          "verification": {
+                            "checksum_algorithm": "SHA-256",
+                            "checksum": "b8f3e9d7c2a1f5b4c6d8e9a0f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+                            "verified": true,
+                            "virus_scan_status": "clean",
+                            "virus_scan_timestamp": "2025-10-29T15:46:16Z"
+                          },
+                          "metadata": {
+                            "content_type": "application/pdf",
+                            "creation_date": "2025-10-29T11:32:00Z",
+                            "author": "Sarah Johnson",
+                            "document_title": "Emergency Procurement Approval",
+                            "contains_signature": true,
+                            "signature_verified": true,
+                            "signature_type": "electronic_signature"
+                          },
+                          "access_control": {
+                            "access_level": "confidential",
+                            "authorized_roles": ["auditor", "operations_manager", "compliance_officer"],
+                            "retention_years": 7,
+                            "deletion_prohibited_until": "2032-10-29"
+                          },
+                          "download_url": "https://evidence.aegis9.example.com/EVID-2025-10-29-0047-001",
+                          "download_expires_at": "2025-10-30T15:46:15Z"
+                        },
+                        {
+                          "evidence_id": "EVID-2025-10-29-0047-002",
+                          "evidence_type": "data_snapshot",
+                          "file_type": "json",
+                          "filename": "Cost_Estimate_Snapshot_WO-2025-10-29-0047.json",
+                          "file_size_kb": 78,
+                          "description": "Complete cost calculation snapshot at time of budget approval request",
+                          "uploaded_at": "2025-10-29T15:46:16Z",
+                          "storage": {
+                            "storage_location": "evidence_vault_primary",
+                            "storage_path": "2025/10/29/EVID-2025-10-29-0047-002.json",
+                            "encrypted": true
+                          },
+                          "verification": {
+                            "checksum": "c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0",
+                            "verified": true,
+                            "data_integrity": "intact"
+                          },
+                          "metadata": {
+                            "content_type": "application/json",
+                            "snapshot_timestamp": "2025-10-29T11:05:00Z",
+                            "data_source": "procurement_cost_calculator",
+                            "data_version": "1.0",
+                            "contains_pii": false
+                          },
+                          "access_control": {
+                            "access_level": "internal",
+                            "retention_years": 7
+                          },
+                          "download_url": "https://evidence.aegis9.example.com/EVID-2025-10-29-0047-002"
+                        },
+                        {
+                          "evidence_id": "EVID-2025-10-29-0047-003",
+                          "evidence_type": "approval_record",
+                          "file_type": "json",
+                          "filename": "Approval_Audit_Trail_WO-2025-10-29-0047.json",
+                          "file_size_kb": 45,
+                          "description": "Complete approval workflow audit trail with timestamps and signatures",
+                          "uploaded_at": "2025-10-29T15:46:16Z",
+                          "storage": {
+                            "storage_location": "evidence_vault_primary",
+                            "encrypted": true
+                          },
+                          "verification": {
+                            "checksum": "d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1",
+                            "verified": true
+                          },
+                          "metadata": {
+                            "content_type": "application/json",
+                            "approval_timestamp": "2025-10-29T11:32:00Z",
+                            "approver": "Sarah Johnson",
+                            "approval_method": "electronic_signature",
+                            "approval_amount_usd": 111652,
+                            "approval_valid": true
+                          },
+                          "access_control": {
+                            "access_level": "confidential",
+                            "retention_years": 7
+                          },
+                          "download_url": "https://evidence.aegis9.example.com/EVID-2025-10-29-0047-003"
+                        }
+                      ],
+                      "chain_of_custody": {
+                        "custody_established": true,
+                        "custody_chain": [
+                          {
+                            "step": 1,
+                            "timestamp": "2025-10-29T11:32:00Z",
+                            "actor": "Sarah Johnson (Operations Manager)",
+                            "action": "Document created and signed",
+                            "location": "Approval Workflow System"
+                          },
+                          {
+                            "step": 2,
+                            "timestamp": "2025-10-29T15:46:15Z",
+                            "actor": "AEGIS-9 Auditor Agent",
+                            "action": "Evidence collected for audit trail",
+                            "location": "Audit Evidence System"
+                          },
+                          {
+                            "step": 3,
+                            "timestamp": "2025-10-29T15:46:16Z",
+                            "actor": "Evidence Storage Service",
+                            "action": "Evidence stored with encryption and verification",
+                            "location": "Evidence Vault Primary"
+                          }
+                        ],
+                        "custody_verified": true,
+                        "tampering_detected": false
+                      },
+                      "log_entry_update": {
+                        "log_entry_id": "LOG-2025-10-29-0047-00008",
+                        "evidence_count_before": 0,
+                        "evidence_count_after": 3,
+                        "log_updated": true,
+                        "log_update_timestamp": "2025-10-29T15:46:17Z"
+                      },
+                      "compliance_notes": {
+                        "regulatory_requirements": ["SOX Section 404 (Financial Controls)", "ISO 22301 (Evidence Retention)"],
+                        "retention_compliance": "7-year retention enforced per SOX requirements",
+                        "access_control_compliance": "Role-based access enforced per ISO 27001",
+                        "encryption_compliance": "AES-256 encryption meets NIST 800-53 requirements"
+                      },
+                      "attachment_metadata": {
+                        "attachment_processing_time_ms": 1847,
+                        "virus_scanning_enabled": true,
+                        "all_scans_passed": true,
+                        "backup_created": true,
+                        "backup_verified": true,
+                        "total_storage_used_kb": 1247
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid evidence data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "file_too_large": {
+                    "summary": "File exceeds size limit",
+                    "value": {
+                      "error": "FileSizeExceededError",
+                      "message": "File size exceeds maximum limit",
+                      "details": "File 'Large_Document.pdf' is 52 MB. Maximum allowed size is 50 MB per file.",
+                      "timestamp": "2025-10-29T15:46:20Z",
+                      "request_id": "req_err_evid_001",
+                      "rejected_files": [
+                        {
+                          "filename": "Large_Document.pdf",
+                          "size_mb": 52,
+                          "max_size_mb": 50,
+                          "reason": "Exceeds size limit"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Log entry not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported file type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_file_type": {
+                    "summary": "File type not allowed",
+                    "value": {
+                      "error": "UnsupportedFileTypeError",
+                      "message": "Unsupported file type",
+                      "details": "File type '.exe' is not allowed. Allowed types: pdf, json, xml, jpg, png, csv, txt, docx, xlsx",
+                      "timestamp": "2025-10-29T15:46:25Z",
+                      "request_id": "req_415_evid_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/audit/evidence/{evidence_id}": {
+      "get": {
+        "summary": "Retrieve evidence details",
+        "description": "Retrieves metadata and details for specific evidence item. Includes verification status and access URL.",
+        "operationId": "get_evidence",
+        "tags": ["Evidence Management"],
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "EVID-2025-10-29-0047-001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence details retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "evidence_id": {"type": "string"},
+                    "evidence_type": {"type": "string"},
+                    "filename": {"type": "string"},
+                    "file_size_kb": {"type": "number"},
+                    "description": {"type": "string"},
+                    "uploaded_at": {"type": "string", "format": "date-time"},
+                    "log_entry_id": {"type": "string"},
+                    "verification": {"type": "object"},
+                    "metadata": {"type": "object"},
+                    "download_url": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/audit/logs/{log_entry_id}/evidence": {
+      "get": {
+        "summary": "List all evidence for log entry",
+        "description": "Retrieves list of all evidence items attached to specific log entry.",
+        "operationId": "list_log_evidence",
+        "tags": ["Evidence Management"],
+        "parameters": [
+          {
+            "name": "log_entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "LOG-2025-10-29-0047-00008"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence list retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "log_entry_id": {"type": "string"},
+                    "total_evidence_items": {"type": "integer"},
+                    "evidence_items": {
+                      "type": "array",
+                      "items": {"type": "object"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Log entry not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EvidenceAttachmentRequest": {
+        "type": "object",
+        "required": ["log_entry_id", "evidence_files"],
+        "properties": {
+          "log_entry_id": {
+            "type": "string",
+            "description": "Audit log entry ID to attach evidence to",
+            "example": "LOG-2025-10-29-0047-00008"
+          },
+          "evidence_files": {
+            "type": "array",
+            "description": "Evidence files to attach",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            }
+          },
+          "evidence_descriptions": {
+            "type": "array",
+            "description": "Descriptions for each evidence file (parallel array)",
+            "items": {"type": "string"}
+          },
+          "evidence_types": {
+            "type": "array",
+            "description": "Types for each evidence file (parallel array)",
+            "items": {
+              "type": "string",
+              "enum": ["document", "photo", "data_snapshot", "approval_record", "signature", "screenshot", "report"]
+            }
+          },
+          "uploaded_by": {
+            "type": "string",
+            "description": "User or agent uploading evidence"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Additional metadata",
+            "additionalProperties": true
+          }
+        }
+      },
+      "EvidenceAttachmentResponse": {
+        "type": "object",
+        "required": ["attachment_id", "attached_at", "log_entry_id", "status"],
+        "properties": {
+          "attachment_id": {"type": "string"},
+          "attached_at": {"type": "string", "format": "date-time"},
+          "log_entry_id": {"type": "string"},
+          "status": {"type": "string", "enum": ["attached", "failed", "partial"]},
+          "evidence_summary": {
+            "type": "object",
+            "properties": {
+              "total_items": {"type": "integer"},
+              "total_size_kb": {"type": "number"},
+              "items_attached": {"type": "integer"},
+              "items_failed": {"type": "integer"}
+            }
+          },
+          "evidence_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {"type": "string"},
+                "evidence_type": {"type": "string"},
+                "file_type": {"type": "string"},
+                "filename": {"type": "string"},
+                "file_size_kb": {"type": "number"},
+                "description": {"type": "string"},
+                "uploaded_at": {"type": "string", "format": "date-time"},
+                "storage": {"type": "object"},
+                "verification": {
+                  "type": "object",
+                  "properties": {
+                    "checksum_algorithm": {"type": "string"},
+                    "checksum": {"type": "string"},
+                    "verified": {"type": "boolean"},
+                    "virus_scan_status": {"type": "string"}
+                  }
+                },
+                "metadata": {"type": "object"},
+                "access_control": {
+                  "type": "object",
+                  "properties": {
+                    "access_level": {"type": "string"},
+                    "retention_years": {"type": "integer"},
+                    "deletion_prohibited_until": {"type": "string", "format": "date"}
+                  }
+                },
+                "download_url": {"type": "string"}
+              }
+            }
+          },
+          "chain_of_custody": {"type": "object"},
+          "log_entry_update": {"type": "object"},
+          "compliance_notes": {"type": "object"},
+          "attachment_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "rejected_files": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Evidence Management", "description": "Attach and manage evidence for audit logs"}]
+}

@@ -1,0 +1,492 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Regulatory Certification Generator",
+    "description": "Automated regulatory compliance certification system. Validates incident response completeness against regulatory frameworks (ISO 22301, NERC-CIP, SOX, SOC 2), verifies audit trail integrity, checks evidence completeness, and generates digitally-signed compliance certificates. Performs automated compliance checks across multiple regulatory requirements, validates SOP adherence, confirms documentation completeness, and produces official certification documents with cryptographic signatures. Used by AEGIS-9 Auditor agent for regulatory compliance validation.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/compliance/generate-certificate": {
+      "post": {
+        "summary": "Generate regulatory compliance certificate",
+        "description": "Validates incident response against regulatory framework requirements and generates digitally-signed compliance certificate. Performs comprehensive compliance checks, validates audit trail completeness, verifies evidence integrity, and produces official certification document.",
+        "operationId": "generate_compliance_certificate",
+        "tags": ["Regulatory Certification"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateRequest"
+              },
+              "examples": {
+                "iso22301_certificate": {
+                  "summary": "Generate ISO 22301 compliance certificate",
+                  "value": {
+                    "certificate_request_id": "CERT-REQ-2025-10-29-0047",
+                    "certification_target": {
+                      "target_type": "incident",
+                      "target_id": "INC-2025-10-29-0047",
+                      "include_related_work_orders": true
+                    },
+                    "compliance_framework": "ISO_22301",
+                    "certification_options": {
+                      "perform_full_validation": true,
+                      "verify_audit_trail_integrity": true,
+                      "verify_evidence_completeness": true,
+                      "verify_sop_compliance": true,
+                      "include_detailed_findings": true,
+                      "generate_digital_signature": true
+                    },
+                    "certification_metadata": {
+                      "requested_by": "auditor_agent",
+                      "certification_purpose": "Annual compliance audit",
+                      "auditor_name": "AEGIS-9 Compliance Team",
+                      "audit_date": "2025-10-29"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Certificate generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateResponse"
+                },
+                "examples": {
+                  "certificate_issued": {
+                    "summary": "Compliance certificate issued",
+                    "value": {
+                      "certificate_id": "CERT-2025-10-29-0047",
+                      "certificate_request_id": "CERT-REQ-2025-10-29-0047",
+                      "generated_at": "2025-10-29T15:54:15.234Z",
+                      "status": "issued",
+                      "compliance_status": "compliant",
+                      "certificate_summary": {
+                        "framework": "ISO_22301",
+                        "framework_version": "ISO 22301:2019",
+                        "framework_name": "Business Continuity Management Systems",
+                        "certification_type": "incident_response_compliance",
+                        "target_type": "incident",
+                        "target_id": "INC-2025-10-29-0047",
+                        "overall_compliance": "compliant",
+                        "compliance_percentage": 100.0,
+                        "validation_status": "passed",
+                        "certificate_valid": true
+                      },
+                      "validation_results": {
+                        "total_checks_performed": 24,
+                        "checks_passed": 24,
+                        "checks_failed": 0,
+                        "checks_not_applicable": 0,
+                        "compliance_score": 100.0,
+                        "validation_categories": [
+                          {
+                            "category": "Incident Detection and Reporting",
+                            "framework_section": "ISO 22301:2019 Section 8.4",
+                            "checks_performed": 4,
+                            "checks_passed": 4,
+                            "status": "compliant",
+                            "findings": [
+                              "Automated incident detection via SCADA - verified",
+                              "Human verification within 2 minutes - compliant with SLA",
+                              "Complete incident documentation - all fields populated",
+                              "Audit trail established from detection - timestamps verified"
+                            ]
+                          },
+                          {
+                            "category": "Incident Assessment and Prioritization",
+                            "framework_section": "ISO 22301:2019 Section 8.4.2",
+                            "checks_performed": 5,
+                            "checks_passed": 5,
+                            "status": "compliant",
+                            "findings": [
+                              "Priority classification documented with criteria - verified",
+                              "Risk assessment performed (8,547 customers affected) - documented",
+                              "Critical facilities identified (hospital, data center) - confirmed",
+                              "SLA targets established (60-min response, 8-hr restoration) - compliant",
+                              "Classification aligned with SOP-CLS-001 - verified"
+                            ]
+                          },
+                          {
+                            "category": "Response Planning and Execution",
+                            "framework_section": "ISO 22301:2019 Section 8.4.3",
+                            "checks_performed": 6,
+                            "checks_passed": 6,
+                            "status": "compliant",
+                            "findings": [
+                              "Work order generated with complete task breakdown - verified",
+                              "Resource requirements identified and documented - confirmed",
+                              "Budget approval obtained with proper authorization - verified",
+                              "Crew assignment based on skill matching - documented",
+                              "Material reservation completed - inventory locked",
+                              "Timeline established with milestones - compliant"
+                            ]
+                          },
+                          {
+                            "category": "Audit Trail and Documentation",
+                            "framework_section": "ISO 22301:2019 Section 9.1",
+                            "checks_performed": 5,
+                            "checks_passed": 5,
+                            "status": "compliant",
+                            "findings": [
+                              "Complete audit trail maintained - 47 events logged",
+                              "All decision points documented with rationale - verified",
+                              "Evidence attached for critical decisions - 3 items confirmed",
+                              "Checksums verified - no tampering detected",
+                              "Chain of custody established - integrity confirmed"
+                            ]
+                          },
+                          {
+                            "category": "SOP Compliance",
+                            "framework_section": "ISO 22301:2019 Section 8.1",
+                            "checks_performed": 4,
+                            "checks_passed": 4,
+                            "status": "compliant",
+                            "findings": [
+                              "All actions reference applicable SOPs - 8 SOPs followed",
+                              "No deviations from established procedures - 100% adherence",
+                              "SOP version control maintained - current versions used",
+                              "Procedure effectiveness validated - outcomes achieved"
+                            ]
+                          }
+                        ]
+                      },
+                      "audit_trail_validation": {
+                        "total_log_entries": 47,
+                        "entries_verified": 47,
+                        "checksum_verification": "passed",
+                        "tampering_detected": false,
+                        "temporal_consistency": "verified",
+                        "completeness_check": "passed",
+                        "gaps_detected": 0,
+                        "integrity_score": 1.0
+                      },
+                      "evidence_validation": {
+                        "total_evidence_items": 3,
+                        "evidence_verified": 3,
+                        "evidence_items": [
+                          {
+                            "evidence_id": "EVID-2025-10-29-0047-001",
+                            "evidence_type": "document",
+                            "description": "Budget approval document",
+                            "verification_status": "verified",
+                            "checksum_verified": true,
+                            "signature_verified": true
+                          },
+                          {
+                            "evidence_id": "EVID-2025-10-29-0047-002",
+                            "evidence_type": "data_snapshot",
+                            "description": "Cost calculation snapshot",
+                            "verification_status": "verified",
+                            "checksum_verified": true
+                          },
+                          {
+                            "evidence_id": "EVID-2025-10-29-0047-003",
+                            "evidence_type": "approval_record",
+                            "description": "Approval workflow audit trail",
+                            "verification_status": "verified",
+                            "checksum_verified": true
+                          }
+                        ],
+                        "evidence_completeness": "complete",
+                        "all_critical_evidence_present": true
+                      },
+                      "sop_compliance_validation": {
+                        "total_sops_referenced": 8,
+                        "sops_properly_followed": 8,
+                        "compliance_rate": 1.0,
+                        "deviations": 0,
+                        "sop_details": [
+                          {"sop_id": "SOP-MON-001", "title": "SCADA Alarm Processing", "compliance": "verified"},
+                          {"sop_id": "SOP-INC-001", "title": "Incident Verification", "compliance": "verified"},
+                          {"sop_id": "SOP-CLS-001", "title": "Incident Classification", "compliance": "verified"},
+                          {"sop_id": "SOP-ORC-001", "title": "Multi-Agent Orchestration", "compliance": "verified"},
+                          {"sop_id": "SOP-ASM-002", "title": "Equipment Assessment", "compliance": "verified"},
+                          {"sop_id": "SOP-ERP-001", "title": "Emergency Response Planning", "compliance": "verified"},
+                          {"sop_id": "SOP-PRO-005", "title": "Emergency Procurement", "compliance": "verified"},
+                          {"sop_id": "SOP-SCH-002", "title": "Emergency Crew Assignment", "compliance": "verified"}
+                        ]
+                      },
+                      "certificate_document": {
+                        "certificate_number": "ISO22301-INC-2025-10-29-0047",
+                        "issue_date": "2025-10-29",
+                        "valid_from": "2025-10-29",
+                        "valid_until": "2026-10-29",
+                        "validity_period_months": 12,
+                        "certificate_type": "Incident Response Compliance Certificate",
+                        "organization": "AEGIS-9 Emergency Response System",
+                        "certification_body": "AEGIS-9 Compliance Auditor",
+                        "certified_statement": "This is to certify that the incident response for INC-2025-10-29-0047 (Emergency Transformer Replacement - Downtown Substation Alpha) has been audited and found to be in full compliance with ISO 22301:2019 Business Continuity Management Systems requirements. All mandatory procedures were followed, documentation is complete, and audit trail integrity has been verified.",
+                        "scope": "Incident detection, assessment, response planning, execution, and documentation for critical equipment failure affecting 8,547 customers",
+                        "compliance_criteria_met": [
+                          "ISO 22301:2019 Section 8.4 - Incident Response",
+                          "ISO 22301:2019 Section 8.4.2 - Assessment and Prioritization",
+                          "ISO 22301:2019 Section 8.4.3 - Response Actions",
+                          "ISO 22301:2019 Section 9.1 - Monitoring and Measurement",
+                          "ISO 22301:2019 Section 8.1 - Operational Planning and Control"
+                        ]
+                      },
+                      "digital_signature": {
+                        "signed": true,
+                        "signature_algorithm": "RSA-SHA256",
+                        "signature": "c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0",
+                        "signed_by": "AEGIS-9 Auditor Agent",
+                        "signed_at": "2025-10-29T15:54:16Z",
+                        "certificate_authority": "AEGIS-9 Internal CA",
+                        "certificate_id": "CERT-AEGIS9-AUDITOR-2025",
+                        "signature_verification_url": "https://verify.aegis9.example.com/certificates/CERT-2025-10-29-0047",
+                        "public_key_fingerprint": "SHA256:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4e5f6a7b8c9d0e1f2"
+                      },
+                      "certificate_file": {
+                        "filename": "ISO22301_Compliance_Certificate_INC-2025-10-29-0047.pdf",
+                        "format": "pdf",
+                        "file_size_kb": 847,
+                        "download_url": "https://certificates.aegis9.example.com/CERT-2025-10-29-0047.pdf",
+                        "download_expires_at": "2026-10-29T15:54:15Z",
+                        "content_type": "application/pdf"
+                      },
+                      "certification_metadata": {
+                        "auditor": "AEGIS-9 Compliance Team",
+                        "audit_date": "2025-10-29",
+                        "audit_scope": "Complete incident response lifecycle",
+                        "audit_methodology": "Automated compliance validation with human oversight",
+                        "certification_purpose": "Annual compliance audit",
+                        "next_audit_date": "2026-10-29",
+                        "certificate_registry_url": "https://registry.aegis9.example.com/certificates/CERT-2025-10-29-0047"
+                      },
+                      "validation_metadata": {
+                        "validation_time_seconds": 6.8,
+                        "checks_performed": 24,
+                        "data_sources_verified": 4,
+                        "evidence_items_verified": 3,
+                        "log_entries_verified": 47,
+                        "sops_verified": 8,
+                        "validation_confidence": 0.99
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid certification parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable - compliance validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "non_compliant": {
+                    "summary": "Compliance validation failed",
+                    "value": {
+                      "error": "ComplianceValidationFailedError",
+                      "message": "Compliance validation failed - certificate cannot be issued",
+                      "details": "Incident response does not meet ISO 22301:2019 requirements. 3 of 24 compliance checks failed.",
+                      "timestamp": "2025-10-29T15:54:20Z",
+                      "request_id": "req_422_cert_001",
+                      "validation_failures": [
+                        {
+                          "category": "Audit Trail and Documentation",
+                          "check": "Evidence completeness",
+                          "status": "failed",
+                          "reason": "Missing budget approval document",
+                          "requirement": "ISO 22301:2019 Section 9.1",
+                          "remediation": "Attach budget approval document with signature"
+                        },
+                        {
+                          "category": "SOP Compliance",
+                          "check": "Procedure adherence",
+                          "status": "failed",
+                          "reason": "Deviation from SOP-PRO-005 without documented justification",
+                          "requirement": "ISO 22301:2019 Section 8.1",
+                          "remediation": "Document justification for SOP deviation"
+                        },
+                        {
+                          "category": "Response Planning",
+                          "check": "Resource allocation documentation",
+                          "status": "failed",
+                          "reason": "Crew assignment rationale not documented",
+                          "requirement": "ISO 22301:2019 Section 8.4.3",
+                          "remediation": "Add crew selection criteria to audit log"
+                        }
+                      ],
+                      "compliance_percentage": 87.5,
+                      "certification_status": "denied",
+                      "recommendation": "Address validation failures and resubmit for certification"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CertificateRequest": {
+        "type": "object",
+        "required": ["certificate_request_id", "certification_target", "compliance_framework"],
+        "properties": {
+          "certificate_request_id": {"type": "string", "example": "CERT-REQ-2025-10-29-0047"},
+          "certification_target": {
+            "type": "object",
+            "required": ["target_type", "target_id"],
+            "properties": {
+              "target_type": {"type": "string", "enum": ["incident", "work_order", "time_period"]},
+              "target_id": {"type": "string"},
+              "include_related_work_orders": {"type": "boolean", "default": true}
+            }
+          },
+          "compliance_framework": {
+            "type": "string",
+            "enum": ["ISO_22301", "NERC_CIP", "SOX", "SOC_2", "NIST_CSF", "ISO_27001"],
+            "description": "Regulatory framework for certification"
+          },
+          "certification_options": {
+            "type": "object",
+            "properties": {
+              "perform_full_validation": {"type": "boolean", "default": true},
+              "verify_audit_trail_integrity": {"type": "boolean", "default": true},
+              "verify_evidence_completeness": {"type": "boolean", "default": true},
+              "verify_sop_compliance": {"type": "boolean", "default": true},
+              "include_detailed_findings": {"type": "boolean", "default": true},
+              "generate_digital_signature": {"type": "boolean", "default": true}
+            }
+          },
+          "certification_metadata": {
+            "type": "object",
+            "properties": {
+              "requested_by": {"type": "string"},
+              "certification_purpose": {"type": "string"},
+              "auditor_name": {"type": "string"},
+              "audit_date": {"type": "string", "format": "date"}
+            }
+          }
+        }
+      },
+      "CertificateResponse": {
+        "type": "object",
+        "required": ["certificate_id", "generated_at", "status", "compliance_status"],
+        "properties": {
+          "certificate_id": {"type": "string"},
+          "certificate_request_id": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "status": {"type": "string", "enum": ["issued", "denied", "pending"]},
+          "compliance_status": {"type": "string", "enum": ["compliant", "non_compliant", "partially_compliant"]},
+          "certificate_summary": {"type": "object"},
+          "validation_results": {
+            "type": "object",
+            "properties": {
+              "total_checks_performed": {"type": "integer"},
+              "checks_passed": {"type": "integer"},
+              "checks_failed": {"type": "integer"},
+              "compliance_score": {"type": "number"},
+              "validation_categories": {"type": "array", "items": {"type": "object"}}
+            }
+          },
+          "audit_trail_validation": {"type": "object"},
+          "evidence_validation": {"type": "object"},
+          "sop_compliance_validation": {"type": "object"},
+          "certificate_document": {
+            "type": "object",
+            "properties": {
+              "certificate_number": {"type": "string"},
+              "issue_date": {"type": "string", "format": "date"},
+              "valid_from": {"type": "string", "format": "date"},
+              "valid_until": {"type": "string", "format": "date"},
+              "validity_period_months": {"type": "integer"},
+              "certificate_type": {"type": "string"},
+              "certified_statement": {"type": "string"},
+              "scope": {"type": "string"},
+              "compliance_criteria_met": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "digital_signature": {"type": "object"},
+          "certificate_file": {"type": "object"},
+          "certification_metadata": {"type": "object"},
+          "validation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "validation_failures": {"type": "array", "items": {"type": "object"}},
+          "compliance_percentage": {"type": "number"},
+          "certification_status": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Regulatory Certification", "description": "Generate compliance certificates with validation"}]
+}

@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: aegis9
+data:
+  app.ini: |
+    [app]
+    environment=production
+    debug=false
+    log_level=INFO
+
+  agents_config.json: |
+    {
+      "orchestrator": {
+        "model": "ibm/granite-13b-chat-v2",
+        "temperature": 0.3,
+        "max_tokens": 2048
+      },
+      "sentinel": {
+        "model": "ibm/granite-13b-chat-v2",
+        "temperature": 0.2,
+        "max_tokens": 1024
+      },
+      "planner": {
+        "model": "ibm/granite-13b-chat-v2",
+        "temperature": 0.4,
+        "max_tokens": 2048
+      }
+    }
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+  namespace: aegis9
+data:
+  api-url: "https://api.aegis9.example.com"
+  environment: "production"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: watsonx-config
+  namespace: aegis9
+data:
+  project-id: "your-watsonx-project-id"
+  api-url: "https://api.watsonx.ai/ml/v1"
+  region: "us-south"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-configuration
+  namespace: aegis9
+data:
+  orchestrator.yaml: |
+    name: Orchestrator Agent
+    description: Main orchestration agent for disaster coordination
+    model: ibm/granite-13b-chat-v2
+    tools:
+      - disaster_assessment
+      - resource_allocation
+      - team_coordination
+    knowledge_sources:
+      - sop_base
+      - incident_protocols
+    capabilities:
+      - decision_making
+      - workflow_orchestration
+      - team_coordination
+
+  sentinel.yaml: |
+    name: Sentinel Agent
+    description: Real-time monitoring and alert agent
+    model: ibm/granite-13b-chat-v2
+    tools:
+      - system_monitoring
+      - alert_generation
+      - incident_detection
+    knowledge_sources:
+      - monitoring_protocols
+      - alert_rules
+    capabilities:
+      - real_time_monitoring
+      - anomaly_detection
+      - alert_routing
+
+  planner.yaml: |
+    name: Planner Agent
+    description: Work order and procedure planning agent
+    model: ibm/granite-13b-chat-v2
+    tools:
+      - work_order_generation
+      - sop_retrieval
+      - resource_planning
+    knowledge_sources:
+      - sop_procedures
+      - work_templates
+    capabilities:
+      - procedure_planning
+      - resource_optimization
+      - workflow_sequencing

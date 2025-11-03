@@ -1,0 +1,686 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Decision Chain Tracer",
+    "description": "Advanced decision provenance and causality tracking system. Reconstructs complete decision chains from incident detection through resolution by linking chronologically ordered audit logs, identifying dependencies, and mapping cause-and-effect relationships. Provides decision tree visualization, timeline reconstruction, agent interaction analysis, and full action provenance. Supports forensic analysis, compliance reviews, and post-incident investigation. Identifies decision points, approvals, escalations, and intervention opportunities. Used by AEGIS-9 Auditor agent for transparency and explainability.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/audit/trace-decisions": {
+      "post": {
+        "summary": "Trace decision chain for incident",
+        "description": "Reconstructs complete decision chain for incident or work order. Links all related events chronologically, identifies dependencies and causality, builds decision tree, and provides comprehensive provenance analysis.",
+        "operationId": "trace_decision_chain",
+        "tags": ["Decision Tracing"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionTraceRequest"
+              },
+              "examples": {
+                "trace_transformer_incident": {
+                  "summary": "Trace decisions for transformer replacement incident",
+                  "value": {
+                    "trace_id": "TRACE-2025-10-29-0047",
+                    "trace_target": {
+                      "target_type": "incident",
+                      "target_id": "INC-2025-10-29-0047",
+                      "include_related_work_orders": true
+                    },
+                    "trace_options": {
+                      "include_agent_interactions": true,
+                      "include_human_decisions": true,
+                      "include_system_events": true,
+                      "include_data_access": false,
+                      "build_decision_tree": true,
+                      "identify_critical_path": true,
+                      "analyze_timing": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decision chain traced successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionTraceResponse"
+                },
+                "examples": {
+                  "decision_chain_result": {
+                    "summary": "Complete decision chain with timeline",
+                    "value": {
+                      "trace_id": "TRACE-2025-10-29-0047",
+                      "traced_at": "2025-10-29T15:15:15.234Z",
+                      "target": {
+                        "target_type": "incident",
+                        "target_id": "INC-2025-10-29-0047",
+                        "description": "Equipment failure - 500 kVA transformer, Downtown Substation Alpha"
+                      },
+                      "trace_summary": {
+                        "total_events": 47,
+                        "agents_involved": 6,
+                        "human_decisions": 3,
+                        "decision_points": 12,
+                        "time_span_hours": 5.0,
+                        "start_time": "2025-10-29T10:15:00Z",
+                        "end_time": "2025-10-29T15:15:00Z",
+                        "current_status": "in_progress"
+                      },
+                      "chronological_timeline": [
+                        {
+                          "sequence": 1,
+                          "timestamp": "2025-10-29T10:15:00Z",
+                          "elapsed_seconds": 0,
+                          "event_type": "incident_detected",
+                          "log_entry_id": "LOG-2025-10-29-0047-00001",
+                          "actor": {
+                            "actor_type": "system",
+                            "actor_id": "scada_monitoring",
+                            "actor_name": "SCADA Monitoring System"
+                          },
+                          "action": "Detected equipment failure: Transformer overload and shutdown",
+                          "decision_made": false,
+                          "key_data": {
+                            "equipment_id": "TRF-ALPHA-DT-01",
+                            "alarm_type": "equipment_failure",
+                            "customers_affected": 8547
+                          },
+                          "sop_reference": "SOP-MON-001: SCADA Alarm Processing"
+                        },
+                        {
+                          "sequence": 2,
+                          "timestamp": "2025-10-29T10:17:00Z",
+                          "elapsed_seconds": 120,
+                          "event_type": "incident_reported",
+                          "log_entry_id": "LOG-2025-10-29-0047-00002",
+                          "actor": {
+                            "actor_type": "user",
+                            "actor_id": "operator_mjones",
+                            "actor_name": "Mary Jones (Control Room Operator)"
+                          },
+                          "action": "Manually verified incident and created incident report",
+                          "decision_made": true,
+                          "decision_type": "verification",
+                          "decision_rationale": "Visual confirmation via SCADA and field reports",
+                          "key_data": {
+                            "incident_id": "INC-2025-10-29-0047",
+                            "priority": "critical",
+                            "verification_method": "scada_and_field"
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 1,
+                              "dependency_type": "triggered_by"
+                            }
+                          ],
+                          "sop_reference": "SOP-INC-001: Incident Verification Procedure"
+                        },
+                        {
+                          "sequence": 3,
+                          "timestamp": "2025-10-29T10:22:00Z",
+                          "elapsed_seconds": 420,
+                          "event_type": "incident_classified",
+                          "log_entry_id": "LOG-2025-10-29-0047-00003",
+                          "actor": {
+                            "actor_type": "agent",
+                            "actor_id": "sentinel_agent",
+                            "actor_name": "AEGIS-9 Sentinel Agent"
+                          },
+                          "action": "Classified incident as critical priority requiring emergency response",
+                          "decision_made": true,
+                          "decision_type": "classification",
+                          "decision_criteria": [
+                            "Customers affected > 5000",
+                            "Critical facilities impacted (hospital, data center)",
+                            "Equipment type: distribution transformer",
+                            "No redundancy available"
+                          ],
+                          "decision_rationale": "Critical classification based on customer impact (8,547 customers) and critical facility involvement",
+                          "key_data": {
+                            "priority": "critical",
+                            "response_sla_minutes": 60,
+                            "restoration_sla_hours": 8
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 2,
+                              "dependency_type": "requires_input_from"
+                            }
+                          ],
+                          "sop_reference": "SOP-CLS-001: Incident Classification Matrix"
+                        },
+                        {
+                          "sequence": 4,
+                          "timestamp": "2025-10-29T10:25:00Z",
+                          "elapsed_seconds": 600,
+                          "event_type": "orchestration_initiated",
+                          "log_entry_id": "LOG-2025-10-29-0047-00004",
+                          "actor": {
+                            "actor_type": "agent",
+                            "actor_id": "orchestrator_agent",
+                            "actor_name": "AEGIS-9 Orchestrator Agent"
+                          },
+                          "action": "Initiated multi-agent orchestration workflow for critical incident",
+                          "decision_made": true,
+                          "decision_type": "workflow_selection",
+                          "decision_rationale": "Critical incident requires full emergency response workflow with all agents",
+                          "key_data": {
+                            "workflow": "emergency_equipment_replacement",
+                            "agents_activated": ["planner", "scheduler", "supply", "governor"],
+                            "estimated_duration_hours": 10
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 3,
+                              "dependency_type": "triggered_by"
+                            }
+                          ],
+                          "sop_reference": "SOP-ORC-001: Multi-Agent Orchestration"
+                        },
+                        {
+                          "sequence": 5,
+                          "timestamp": "2025-10-29T10:30:00Z",
+                          "elapsed_seconds": 900,
+                          "event_type": "assessment_completed",
+                          "log_entry_id": "LOG-2025-10-29-0047-00005",
+                          "actor": {
+                            "actor_type": "agent",
+                            "actor_id": "planner_agent",
+                            "actor_name": "AEGIS-9 Planner Agent"
+                          },
+                          "action": "Completed incident assessment and resource requirements analysis",
+                          "decision_made": true,
+                          "decision_type": "technical_assessment",
+                          "decision_criteria": [
+                            "Equipment inspection data",
+                            "Failure mode analysis",
+                            "Replacement vs repair evaluation",
+                            "Resource availability check"
+                          ],
+                          "decision_rationale": "Transformer beyond repair due to age (32 years) and damage severity. Replacement required.",
+                          "key_data": {
+                            "assessment_result": "replacement_required",
+                            "equipment_needed": "500 kVA transformer",
+                            "crew_size": 6,
+                            "estimated_cost": 104000
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 4,
+                              "dependency_type": "assigned_by"
+                            }
+                          ],
+                          "sop_reference": "SOP-ASM-002: Equipment Failure Assessment"
+                        },
+                        {
+                          "sequence": 6,
+                          "timestamp": "2025-10-29T10:55:15Z",
+                          "elapsed_seconds": 2415,
+                          "event_type": "work_order_created",
+                          "log_entry_id": "LOG-2025-10-29-0047-00006",
+                          "actor": {
+                            "actor_type": "agent",
+                            "actor_id": "planner_agent",
+                            "actor_name": "AEGIS-9 Planner Agent"
+                          },
+                          "action": "Created emergency work order WO-2025-10-29-0047 with 12 tasks",
+                          "decision_made": true,
+                          "decision_type": "work_planning",
+                          "decision_rationale": "Generated work order based on transformer replacement SOP template",
+                          "key_data": {
+                            "work_order_id": "WO-2025-10-29-0047",
+                            "tasks_generated": 12,
+                            "materials_required": 4,
+                            "estimated_duration_hours": 10
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 5,
+                              "dependency_type": "based_on"
+                            }
+                          ],
+                          "sop_reference": "SOP-ERP-001 Section 4.2.1: Work Order Generation"
+                        },
+                        {
+                          "sequence": 7,
+                          "timestamp": "2025-10-29T11:05:00Z",
+                          "elapsed_seconds": 3000,
+                          "event_type": "budget_approval_requested",
+                          "log_entry_id": "LOG-2025-10-29-0047-00007",
+                          "actor": {
+                            "actor_type": "agent",
+                            "actor_id": "supply_agent",
+                            "actor_name": "AEGIS-9 Supply Agent"
+                          },
+                          "action": "Requested emergency budget approval for $111,652 procurement",
+                          "decision_made": false,
+                          "awaiting_decision": true,
+                          "key_data": {
+                            "estimated_cost": 111652,
+                            "budget_threshold": 100000,
+                            "approval_required_from": "operations_manager"
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 6,
+                              "dependency_type": "requires_approval_for"
+                            }
+                          ],
+                          "sop_reference": "SOP-PRO-005: Emergency Procurement Approval"
+                        },
+                        {
+                          "sequence": 8,
+                          "timestamp": "2025-10-29T11:32:00Z",
+                          "elapsed_seconds": 4620,
+                          "event_type": "budget_approved",
+                          "log_entry_id": "LOG-2025-10-29-0047-00008",
+                          "actor": {
+                            "actor_type": "user",
+                            "actor_id": "manager_sjohnson",
+                            "actor_name": "Sarah Johnson (Operations Manager)"
+                          },
+                          "action": "Approved emergency procurement budget of $111,652",
+                          "decision_made": true,
+                          "decision_type": "approval",
+                          "decision_rationale": "Critical incident affecting 8,547 customers including hospital. Cost justified by customer impact and SLA requirements.",
+                          "approval_details": {
+                            "approval_type": "budget_approval",
+                            "approved_amount": 111652,
+                            "approval_method": "electronic_signature",
+                            "approval_comments": "Approved - critical infrastructure emergency"
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 7,
+                              "dependency_type": "approval_for"
+                            }
+                          ],
+                          "sop_reference": "SOP-PRO-005: Emergency Procurement Approval"
+                        },
+                        {
+                          "sequence": 9,
+                          "timestamp": "2025-10-29T13:23:16Z",
+                          "elapsed_seconds": 11196,
+                          "event_type": "crew_assigned",
+                          "log_entry_id": "LOG-2025-10-29-0047-00009",
+                          "actor": {
+                            "actor_type": "agent",
+                            "actor_id": "scheduler_agent",
+                            "actor_name": "AEGIS-9 Scheduler Agent"
+                          },
+                          "action": "Assigned Emergency Response Team 3 (6 crew members) to work order",
+                          "decision_made": true,
+                          "decision_type": "resource_assignment",
+                          "decision_criteria": [
+                            "Crew availability",
+                            "Skill match score (96/100)",
+                            "Travel time (25 minutes)",
+                            "Crew certifications verified"
+                          ],
+                          "decision_rationale": "Crew A-3 selected as top match: All required certifications, 23 previous transformer replacements, immediate availability",
+                          "key_data": {
+                            "crew_id": "CREW-A-3",
+                            "crew_size": 6,
+                            "crew_supervisor": "John Anderson",
+                            "estimated_arrival": "2025-10-29T14:25:00Z"
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 8,
+                              "dependency_type": "enabled_by"
+                            }
+                          ],
+                          "sop_reference": "SOP-SCH-002: Emergency Crew Assignment"
+                        },
+                        {
+                          "sequence": 10,
+                          "timestamp": "2025-10-29T14:57:15Z",
+                          "elapsed_seconds": 16635,
+                          "event_type": "materials_reserved",
+                          "log_entry_id": "LOG-2025-10-29-0047-00010",
+                          "actor": {
+                            "actor_type": "agent",
+                            "actor_id": "supply_agent",
+                            "actor_name": "AEGIS-9 Supply Agent"
+                          },
+                          "action": "Reserved 4 items from inventory (transformer, oil, connectors, absorbents)",
+                          "decision_made": true,
+                          "decision_type": "inventory_allocation",
+                          "decision_rationale": "All required materials available in Warehouse A. Reserved for 48 hours.",
+                          "key_data": {
+                            "reservation_id": "RES-2025-10-29-0047",
+                            "items_reserved": 4,
+                            "total_value": 86560,
+                            "warehouse": "Warehouse A"
+                          },
+                          "dependencies": [
+                            {
+                              "depends_on_sequence": 8,
+                              "dependency_type": "enabled_by"
+                            }
+                          ],
+                          "sop_reference": "SOP-INV-003: Emergency Material Reservation"
+                        }
+                      ],
+                      "decision_tree": {
+                        "root_event": {
+                          "sequence": 1,
+                          "event": "incident_detected",
+                          "timestamp": "2025-10-29T10:15:00Z"
+                        },
+                        "branches": [
+                          {
+                            "decision_point": {
+                              "sequence": 2,
+                              "decision": "incident_verified",
+                              "actor": "operator_mjones",
+                              "outcome": "verified"
+                            },
+                            "consequences": [
+                              {
+                                "sequence": 3,
+                                "event": "incident_classified",
+                                "leads_to": [
+                                  {
+                                    "sequence": 4,
+                                    "event": "orchestration_initiated",
+                                    "leads_to": [
+                                      {
+                                        "sequence": 5,
+                                        "event": "assessment_completed",
+                                        "leads_to": [
+                                          {
+                                            "sequence": 6,
+                                            "event": "work_order_created"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "decision_point": {
+                              "sequence": 8,
+                              "decision": "budget_approved",
+                              "actor": "manager_sjohnson",
+                              "outcome": "approved"
+                            },
+                            "consequences": [
+                              {
+                                "sequence": 9,
+                                "event": "crew_assigned"
+                              },
+                              {
+                                "sequence": 10,
+                                "event": "materials_reserved"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "critical_path": {
+                        "path_description": "Incident detection → Verification → Classification → Work Order → Budget Approval → Resource Assignment → Execution",
+                        "total_sequences": 10,
+                        "total_time_hours": 4.62,
+                        "bottlenecks": [
+                          {
+                            "sequence": 7,
+                            "event": "budget_approval_requested",
+                            "wait_time_minutes": 27,
+                            "bottleneck_type": "human_approval_delay",
+                            "impact": "27-minute delay waiting for Operations Manager approval"
+                          },
+                          {
+                            "sequence": 6,
+                            "event": "work_order_created",
+                            "duration_minutes": 25,
+                            "bottleneck_type": "processing_time",
+                            "impact": "Work order generation took 25 minutes due to complexity"
+                          }
+                        ],
+                        "time_breakdown": {
+                          "automated_processing_minutes": 45,
+                          "human_decision_minutes": 32,
+                          "agent_processing_minutes": 130,
+                          "waiting_time_minutes": 70
+                        }
+                      },
+                      "agent_interaction_map": {
+                        "agents_involved": [
+                          "sentinel_agent",
+                          "orchestrator_agent",
+                          "planner_agent",
+                          "scheduler_agent",
+                          "supply_agent",
+                          "governor_agent"
+                        ],
+                        "interactions": [
+                          {
+                            "from_agent": "sentinel_agent",
+                            "to_agent": "orchestrator_agent",
+                            "interaction_type": "incident_handoff",
+                            "timestamp": "2025-10-29T10:23:00Z",
+                            "data_exchanged": "Incident classification and priority"
+                          },
+                          {
+                            "from_agent": "orchestrator_agent",
+                            "to_agent": "planner_agent",
+                            "interaction_type": "work_assignment",
+                            "timestamp": "2025-10-29T10:26:00Z",
+                            "data_exchanged": "Incident details for assessment"
+                          },
+                          {
+                            "from_agent": "planner_agent",
+                            "to_agent": "supply_agent",
+                            "interaction_type": "material_requirements",
+                            "timestamp": "2025-10-29T10:56:00Z",
+                            "data_exchanged": "Parts list and specifications"
+                          },
+                          {
+                            "from_agent": "planner_agent",
+                            "to_agent": "scheduler_agent",
+                            "interaction_type": "crew_requirements",
+                            "timestamp": "2025-10-29T10:58:00Z",
+                            "data_exchanged": "Crew roles and certifications needed"
+                          },
+                          {
+                            "from_agent": "supply_agent",
+                            "to_agent": "governor_agent",
+                            "interaction_type": "approval_request",
+                            "timestamp": "2025-10-29T11:05:00Z",
+                            "data_exchanged": "Cost estimate for approval"
+                          }
+                        ]
+                      },
+                      "decision_analysis": {
+                        "total_decisions": 12,
+                        "automated_decisions": 9,
+                        "human_decisions": 3,
+                        "decision_speed": {
+                          "average_automated_seconds": 45,
+                          "average_human_minutes": 18,
+                          "fastest_decision_seconds": 15,
+                          "slowest_decision_minutes": 27
+                        },
+                        "decision_quality_indicators": {
+                          "sop_compliance_rate": 1.0,
+                          "decisions_requiring_override": 0,
+                          "decisions_escalated": 1,
+                          "decisions_reversed": 0
+                        }
+                      },
+                      "provenance_verification": {
+                        "all_events_verified": true,
+                        "checksum_verification": "passed",
+                        "temporal_consistency": "verified",
+                        "causality_validated": true,
+                        "gaps_detected": false,
+                        "tamper_indicators": "none"
+                      },
+                      "trace_metadata": {
+                        "trace_time_ms": 892,
+                        "events_analyzed": 47,
+                        "logs_queried": 47,
+                        "dependencies_mapped": 38,
+                        "data_sources": ["Audit logs", "Work order system", "Agent telemetry"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid trace parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DecisionTraceRequest": {
+        "type": "object",
+        "required": ["trace_id", "trace_target"],
+        "properties": {
+          "trace_id": {"type": "string", "example": "TRACE-2025-10-29-0047"},
+          "trace_target": {
+            "type": "object",
+            "required": ["target_type", "target_id"],
+            "properties": {
+              "target_type": {"type": "string", "enum": ["incident", "work_order", "approval_request"]},
+              "target_id": {"type": "string"},
+              "include_related_work_orders": {"type": "boolean", "default": true}
+            }
+          },
+          "trace_options": {
+            "type": "object",
+            "properties": {
+              "include_agent_interactions": {"type": "boolean", "default": true},
+              "include_human_decisions": {"type": "boolean", "default": true},
+              "include_system_events": {"type": "boolean", "default": true},
+              "include_data_access": {"type": "boolean", "default": false},
+              "build_decision_tree": {"type": "boolean", "default": true},
+              "identify_critical_path": {"type": "boolean", "default": true},
+              "analyze_timing": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "DecisionTraceResponse": {
+        "type": "object",
+        "required": ["trace_id", "traced_at", "trace_summary", "chronological_timeline"],
+        "properties": {
+          "trace_id": {"type": "string"},
+          "traced_at": {"type": "string", "format": "date-time"},
+          "target": {"type": "object"},
+          "trace_summary": {
+            "type": "object",
+            "properties": {
+              "total_events": {"type": "integer"},
+              "agents_involved": {"type": "integer"},
+              "human_decisions": {"type": "integer"},
+              "decision_points": {"type": "integer"},
+              "time_span_hours": {"type": "number"},
+              "start_time": {"type": "string", "format": "date-time"},
+              "end_time": {"type": "string", "format": "date-time"}
+            }
+          },
+          "chronological_timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sequence": {"type": "integer"},
+                "timestamp": {"type": "string", "format": "date-time"},
+                "elapsed_seconds": {"type": "integer"},
+                "event_type": {"type": "string"},
+                "log_entry_id": {"type": "string"},
+                "actor": {"type": "object"},
+                "action": {"type": "string"},
+                "decision_made": {"type": "boolean"},
+                "decision_type": {"type": "string"},
+                "decision_criteria": {"type": "array", "items": {"type": "string"}},
+                "decision_rationale": {"type": "string"},
+                "key_data": {"type": "object"},
+                "dependencies": {"type": "array", "items": {"type": "object"}},
+                "sop_reference": {"type": "string"}
+              }
+            }
+          },
+          "decision_tree": {"type": "object"},
+          "critical_path": {"type": "object"},
+          "agent_interaction_map": {"type": "object"},
+          "decision_analysis": {"type": "object"},
+          "provenance_verification": {"type": "object"},
+          "trace_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Decision Tracing", "description": "Trace and reconstruct decision chains for incidents"}]
+}

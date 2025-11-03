@@ -1,0 +1,1024 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Crew Skill Matcher",
+    "description": "Matches crew member certifications, skills, and experience to work order requirements using intelligent scoring algorithms. Verifies mandatory certifications, calculates skill match percentages, evaluates experience levels, and assesses specialty alignments. Considers certification expiration dates, skill proficiency levels, recent experience, and training currency. Returns ranked crew matches with detailed qualification breakdowns, gap identification, and suitability recommendations. Used by AEGIS-9 Scheduler agent for optimal crew-to-job assignment.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/crew/match-skills": {
+      "post": {
+        "summary": "Match crew skills to job requirements",
+        "description": "Analyzes crew member profiles against job requirements to calculate match scores. Evaluates certifications, skills, experience, specialties, and training currency. Returns ranked list of crew members with detailed qualification analysis and gap identification.",
+        "operationId": "match_crew_skills",
+        "tags": ["Skill Matching"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillMatchRequest"
+              },
+              "examples": {
+                "transformer_crew_matching": {
+                  "summary": "Match crews for transformer replacement",
+                  "value": {
+                    "match_id": "SKILL-MATCH-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "job_requirements": {
+                      "job_title": "Emergency Transformer Replacement",
+                      "work_type": "electrical_equipment_replacement",
+                      "complexity_level": "high",
+                      "required_certifications": {
+                        "mandatory": [
+                          {
+                            "certification": "hv_certification",
+                            "description": "High Voltage Electrical Certification",
+                            "minimum_level": "qualified_person",
+                            "required_for_roles": ["HV Electrician", "Crew Supervisor"]
+                          },
+                          {
+                            "certification": "nfpa_70e_qualified",
+                            "description": "NFPA 70E Qualified Person",
+                            "required_for_roles": ["HV Electrician", "Crew Supervisor"]
+                          },
+                          {
+                            "certification": "crane_operator_license",
+                            "description": "Mobile Crane Operator License",
+                            "required_for_roles": ["Crane Operator"]
+                          },
+                          {
+                            "certification": "nccco_certified",
+                            "description": "NCCCO Mobile Crane Certification",
+                            "required_for_roles": ["Crane Operator"]
+                          },
+                          {
+                            "certification": "qualified_rigger",
+                            "description": "Qualified Rigger Certification",
+                            "required_for_roles": ["Rigging Specialist"]
+                          },
+                          {
+                            "certification": "hazwoper_40hr",
+                            "description": "HAZWOPER 40-Hour Training",
+                            "required_for_roles": ["Environmental Technician"]
+                          }
+                        ],
+                        "preferred": [
+                          {
+                            "certification": "supervisory_certification",
+                            "description": "Crew Supervisor Certification",
+                            "bonus_points": 5
+                          },
+                          {
+                            "certification": "electrical_trades_license",
+                            "description": "Electrical Trades License",
+                            "bonus_points": 3
+                          },
+                          {
+                            "certification": "signal_person_qualified",
+                            "description": "Crane Signal Person Qualified",
+                            "bonus_points": 2
+                          }
+                        ]
+                      },
+                      "required_skills": {
+                        "mandatory": [
+                          {
+                            "skill": "high_voltage_work",
+                            "minimum_proficiency": "proficient",
+                            "importance": "critical"
+                          },
+                          {
+                            "skill": "transformer_maintenance",
+                            "minimum_proficiency": "competent",
+                            "importance": "high"
+                          },
+                          {
+                            "skill": "crane_operation",
+                            "minimum_proficiency": "proficient",
+                            "importance": "critical"
+                          },
+                          {
+                            "skill": "rigging",
+                            "minimum_proficiency": "proficient",
+                            "importance": "critical"
+                          },
+                          {
+                            "skill": "hazmat_handling",
+                            "minimum_proficiency": "competent",
+                            "importance": "high"
+                          }
+                        ],
+                        "preferred": [
+                          {
+                            "skill": "substation_work",
+                            "importance": "moderate",
+                            "bonus_points": 5
+                          },
+                          {
+                            "skill": "emergency_response",
+                            "importance": "moderate",
+                            "bonus_points": 4
+                          },
+                          {
+                            "skill": "testing_commissioning",
+                            "importance": "moderate",
+                            "bonus_points": 3
+                          }
+                        ]
+                      },
+                      "experience_requirements": {
+                        "minimum_years_overall": 2,
+                        "minimum_years_in_specialty": 1,
+                        "preferred_specialties": [
+                          "transformer_replacement",
+                          "substation_work",
+                          "heavy_equipment_lifts"
+                        ]
+                      }
+                    },
+                    "crew_pool": [
+                      {
+                        "employee_id": "EMP-1047",
+                        "name": "John Anderson",
+                        "role": "Crew Supervisor",
+                        "certifications": [
+                          {
+                            "certification": "supervisory_certification",
+                            "obtained_date": "2018-03-15",
+                            "expiration_date": "2028-03-15",
+                            "status": "current"
+                          },
+                          {
+                            "certification": "hv_certification",
+                            "obtained_date": "2013-06-20",
+                            "expiration_date": "2026-06-20",
+                            "status": "current"
+                          },
+                          {
+                            "certification": "nfpa_70e_qualified",
+                            "obtained_date": "2020-09-10",
+                            "expiration_date": "2026-09-10",
+                            "status": "current"
+                          },
+                          {
+                            "certification": "electrical_trades_license",
+                            "obtained_date": "2012-01-15",
+                            "expiration_date": "2027-01-15",
+                            "status": "current"
+                          }
+                        ],
+                        "skills": [
+                          {
+                            "skill": "high_voltage_work",
+                            "proficiency": "expert",
+                            "years_experience": 12
+                          },
+                          {
+                            "skill": "transformer_maintenance",
+                            "proficiency": "expert",
+                            "years_experience": 10
+                          },
+                          {
+                            "skill": "substation_work",
+                            "proficiency": "expert",
+                            "years_experience": 12
+                          },
+                          {
+                            "skill": "emergency_response",
+                            "proficiency": "proficient",
+                            "years_experience": 8
+                          },
+                          {
+                            "skill": "safety_oversight",
+                            "proficiency": "expert",
+                            "years_experience": 6
+                          }
+                        ],
+                        "experience": {
+                          "total_years": 12,
+                          "years_in_current_role": 6,
+                          "specialties": ["transformer_replacement", "substation_maintenance", "emergency_response"],
+                          "similar_jobs_completed": 47,
+                          "transformer_replacements": 23
+                        }
+                      },
+                      {
+                        "employee_id": "EMP-2134",
+                        "name": "Maria Garcia",
+                        "role": "HV Electrician",
+                        "certifications": [
+                          {
+                            "certification": "hv_certification",
+                            "obtained_date": "2017-04-12",
+                            "expiration_date": "2026-04-12",
+                            "status": "current"
+                          },
+                          {
+                            "certification": "nfpa_70e_qualified",
+                            "obtained_date": "2019-11-20",
+                            "expiration_date": "2025-11-20",
+                            "status": "expiring_soon"
+                          },
+                          {
+                            "certification": "electrical_trades_license",
+                            "obtained_date": "2016-08-05",
+                            "expiration_date": "2026-08-05",
+                            "status": "current"
+                          }
+                        ],
+                        "skills": [
+                          {
+                            "skill": "high_voltage_work",
+                            "proficiency": "proficient",
+                            "years_experience": 8
+                          },
+                          {
+                            "skill": "transformer_maintenance",
+                            "proficiency": "proficient",
+                            "years_experience": 6
+                          },
+                          {
+                            "skill": "testing_commissioning",
+                            "proficiency": "competent",
+                            "years_experience": 5
+                          }
+                        ],
+                        "experience": {
+                          "total_years": 8,
+                          "years_in_current_role": 8,
+                          "specialties": ["high_voltage_work", "transformer_maintenance"],
+                          "similar_jobs_completed": 31,
+                          "transformer_replacements": 15
+                        }
+                      },
+                      {
+                        "employee_id": "EMP-3021",
+                        "name": "Robert Johnson",
+                        "role": "Crane Operator",
+                        "certifications": [
+                          {
+                            "certification": "crane_operator_license",
+                            "obtained_date": "2010-05-15",
+                            "expiration_date": "2026-05-15",
+                            "status": "current"
+                          },
+                          {
+                            "certification": "nccco_certified",
+                            "obtained_date": "2011-07-20",
+                            "expiration_date": "2026-07-20",
+                            "status": "current"
+                          }
+                        ],
+                        "skills": [
+                          {
+                            "skill": "crane_operation",
+                            "proficiency": "expert",
+                            "years_experience": 15
+                          },
+                          {
+                            "skill": "heavy_equipment_operation",
+                            "proficiency": "expert",
+                            "years_experience": 18
+                          }
+                        ],
+                        "experience": {
+                          "total_years": 15,
+                          "specialties": ["transformer_lifts", "substation_work", "heavy_equipment_lifts"],
+                          "similar_jobs_completed": 89,
+                          "transformer_lifts": 42
+                        }
+                      },
+                      {
+                        "employee_id": "EMP-2401",
+                        "name": "Brian Taylor",
+                        "role": "Electrician",
+                        "certifications": [
+                          {
+                            "certification": "electrical_trades_license",
+                            "obtained_date": "2021-06-10",
+                            "expiration_date": "2026-06-10",
+                            "status": "current"
+                          }
+                        ],
+                        "skills": [
+                          {
+                            "skill": "electrical_work",
+                            "proficiency": "competent",
+                            "years_experience": 4
+                          },
+                          {
+                            "skill": "wiring",
+                            "proficiency": "proficient",
+                            "years_experience": 4
+                          }
+                        ],
+                        "experience": {
+                          "total_years": 4,
+                          "years_in_current_role": 4,
+                          "specialties": ["residential_electrical", "commercial_wiring"],
+                          "similar_jobs_completed": 8
+                        }
+                      }
+                    ],
+                    "matching_options": {
+                      "include_expiring_certifications": true,
+                      "certification_expiry_threshold_days": 90,
+                      "minimum_acceptable_score": 70,
+                      "weight_certifications": 40,
+                      "weight_skills": 35,
+                      "weight_experience": 25
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Skill matching completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillMatchResponse"
+                },
+                "examples": {
+                  "crew_matches_result": {
+                    "summary": "Ranked crew member matches",
+                    "value": {
+                      "match_id": "SKILL-MATCH-2025-10-29-0047",
+                      "matched_at": "2025-10-29T13:12:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "matching_summary": {
+                        "candidates_evaluated": 4,
+                        "excellent_matches": 2,
+                        "good_matches": 1,
+                        "poor_matches": 1,
+                        "average_match_score": 78.5,
+                        "highest_score": 96,
+                        "lowest_score": 32
+                      },
+                      "ranked_matches": [
+                        {
+                          "rank": 1,
+                          "employee_id": "EMP-1047",
+                          "name": "John Anderson",
+                          "role": "Crew Supervisor",
+                          "overall_match_score": 96,
+                          "match_quality": "excellent",
+                          "recommendation": "Highly Recommended",
+                          "score_breakdown": {
+                            "certification_score": 100,
+                            "certification_weight": 40,
+                            "weighted_certification": 40.0,
+                            "skill_score": 95,
+                            "skill_weight": 35,
+                            "weighted_skill": 33.25,
+                            "experience_score": 92,
+                            "experience_weight": 25,
+                            "weighted_experience": 23.0,
+                            "total_weighted_score": 96.25
+                          },
+                          "certification_analysis": {
+                            "mandatory_certifications_met": true,
+                            "mandatory_count_required": 2,
+                            "mandatory_count_possessed": 2,
+                            "preferred_certifications_met": 2,
+                            "certifications_matched": [
+                              {
+                                "certification": "hv_certification",
+                                "status": "matched",
+                                "requirement_type": "mandatory",
+                                "expiration_date": "2026-06-20",
+                                "days_until_expiration": 599,
+                                "expiration_status": "current"
+                              },
+                              {
+                                "certification": "nfpa_70e_qualified",
+                                "status": "matched",
+                                "requirement_type": "mandatory",
+                                "expiration_date": "2026-09-10",
+                                "days_until_expiration": 681,
+                                "expiration_status": "current"
+                              },
+                              {
+                                "certification": "supervisory_certification",
+                                "status": "matched",
+                                "requirement_type": "preferred",
+                                "bonus_points": 5,
+                                "expiration_date": "2028-03-15"
+                              },
+                              {
+                                "certification": "electrical_trades_license",
+                                "status": "matched",
+                                "requirement_type": "preferred",
+                                "bonus_points": 3,
+                                "expiration_date": "2027-01-15"
+                              }
+                            ],
+                            "certifications_missing": [],
+                            "certifications_expiring_soon": []
+                          },
+                          "skill_analysis": {
+                            "mandatory_skills_met": true,
+                            "mandatory_count_required": 5,
+                            "mandatory_count_possessed": 5,
+                            "skills_matched": [
+                              {
+                                "skill": "high_voltage_work",
+                                "requirement": "proficient",
+                                "possessed": "expert",
+                                "proficiency_match": "exceeds",
+                                "years_experience": 12,
+                                "match_quality": "excellent"
+                              },
+                              {
+                                "skill": "transformer_maintenance",
+                                "requirement": "competent",
+                                "possessed": "expert",
+                                "proficiency_match": "exceeds",
+                                "years_experience": 10,
+                                "match_quality": "excellent"
+                              },
+                              {
+                                "skill": "substation_work",
+                                "requirement": "preferred",
+                                "possessed": "expert",
+                                "bonus_points": 5,
+                                "years_experience": 12,
+                                "match_quality": "excellent"
+                              },
+                              {
+                                "skill": "emergency_response",
+                                "requirement": "preferred",
+                                "possessed": "proficient",
+                                "bonus_points": 4,
+                                "years_experience": 8,
+                                "match_quality": "good"
+                              }
+                            ],
+                            "skills_missing": [],
+                            "skill_gaps": []
+                          },
+                          "experience_analysis": {
+                            "total_years": 12,
+                            "meets_minimum": true,
+                            "minimum_required": 2,
+                            "years_above_minimum": 10,
+                            "specialties_matched": 2,
+                            "specialties_required": ["transformer_replacement", "substation_work"],
+                            "specialties_possessed": ["transformer_replacement", "substation_maintenance", "emergency_response"],
+                            "similar_jobs_completed": 47,
+                            "transformer_replacements": 23,
+                            "experience_relevance": "highly_relevant",
+                            "recent_experience": "Completed transformer replacement 2 weeks ago"
+                          },
+                          "strengths": [
+                            "Expert-level proficiency in all critical skills",
+                            "Extensive transformer replacement experience (23 replacements)",
+                            "All mandatory certifications current with 18+ months validity",
+                            "Strong crew leadership and safety oversight background",
+                            "Recent, relevant experience with identical work"
+                          ],
+                          "concerns": [],
+                          "suitability_assessment": "Ideal candidate for Crew Supervisor role. Expert qualifications, extensive relevant experience, and proven track record. No concerns identified.",
+                          "assignment_confidence": 0.98
+                        },
+                        {
+                          "rank": 2,
+                          "employee_id": "EMP-2134",
+                          "name": "Maria Garcia",
+                          "role": "HV Electrician",
+                          "overall_match_score": 88,
+                          "match_quality": "very_good",
+                          "recommendation": "Recommended",
+                          "score_breakdown": {
+                            "certification_score": 92,
+                            "weighted_certification": 36.8,
+                            "skill_score": 85,
+                            "weighted_skill": 29.75,
+                            "experience_score": 86,
+                            "weighted_experience": 21.5,
+                            "total_weighted_score": 88.05
+                          },
+                          "certification_analysis": {
+                            "mandatory_certifications_met": true,
+                            "mandatory_count_required": 2,
+                            "mandatory_count_possessed": 2,
+                            "certifications_matched": [
+                              {
+                                "certification": "hv_certification",
+                                "status": "matched",
+                                "requirement_type": "mandatory",
+                                "expiration_date": "2026-04-12",
+                                "days_until_expiration": 530,
+                                "expiration_status": "current"
+                              },
+                              {
+                                "certification": "nfpa_70e_qualified",
+                                "status": "matched",
+                                "requirement_type": "mandatory",
+                                "expiration_date": "2025-11-20",
+                                "days_until_expiration": 22,
+                                "expiration_status": "expiring_soon",
+                                "warning": "Certification expires in 22 days - renewal recommended"
+                              },
+                              {
+                                "certification": "electrical_trades_license",
+                                "status": "matched",
+                                "requirement_type": "preferred",
+                                "bonus_points": 3
+                              }
+                            ],
+                            "certifications_expiring_soon": [
+                              {
+                                "certification": "nfpa_70e_qualified",
+                                "expiration_date": "2025-11-20",
+                                "days_until_expiration": 22
+                              }
+                            ]
+                          },
+                          "skill_analysis": {
+                            "mandatory_skills_met": true,
+                            "skills_matched": [
+                              {
+                                "skill": "high_voltage_work",
+                                "requirement": "proficient",
+                                "possessed": "proficient",
+                                "proficiency_match": "meets",
+                                "years_experience": 8,
+                                "match_quality": "good"
+                              },
+                              {
+                                "skill": "transformer_maintenance",
+                                "requirement": "competent",
+                                "possessed": "proficient",
+                                "proficiency_match": "exceeds",
+                                "years_experience": 6,
+                                "match_quality": "very_good"
+                              },
+                              {
+                                "skill": "testing_commissioning",
+                                "requirement": "preferred",
+                                "possessed": "competent",
+                                "bonus_points": 3,
+                                "match_quality": "good"
+                              }
+                            ]
+                          },
+                          "experience_analysis": {
+                            "total_years": 8,
+                            "meets_minimum": true,
+                            "specialties_matched": 2,
+                            "similar_jobs_completed": 31,
+                            "transformer_replacements": 15,
+                            "experience_relevance": "relevant"
+                          },
+                          "strengths": [
+                            "Strong HV electrical qualifications",
+                            "Relevant transformer maintenance experience",
+                            "15 previous transformer replacements completed",
+                            "Proficient skill levels in critical areas"
+                          ],
+                          "concerns": [
+                            {
+                              "concern": "NFPA 70E certification expires in 22 days",
+                              "severity": "moderate",
+                              "recommendation": "Schedule renewal before work order or verify temporary extension",
+                              "blocking": false
+                            }
+                          ],
+                          "suitability_assessment": "Good candidate for HV Electrician role. Qualifications meet requirements. Minor concern with expiring certification should be addressed but not blocking.",
+                          "assignment_confidence": 0.88
+                        },
+                        {
+                          "rank": 3,
+                          "employee_id": "EMP-3021",
+                          "name": "Robert Johnson",
+                          "role": "Crane Operator",
+                          "overall_match_score": 94,
+                          "match_quality": "excellent",
+                          "recommendation": "Highly Recommended",
+                          "score_breakdown": {
+                            "certification_score": 100,
+                            "weighted_certification": 40.0,
+                            "skill_score": 100,
+                            "weighted_skill": 35.0,
+                            "experience_score": 95,
+                            "weighted_experience": 23.75,
+                            "total_weighted_score": 98.75
+                          },
+                          "certification_analysis": {
+                            "mandatory_certifications_met": true,
+                            "mandatory_count_required": 2,
+                            "mandatory_count_possessed": 2,
+                            "certifications_matched": [
+                              {
+                                "certification": "crane_operator_license",
+                                "status": "matched",
+                                "requirement_type": "mandatory",
+                                "expiration_date": "2026-05-15",
+                                "expiration_status": "current"
+                              },
+                              {
+                                "certification": "nccco_certified",
+                                "status": "matched",
+                                "requirement_type": "mandatory",
+                                "expiration_date": "2026-07-20",
+                                "expiration_status": "current"
+                              }
+                            ]
+                          },
+                          "skill_analysis": {
+                            "mandatory_skills_met": true,
+                            "skills_matched": [
+                              {
+                                "skill": "crane_operation",
+                                "requirement": "proficient",
+                                "possessed": "expert",
+                                "proficiency_match": "exceeds",
+                                "years_experience": 15,
+                                "match_quality": "excellent"
+                              }
+                            ]
+                          },
+                          "experience_analysis": {
+                            "total_years": 15,
+                            "specialties_matched": 3,
+                            "similar_jobs_completed": 89,
+                            "transformer_lifts": 42,
+                            "experience_relevance": "highly_relevant",
+                            "notes": "Extensive transformer lift experience - 42 documented lifts"
+                          },
+                          "strengths": [
+                            "Expert crane operator with 15 years experience",
+                            "Extensive transformer lift experience (42 lifts)",
+                            "All certifications current",
+                            "Specializes in substation work and heavy equipment"
+                          ],
+                          "concerns": [],
+                          "suitability_assessment": "Ideal candidate for Crane Operator role. Expert qualifications and extensive transformer-specific experience.",
+                          "assignment_confidence": 0.99
+                        },
+                        {
+                          "rank": 4,
+                          "employee_id": "EMP-2401",
+                          "name": "Brian Taylor",
+                          "role": "Electrician",
+                          "overall_match_score": 32,
+                          "match_quality": "poor",
+                          "recommendation": "Not Recommended",
+                          "score_breakdown": {
+                            "certification_score": 25,
+                            "weighted_certification": 10.0,
+                            "skill_score": 40,
+                            "weighted_skill": 14.0,
+                            "experience_score": 35,
+                            "weighted_experience": 8.75,
+                            "total_weighted_score": 32.75
+                          },
+                          "certification_analysis": {
+                            "mandatory_certifications_met": false,
+                            "mandatory_count_required": 2,
+                            "mandatory_count_possessed": 0,
+                            "certifications_matched": [
+                              {
+                                "certification": "electrical_trades_license",
+                                "status": "matched",
+                                "requirement_type": "preferred",
+                                "bonus_points": 3
+                              }
+                            ],
+                            "certifications_missing": [
+                              {
+                                "certification": "hv_certification",
+                                "requirement_type": "mandatory",
+                                "severity": "critical",
+                                "required_for_roles": ["HV Electrician"]
+                              },
+                              {
+                                "certification": "nfpa_70e_qualified",
+                                "requirement_type": "mandatory",
+                                "severity": "critical",
+                                "required_for_roles": ["HV Electrician"]
+                              }
+                            ]
+                          },
+                          "skill_analysis": {
+                            "mandatory_skills_met": false,
+                            "skills_matched": [],
+                            "skills_missing": [
+                              {
+                                "skill": "high_voltage_work",
+                                "required_proficiency": "proficient",
+                                "severity": "critical"
+                              },
+                              {
+                                "skill": "transformer_maintenance",
+                                "required_proficiency": "competent",
+                                "severity": "high"
+                              }
+                            ],
+                            "skill_gaps": [
+                              "No high-voltage work experience",
+                              "No transformer maintenance experience",
+                              "Experience limited to residential/commercial electrical"
+                            ]
+                          },
+                          "experience_analysis": {
+                            "total_years": 4,
+                            "meets_minimum": true,
+                            "specialties_matched": 0,
+                            "specialties_possessed": ["residential_electrical", "commercial_wiring"],
+                            "similar_jobs_completed": 8,
+                            "experience_relevance": "not_relevant",
+                            "notes": "Limited experience with only 8 similar jobs. No transformer or substation experience."
+                          },
+                          "strengths": [
+                            "Basic electrical qualifications",
+                            "Meets minimum years of experience"
+                          ],
+                          "concerns": [
+                            {
+                              "concern": "Missing mandatory HV certification",
+                              "severity": "critical",
+                              "blocking": true
+                            },
+                            {
+                              "concern": "Missing mandatory NFPA 70E qualification",
+                              "severity": "critical",
+                              "blocking": true
+                            },
+                            {
+                              "concern": "No high-voltage work experience",
+                              "severity": "critical",
+                              "blocking": true
+                            },
+                            {
+                              "concern": "No transformer or substation experience",
+                              "severity": "high",
+                              "blocking": true
+                            }
+                          ],
+                          "suitability_assessment": "Unsuitable for this role. Lacks mandatory certifications and critical skills. Experience not relevant to transformer work. Would require extensive training before assignment.",
+                          "assignment_confidence": 0.02,
+                          "alternative_suggestion": "Consider for general electrical support roles only, not HV work"
+                        }
+                      ],
+                      "matching_statistics": {
+                        "score_distribution": {
+                          "90_100": 2,
+                          "80_89": 1,
+                          "70_79": 0,
+                          "60_69": 0,
+                          "below_60": 1
+                        },
+                        "certification_compliance_rate": 0.75,
+                        "skill_compliance_rate": 0.75,
+                        "experience_compliance_rate": 1.0,
+                        "average_years_experience": 9.75
+                      },
+                      "gap_analysis": {
+                        "roles_fully_covered": ["Crew Supervisor", "Crane Operator"],
+                        "roles_partially_covered": ["HV Electrician"],
+                        "roles_not_covered": [],
+                        "critical_gaps": [
+                          {
+                            "gap": "Only 1 of 2 HV Electricians fully qualified without concerns",
+                            "impact": "moderate",
+                            "recommendation": "Monitor Maria Garcia's NFPA 70E renewal or identify backup electrician"
+                          }
+                        ],
+                        "recommendations": [
+                          "Assign John Anderson (EMP-1047) as Crew Supervisor",
+                          "Assign Robert Johnson (EMP-3021) as Crane Operator",
+                          "Assign Maria Garcia (EMP-2134) as HV Electrician with note to verify certification renewal",
+                          "Do not assign Brian Taylor (EMP-2401) to HV roles - lacks critical qualifications"
+                        ]
+                      },
+                      "matching_metadata": {
+                        "matching_algorithm": "Weighted scoring with certification/skill/experience factors",
+                        "weights_applied": {
+                          "certifications": 40,
+                          "skills": 35,
+                          "experience": 25
+                        },
+                        "calculation_time_ms": 134,
+                        "data_sources": ["Certification database", "Skills inventory", "Experience records"],
+                        "data_freshness": "Updated within 24 hours"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid matching request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_requirements": {
+                    "summary": "Missing job requirements",
+                    "value": {
+                      "error": "InvalidRequestError",
+                      "message": "Invalid skill matching request",
+                      "details": "Missing required field: job_requirements. Cannot perform skill matching without requirements definition.",
+                      "timestamp": "2025-10-29T13:12:20Z",
+                      "request_id": "req_err_skill_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SkillMatchRequest": {
+        "type": "object",
+        "required": ["match_id", "job_requirements", "crew_pool"],
+        "properties": {
+          "match_id": {
+            "type": "string",
+            "example": "SKILL-MATCH-2025-10-29-0047"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-2025-10-29-0047"
+          },
+          "job_requirements": {
+            "type": "object",
+            "required": ["job_title"],
+            "properties": {
+              "job_title": {"type": "string"},
+              "work_type": {"type": "string"},
+              "complexity_level": {"type": "string"},
+              "required_certifications": {
+                "type": "object",
+                "properties": {
+                  "mandatory": {"type": "array", "items": {"type": "object"}},
+                  "preferred": {"type": "array", "items": {"type": "object"}}
+                }
+              },
+              "required_skills": {
+                "type": "object",
+                "properties": {
+                  "mandatory": {"type": "array", "items": {"type": "object"}},
+                  "preferred": {"type": "array", "items": {"type": "object"}}
+                }
+              },
+              "experience_requirements": {"type": "object"}
+            }
+          },
+          "crew_pool": {
+            "type": "array",
+            "description": "List of crew members to evaluate",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["employee_id", "name", "role"],
+              "properties": {
+                "employee_id": {"type": "string"},
+                "name": {"type": "string"},
+                "role": {"type": "string"},
+                "certifications": {"type": "array", "items": {"type": "object"}},
+                "skills": {"type": "array", "items": {"type": "object"}},
+                "experience": {"type": "object"}
+              }
+            }
+          },
+          "matching_options": {
+            "type": "object",
+            "properties": {
+              "include_expiring_certifications": {"type": "boolean", "default": true},
+              "certification_expiry_threshold_days": {"type": "integer", "default": 90},
+              "minimum_acceptable_score": {"type": "integer", "default": 70},
+              "weight_certifications": {"type": "integer", "default": 40},
+              "weight_skills": {"type": "integer", "default": 35},
+              "weight_experience": {"type": "integer", "default": 25}
+            }
+          }
+        }
+      },
+      "SkillMatchResponse": {
+        "type": "object",
+        "required": ["match_id", "matched_at", "matching_summary", "ranked_matches"],
+        "properties": {
+          "match_id": {"type": "string"},
+          "matched_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "matching_summary": {
+            "type": "object",
+            "properties": {
+              "candidates_evaluated": {"type": "integer"},
+              "excellent_matches": {"type": "integer"},
+              "good_matches": {"type": "integer"},
+              "poor_matches": {"type": "integer"},
+              "average_match_score": {"type": "number"},
+              "highest_score": {"type": "integer"},
+              "lowest_score": {"type": "integer"}
+            }
+          },
+          "ranked_matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {"type": "integer"},
+                "employee_id": {"type": "string"},
+                "name": {"type": "string"},
+                "role": {"type": "string"},
+                "overall_match_score": {"type": "integer"},
+                "match_quality": {"type": "string"},
+                "recommendation": {"type": "string"},
+                "score_breakdown": {"type": "object"},
+                "certification_analysis": {"type": "object"},
+                "skill_analysis": {"type": "object"},
+                "experience_analysis": {"type": "object"},
+                "strengths": {"type": "array", "items": {"type": "string"}},
+                "concerns": {"type": "array", "items": {"type": "object"}},
+                "suitability_assessment": {"type": "string"},
+                "assignment_confidence": {"type": "number", "format": "float"}
+              }
+            }
+          },
+          "matching_statistics": {"type": "object"},
+          "gap_analysis": {"type": "object"},
+          "matching_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Skill Matching",
+      "description": "Match crew skills and certifications to job requirements"
+    }
+  ]
+}

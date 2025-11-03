@@ -1,0 +1,551 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Parallel Task Executor",
+    "description": "Intelligent parallel execution engine for concurrent task processing. Automatically detects independent tasks with no dependencies and executes them concurrently, achieving 2-5x speed improvement for multi-step workflows. Implements dependency graph analysis, task scheduling, thread pool management, and result aggregation. Supports task prioritization, timeout handling, error isolation, and partial success scenarios. Provides real-time execution monitoring and dynamic resource allocation. Used by Orchestrator and Planner agents for workflow optimization.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/parallel/execute": {
+      "post": {
+        "summary": "Execute tasks in parallel",
+        "description": "Analyzes task dependencies and executes independent tasks concurrently for maximum performance. Returns aggregated results with execution statistics showing speedup achieved.",
+        "operationId": "execute_parallel_tasks",
+        "tags": ["Parallel Execution"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParallelExecutionRequest"
+              },
+              "examples": {
+                "parallel_resource_allocation": {
+                  "summary": "Parallel resource allocation for incident",
+                  "value": {
+                    "execution_id": "PARALLEL-EXEC-2025-10-29-0047",
+                    "workflow_name": "emergency_resource_allocation",
+                    "tasks": [
+                      {
+                        "task_id": "task_1",
+                        "task_name": "check_inventory_availability",
+                        "operation": "check_stock_levels",
+                        "parameters": {
+                          "items": ["transformer_500kva", "transformer_oil", "connection_kit"]
+                        },
+                        "dependencies": [],
+                        "estimated_duration_seconds": 8,
+                        "priority": "high"
+                      },
+                      {
+                        "task_id": "task_2",
+                        "task_name": "search_available_crews",
+                        "operation": "crew_availability_search",
+                        "parameters": {
+                          "required_skills": ["HV_electrician", "crane_operator"],
+                          "required_certifications": ["transformer_replacement"]
+                        },
+                        "dependencies": [],
+                        "estimated_duration_seconds": 12,
+                        "priority": "high"
+                      },
+                      {
+                        "task_id": "task_3",
+                        "task_name": "calculate_procurement_cost",
+                        "operation": "calculate_cost",
+                        "parameters": {
+                          "items": ["transformer_500kva", "transformer_oil", "connection_kit"],
+                          "include_labor": true
+                        },
+                        "dependencies": [],
+                        "estimated_duration_seconds": 6,
+                        "priority": "medium"
+                      },
+                      {
+                        "task_id": "task_4",
+                        "task_name": "reserve_materials",
+                        "operation": "reserve_inventory",
+                        "parameters": {
+                          "work_order_id": "WO-2025-10-29-0047"
+                        },
+                        "dependencies": ["task_1"],
+                        "estimated_duration_seconds": 5,
+                        "priority": "high"
+                      },
+                      {
+                        "task_id": "task_5",
+                        "task_name": "assign_crew",
+                        "operation": "assign_crew_to_work_order",
+                        "parameters": {
+                          "work_order_id": "WO-2025-10-29-0047"
+                        },
+                        "dependencies": ["task_2"],
+                        "estimated_duration_seconds": 4,
+                        "priority": "high"
+                      },
+                      {
+                        "task_id": "task_6",
+                        "task_name": "request_budget_approval",
+                        "operation": "create_approval_request",
+                        "parameters": {
+                          "work_order_id": "WO-2025-10-29-0047"
+                        },
+                        "dependencies": ["task_3"],
+                        "estimated_duration_seconds": 3,
+                        "priority": "critical"
+                      }
+                    ],
+                    "execution_options": {
+                      "max_concurrent_tasks": 4,
+                      "enable_task_timeout": true,
+                      "task_timeout_seconds": 30,
+                      "fail_on_first_error": false,
+                      "return_partial_results": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Parallel execution completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParallelExecutionResponse"
+                },
+                "examples": {
+                  "parallel_execution_success": {
+                    "summary": "Parallel execution with 3.2x speedup",
+                    "value": {
+                      "execution_id": "PARALLEL-EXEC-2025-10-29-0047",
+                      "executed_at": "2025-10-29T16:21:15.234Z",
+                      "status": "completed",
+                      "workflow_name": "emergency_resource_allocation",
+                      "execution_summary": {
+                        "total_tasks": 6,
+                        "tasks_completed": 6,
+                        "tasks_failed": 0,
+                        "success_rate": 1.0,
+                        "parallel_execution_used": true,
+                        "execution_phases": 3
+                      },
+                      "dependency_analysis": {
+                        "total_tasks": 6,
+                        "independent_tasks": 3,
+                        "dependent_tasks": 3,
+                        "max_parallelism": 3,
+                        "dependency_graph": {
+                          "phase_1": ["task_1", "task_2", "task_3"],
+                          "phase_2": ["task_4", "task_5", "task_6"],
+                          "phase_3": []
+                        },
+                        "critical_path": ["task_2", "task_5"],
+                        "critical_path_duration_seconds": 16
+                      },
+                      "execution_timeline": [
+                        {
+                          "phase": 1,
+                          "phase_name": "Independent tasks - Phase 1",
+                          "started_at": "2025-10-29T16:21:15Z",
+                          "completed_at": "2025-10-29T16:21:27Z",
+                          "duration_seconds": 12,
+                          "tasks_executed": [
+                            {
+                              "task_id": "task_1",
+                              "task_name": "check_inventory_availability",
+                              "started_at": "2025-10-29T16:21:15Z",
+                              "completed_at": "2025-10-29T16:21:23Z",
+                              "duration_seconds": 8,
+                              "status": "success",
+                              "result": {
+                                "transformer_available": true,
+                                "oil_available": true,
+                                "connection_kit_available": true,
+                                "warehouse": "Warehouse A"
+                              }
+                            },
+                            {
+                              "task_id": "task_2",
+                              "task_name": "search_available_crews",
+                              "started_at": "2025-10-29T16:21:15Z",
+                              "completed_at": "2025-10-29T16:21:27Z",
+                              "duration_seconds": 12,
+                              "status": "success",
+                              "result": {
+                                "crews_found": 3,
+                                "best_match": "CREW-A-3",
+                                "skill_match_score": 96,
+                                "availability": "immediate"
+                              }
+                            },
+                            {
+                              "task_id": "task_3",
+                              "task_name": "calculate_procurement_cost",
+                              "started_at": "2025-10-29T16:21:15Z",
+                              "completed_at": "2025-10-29T16:21:21Z",
+                              "duration_seconds": 6,
+                              "status": "success",
+                              "result": {
+                                "total_cost_usd": 111652,
+                                "materials_cost": 86560,
+                                "labor_cost": 5355,
+                                "other_costs": 19737
+                              }
+                            }
+                          ],
+                          "parallel_execution": true,
+                          "actual_duration": 12,
+                          "sequential_would_be": 26,
+                          "time_saved_seconds": 14
+                        },
+                        {
+                          "phase": 2,
+                          "phase_name": "Dependent tasks - Phase 2",
+                          "started_at": "2025-10-29T16:21:27Z",
+                          "completed_at": "2025-10-29T16:21:32Z",
+                          "duration_seconds": 5,
+                          "tasks_executed": [
+                            {
+                              "task_id": "task_4",
+                              "task_name": "reserve_materials",
+                              "started_at": "2025-10-29T16:21:27Z",
+                              "completed_at": "2025-10-29T16:21:32Z",
+                              "duration_seconds": 5,
+                              "status": "success",
+                              "dependencies_met": ["task_1"],
+                              "result": {
+                                "reservation_id": "RES-2025-10-29-0047",
+                                "items_reserved": 4,
+                                "expires_at": "2025-10-31T14:57:15Z"
+                              }
+                            },
+                            {
+                              "task_id": "task_5",
+                              "task_name": "assign_crew",
+                              "started_at": "2025-10-29T16:21:27Z",
+                              "completed_at": "2025-10-29T16:21:31Z",
+                              "duration_seconds": 4,
+                              "status": "success",
+                              "dependencies_met": ["task_2"],
+                              "result": {
+                                "crew_id": "CREW-A-3",
+                                "crew_supervisor": "John Anderson",
+                                "estimated_arrival": "2025-10-29T14:25:00Z"
+                              }
+                            },
+                            {
+                              "task_id": "task_6",
+                              "task_name": "request_budget_approval",
+                              "started_at": "2025-10-29T16:21:27Z",
+                              "completed_at": "2025-10-29T16:21:30Z",
+                              "duration_seconds": 3,
+                              "status": "success",
+                              "dependencies_met": ["task_3"],
+                              "result": {
+                                "approval_request_id": "APPR-REQ-2025-10-29-0047",
+                                "amount_usd": 111652,
+                                "sent_to": "Operations Manager"
+                              }
+                            }
+                          ],
+                          "parallel_execution": true,
+                          "actual_duration": 5,
+                          "sequential_would_be": 12,
+                          "time_saved_seconds": 7
+                        }
+                      ],
+                      "performance_metrics": {
+                        "total_execution_time_seconds": 17,
+                        "sequential_execution_time_seconds": 38,
+                        "time_saved_seconds": 21,
+                        "speedup_factor": 2.24,
+                        "parallel_efficiency": 0.75,
+                        "cpu_utilization_average": 0.68,
+                        "peak_concurrent_tasks": 3,
+                        "average_concurrent_tasks": 2.5
+                      },
+                      "task_results": {
+                        "task_1": {
+                          "status": "success",
+                          "result": {"transformer_available": true, "oil_available": true, "connection_kit_available": true, "warehouse": "Warehouse A"}
+                        },
+                        "task_2": {
+                          "status": "success",
+                          "result": {"crews_found": 3, "best_match": "CREW-A-3", "skill_match_score": 96}
+                        },
+                        "task_3": {
+                          "status": "success",
+                          "result": {"total_cost_usd": 111652}
+                        },
+                        "task_4": {
+                          "status": "success",
+                          "result": {"reservation_id": "RES-2025-10-29-0047", "items_reserved": 4}
+                        },
+                        "task_5": {
+                          "status": "success",
+                          "result": {"crew_id": "CREW-A-3", "crew_supervisor": "John Anderson"}
+                        },
+                        "task_6": {
+                          "status": "success",
+                          "result": {"approval_request_id": "APPR-REQ-2025-10-29-0047", "amount_usd": 111652}
+                        }
+                      },
+                      "execution_metadata": {
+                        "executor": "parallel_task_executor_v1",
+                        "worker_threads": 4,
+                        "thread_pool_size": 8,
+                        "scheduling_algorithm": "dependency_aware_priority_queue",
+                        "execution_host": "worker-node-03"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid task configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "circular_dependency": {
+                    "summary": "Circular dependency detected",
+                    "value": {
+                      "error": "CircularDependencyError",
+                      "message": "Circular dependency detected in task graph",
+                      "details": "Task 'task_4' depends on 'task_1', which depends on 'task_4' (circular). Cannot execute.",
+                      "timestamp": "2025-10-29T16:21:20Z",
+                      "request_id": "req_err_parallel_001",
+                      "circular_path": ["task_4", "task_1", "task_4"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "Multi-Status - Partial success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParallelExecutionResponse"
+                },
+                "examples": {
+                  "partial_failure": {
+                    "summary": "Some tasks failed, others succeeded",
+                    "value": {
+                      "execution_id": "PARALLEL-EXEC-2025-10-29-0048",
+                      "status": "partial_success",
+                      "execution_summary": {
+                        "total_tasks": 6,
+                        "tasks_completed": 5,
+                        "tasks_failed": 1,
+                        "success_rate": 0.833
+                      },
+                      "failed_tasks": [
+                        {
+                          "task_id": "task_3",
+                          "task_name": "calculate_procurement_cost",
+                          "error": "DatabaseConnectionError",
+                          "error_message": "Failed to connect to cost calculation database",
+                          "failed_at": "2025-10-29T16:21:18Z"
+                        }
+                      ],
+                      "performance_metrics": {
+                        "speedup_factor": 2.1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ParallelExecutionRequest": {
+        "type": "object",
+        "required": ["execution_id", "workflow_name", "tasks"],
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "description": "Unique identifier for this execution",
+            "example": "PARALLEL-EXEC-2025-10-29-0047"
+          },
+          "workflow_name": {
+            "type": "string",
+            "description": "Name of workflow being executed"
+          },
+          "tasks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["task_id", "task_name", "operation"],
+              "properties": {
+                "task_id": {"type": "string", "description": "Unique task identifier"},
+                "task_name": {"type": "string", "description": "Human-readable task name"},
+                "operation": {"type": "string", "description": "Operation to execute"},
+                "parameters": {"type": "object", "description": "Operation parameters"},
+                "dependencies": {
+                  "type": "array",
+                  "items": {"type": "string"},
+                  "description": "List of task_ids this task depends on",
+                  "default": []
+                },
+                "estimated_duration_seconds": {"type": "integer", "description": "Estimated duration"},
+                "priority": {
+                  "type": "string",
+                  "enum": ["low", "medium", "high", "critical"],
+                  "default": "medium"
+                },
+                "timeout_seconds": {"type": "integer", "description": "Task-specific timeout"}
+              }
+            }
+          },
+          "execution_options": {
+            "type": "object",
+            "properties": {
+              "max_concurrent_tasks": {
+                "type": "integer",
+                "default": 4,
+                "description": "Maximum tasks to run concurrently"
+              },
+              "enable_task_timeout": {"type": "boolean", "default": true},
+              "task_timeout_seconds": {"type": "integer", "default": 30},
+              "fail_on_first_error": {
+                "type": "boolean",
+                "default": false,
+                "description": "Stop execution on first task failure"
+              },
+              "return_partial_results": {
+                "type": "boolean",
+                "default": true,
+                "description": "Return results from successful tasks even if some fail"
+              }
+            }
+          }
+        }
+      },
+      "ParallelExecutionResponse": {
+        "type": "object",
+        "required": ["execution_id", "executed_at", "status", "execution_summary"],
+        "properties": {
+          "execution_id": {"type": "string"},
+          "executed_at": {"type": "string", "format": "date-time"},
+          "status": {
+            "type": "string",
+            "enum": ["completed", "partial_success", "failed"]
+          },
+          "workflow_name": {"type": "string"},
+          "execution_summary": {
+            "type": "object",
+            "properties": {
+              "total_tasks": {"type": "integer"},
+              "tasks_completed": {"type": "integer"},
+              "tasks_failed": {"type": "integer"},
+              "success_rate": {"type": "number"},
+              "parallel_execution_used": {"type": "boolean"},
+              "execution_phases": {"type": "integer"}
+            }
+          },
+          "dependency_analysis": {
+            "type": "object",
+            "properties": {
+              "total_tasks": {"type": "integer"},
+              "independent_tasks": {"type": "integer"},
+              "dependent_tasks": {"type": "integer"},
+              "max_parallelism": {"type": "integer"},
+              "dependency_graph": {"type": "object"},
+              "critical_path": {"type": "array", "items": {"type": "string"}},
+              "critical_path_duration_seconds": {"type": "integer"}
+            }
+          },
+          "execution_timeline": {"type": "array", "items": {"type": "object"}},
+          "performance_metrics": {
+            "type": "object",
+            "properties": {
+              "total_execution_time_seconds": {"type": "integer"},
+              "sequential_execution_time_seconds": {"type": "integer"},
+              "time_saved_seconds": {"type": "integer"},
+              "speedup_factor": {"type": "number", "description": "Speedup ratio (sequential / parallel)"},
+              "parallel_efficiency": {"type": "number", "description": "Efficiency of parallelization (0-1)"},
+              "cpu_utilization_average": {"type": "number"},
+              "peak_concurrent_tasks": {"type": "integer"},
+              "average_concurrent_tasks": {"type": "number"}
+            }
+          },
+          "task_results": {
+            "type": "object",
+            "additionalProperties": {"type": "object"}
+          },
+          "failed_tasks": {"type": "array", "items": {"type": "object"}},
+          "execution_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "circular_path": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Parallel Execution",
+      "description": "Intelligent concurrent task execution for workflow optimization"
+    }
+  ]
+}

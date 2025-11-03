@@ -1,0 +1,195 @@
+# =============================================================================
+# Aegis-9 Multi-Agent Orchestration System - .gitignore
+# =============================================================================
+
+# ENVIRONMENT & CONFIGURATION
+# =============================================================================
+.env
+.env.local
+.env.*.local
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# PYTHON
+# =============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+*.cover
+venv/
+ENV/
+env/
+.venv
+
+# NODE & FRONTEND
+# =============================================================================
+node_modules/
+npm-debug.log
+yarn-error.log
+dist/
+.next/
+out/
+
+# IDE & EDITORS
+# =============================================================================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.iml
+.DS_Store
+Thumbs.db
+
+# DATABASE
+# =============================================================================
+*.db
+*.sqlite
+*.sqlite3
+*.sql.bak
+instance/
+
+# DOCKER
+# =============================================================================
+.dockerignore
+docker-compose.override.yml
+
+# KUBERNETES & CLOUD
+# =============================================================================
+kubeconfig
+*.kubeconfig
+cloud.env
+ibm-credentials.env
+
+# LOGS & TEMP
+# =============================================================================
+logs/
+*.log
+temp/
+tmp/
+cache/
+.cache/
+
+# SYSTEM FILES
+# =============================================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# CREDENTIALS & SECRETS
+# =============================================================================
+secrets.yaml
+secrets.json
+*.key
+*.pem
+*.crt
+.ssh/
+credentials/
+api_keys.txt
+watson_credentials.json
+ibm_credentials.json
+
+# DEMO & TEST DATA (OPTIONAL - uncomment if sensitive)
+# =============================================================================
+# demo/screenshots/*.png
+# data/incidents_sample.json
+# data/historical_incidents.json
+
+# BUILD & GENERATED FILES
+# =============================================================================
+dist/
+build/
+*.min.js
+*.min.css
+coverage/
+.nyc_output/
+
+# DEPLOYMENT ARTIFACTS
+# =============================================================================
+*.tar.gz
+*.zip
+deployment/ibm-cloud/deployment-backup/
+kubernetes/temp-manifests/
+
+# RESEARCH & INTERNAL DOCS (OPTIONAL - uncomment to exclude)
+# =============================================================================
+# research/internal-notes/
+# docs/planning/private-roadmap.md
+
+# LOCAL TESTING & DEVELOPMENT
+# =============================================================================
+.env.test
+local-db/
+dev-cache/
+debug-logs/
+test-output/
+
+# WATSONX & IBM CLOUD
+# =============================================================================
+agent-exports/
+*.wbo
+.watsonx-cache/
+*.ibm-local
+
+# AUDIO FILES (OPTIONAL - if storing TTS outputs)
+# =============================================================================
+ui/static/audio/generated/
+*.mp3
+*.wav
+*.m4a
+
+# LARGE MEDIA (OPTIONAL)
+# =============================================================================
+# demo/video/*.mp4
+# *.mov
+# *.avi
+
+# BACKUP FILES
+# =============================================================================
+*.backup
+*.bak
+*.tmp
+*.orig
+
+# PRIVATE CONFIGURATIONS
+# =============================================================================
+.env.production
+config.local.yaml
+settings.override.json
+
+# SUBMISSION & HACKATHON (OPTIONAL)
+# =============================================================================
+# submission/internal-feedback/
+# submission/judge-notes/

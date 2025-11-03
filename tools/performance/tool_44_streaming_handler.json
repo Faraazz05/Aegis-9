@@ -1,0 +1,302 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Streaming Response Handler",
+    "description": "Real-time streaming response system for progressive output delivery. Provides immediate partial responses as they are generated, dramatically improving perceived latency and user experience. Implements Server-Sent Events (SSE) and chunked transfer encoding for streaming multi-step operations, long-running analyses, and iterative processing. Supports progress tracking, incremental updates, and graceful error handling. Used by Orchestrator and Governor agents for complex workflows with long response times.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/stream/execute": {
+      "post": {
+        "summary": "Execute operation with streaming response",
+        "description": "Executes operation and streams results progressively as they are generated. Returns Server-Sent Events stream with incremental updates, progress indicators, and final result. Client receives immediate feedback instead of waiting for complete response.",
+        "operationId": "execute_with_streaming",
+        "tags": ["Streaming Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StreamingRequest"
+              },
+              "examples": {
+                "orchestrate_incident": {
+                  "summary": "Stream orchestration workflow",
+                  "value": {
+                    "stream_id": "STREAM-2025-10-29-0047",
+                    "operation": "orchestrate_incident_response",
+                    "parameters": {
+                      "incident_id": "INC-2025-10-29-0047",
+                      "priority": "critical"
+                    },
+                    "streaming_options": {
+                      "enable_progress_tracking": true,
+                      "chunk_size": "medium",
+                      "include_intermediate_results": true,
+                      "heartbeat_interval_seconds": 5
+                    }
+                  }
+                },
+                "generate_compliance_report": {
+                  "summary": "Stream report generation",
+                  "value": {
+                    "stream_id": "STREAM-2025-10-29-0048",
+                    "operation": "generate_compliance_report",
+                    "parameters": {
+                      "incident_id": "INC-2025-10-29-0047",
+                      "framework": "ISO_22301"
+                    },
+                    "streaming_options": {
+                      "enable_progress_tracking": true,
+                      "include_intermediate_results": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Streaming started - SSE stream",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-Sent Events stream with progressive updates"
+                },
+                "examples": {
+                  "orchestration_stream": {
+                    "summary": "Example SSE stream for orchestration",
+                    "value": "event: stream_started\ndata: {\"stream_id\":\"STREAM-2025-10-29-0047\",\"started_at\":\"2025-10-29T16:14:15Z\",\"operation\":\"orchestrate_incident_response\",\"estimated_duration_seconds\":45}\n\nevent: progress\ndata: {\"step\":1,\"total_steps\":8,\"progress_percentage\":12.5,\"current_action\":\"Analyzing incident severity\",\"timestamp\":\"2025-10-29T16:14:16Z\"}\n\nevent: result\ndata: {\"step\":1,\"action\":\"severity_analysis\",\"result\":{\"severity\":\"critical\",\"customers_affected\":8547,\"critical_facilities\":true},\"timestamp\":\"2025-10-29T16:14:17Z\"}\n\nevent: progress\ndata: {\"step\":2,\"total_steps\":8,\"progress_percentage\":25.0,\"current_action\":\"Activating agent coordination\",\"timestamp\":\"2025-10-29T16:14:18Z\"}\n\nevent: result\ndata: {\"step\":2,\"action\":\"agent_activation\",\"result\":{\"agents_activated\":[\"planner\",\"scheduler\",\"supply\",\"governor\"],\"coordination_mode\":\"emergency_response\"},\"timestamp\":\"2025-10-29T16:14:20Z\"}\n\nevent: progress\ndata: {\"step\":3,\"total_steps\":8,\"progress_percentage\":37.5,\"current_action\":\"Generating work order\",\"timestamp\":\"2025-10-29T16:14:22Z\"}\n\nevent: result\ndata: {\"step\":3,\"action\":\"work_order_generation\",\"result\":{\"work_order_id\":\"WO-2025-10-29-0047\",\"tasks_count\":12,\"estimated_duration_hours\":10},\"timestamp\":\"2025-10-29T16:14:35Z\"}\n\nevent: progress\ndata: {\"step\":4,\"total_steps\":8,\"progress_percentage\":50.0,\"current_action\":\"Calculating resource requirements\",\"timestamp\":\"2025-10-29T16:14:36Z\"}\n\nevent: result\ndata: {\"step\":4,\"action\":\"resource_calculation\",\"result\":{\"crew_size\":6,\"equipment_needed\":[\"500 kVA transformer\"],\"estimated_cost_usd\":111652},\"timestamp\":\"2025-10-29T16:14:40Z\"}\n\nevent: progress\ndata: {\"step\":5,\"total_steps\":8,\"progress_percentage\":62.5,\"current_action\":\"Checking inventory availability\",\"timestamp\":\"2025-10-29T16:14:41Z\"}\n\nevent: result\ndata: {\"step\":5,\"action\":\"inventory_check\",\"result\":{\"transformer_available\":true,\"warehouse\":\"Warehouse A\",\"all_materials_available\":true},\"timestamp\":\"2025-10-29T16:14:43Z\"}\n\nevent: progress\ndata: {\"step\":6,\"total_steps\":8,\"progress_percentage\":75.0,\"current_action\":\"Assigning crew\",\"timestamp\":\"2025-10-29T16:14:44Z\"}\n\nevent: result\ndata: {\"step\":6,\"action\":\"crew_assignment\",\"result\":{\"crew_id\":\"CREW-A-3\",\"crew_supervisor\":\"John Anderson\",\"skill_match_score\":96,\"estimated_arrival\":\"2025-10-29T14:25:00Z\"},\"timestamp\":\"2025-10-29T16:14:48Z\"}\n\nevent: progress\ndata: {\"step\":7,\"total_steps\":8,\"progress_percentage\":87.5,\"current_action\":\"Reserving materials\",\"timestamp\":\"2025-10-29T16:14:49Z\"}\n\nevent: result\ndata: {\"step\":7,\"action\":\"material_reservation\",\"result\":{\"reservation_id\":\"RES-2025-10-29-0047\",\"items_reserved\":4,\"reservation_expires\":\"2025-10-31T14:57:15Z\"},\"timestamp\":\"2025-10-29T16:14:52Z\"}\n\nevent: progress\ndata: {\"step\":8,\"total_steps\":8,\"progress_percentage\":100.0,\"current_action\":\"Finalizing orchestration\",\"timestamp\":\"2025-10-29T16:14:53Z\"}\n\nevent: completed\ndata: {\"stream_id\":\"STREAM-2025-10-29-0047\",\"completed_at\":\"2025-10-29T16:14:55Z\",\"total_duration_seconds\":40,\"status\":\"success\",\"final_result\":{\"orchestration_id\":\"ORCH-2025-10-29-0047\",\"work_order_id\":\"WO-2025-10-29-0047\",\"crew_assigned\":\"CREW-A-3\",\"materials_reserved\":true,\"estimated_response_time_hours\":3.5,\"message\":\"Emergency response orchestration complete. All resources assigned and ready for deployment.\"}}\n\n"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid streaming parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "examples": {
+                  "stream_error": {
+                    "summary": "Error during stream",
+                    "value": "event: error\ndata: {\"stream_id\":\"STREAM-2025-10-29-0047\",\"error\":\"OperationFailedError\",\"message\":\"Failed to assign crew\",\"timestamp\":\"2025-10-29T16:14:48Z\",\"step\":6}\n\n"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/stream/{stream_id}/status": {
+      "get": {
+        "summary": "Get stream status",
+        "description": "Retrieves current status of streaming operation. Useful for reconnection or status checking.",
+        "operationId": "get_stream_status",
+        "tags": ["Streaming Operations"],
+        "parameters": [
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "STREAM-2025-10-29-0047"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stream status retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamStatusResponse"
+                },
+                "examples": {
+                  "stream_in_progress": {
+                    "summary": "Stream in progress",
+                    "value": {
+                      "stream_id": "STREAM-2025-10-29-0047",
+                      "status": "in_progress",
+                      "started_at": "2025-10-29T16:14:15Z",
+                      "current_step": 5,
+                      "total_steps": 8,
+                      "progress_percentage": 62.5,
+                      "current_action": "Checking inventory availability",
+                      "elapsed_seconds": 28,
+                      "estimated_remaining_seconds": 17
+                    }
+                  },
+                  "stream_completed": {
+                    "summary": "Stream completed",
+                    "value": {
+                      "stream_id": "STREAM-2025-10-29-0047",
+                      "status": "completed",
+                      "started_at": "2025-10-29T16:14:15Z",
+                      "completed_at": "2025-10-29T16:14:55Z",
+                      "total_duration_seconds": 40,
+                      "total_steps": 8,
+                      "steps_completed": 8,
+                      "progress_percentage": 100.0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Stream not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StreamingRequest": {
+        "type": "object",
+        "required": ["stream_id", "operation"],
+        "properties": {
+          "stream_id": {
+            "type": "string",
+            "description": "Unique identifier for this stream",
+            "example": "STREAM-2025-10-29-0047"
+          },
+          "operation": {
+            "type": "string",
+            "description": "Operation to execute with streaming",
+            "enum": ["orchestrate_incident_response", "generate_compliance_report", "analyze_decision_chain", "export_audit_trail", "calculate_resource_requirements"]
+          },
+          "parameters": {
+            "type": "object",
+            "description": "Operation-specific parameters",
+            "additionalProperties": true
+          },
+          "streaming_options": {
+            "type": "object",
+            "properties": {
+              "enable_progress_tracking": {
+                "type": "boolean",
+                "default": true,
+                "description": "Send progress updates"
+              },
+              "chunk_size": {
+                "type": "string",
+                "enum": ["small", "medium", "large"],
+                "default": "medium",
+                "description": "Size of data chunks to stream"
+              },
+              "include_intermediate_results": {
+                "type": "boolean",
+                "default": true,
+                "description": "Include results from each step"
+              },
+              "heartbeat_interval_seconds": {
+                "type": "integer",
+                "default": 5,
+                "description": "Interval for keepalive heartbeats"
+              },
+              "timeout_seconds": {
+                "type": "integer",
+                "default": 300,
+                "description": "Maximum stream duration"
+              }
+            }
+          }
+        }
+      },
+      "StreamStatusResponse": {
+        "type": "object",
+        "required": ["stream_id", "status"],
+        "properties": {
+          "stream_id": {"type": "string"},
+          "status": {
+            "type": "string",
+            "enum": ["pending", "in_progress", "completed", "failed", "timeout"]
+          },
+          "started_at": {"type": "string", "format": "date-time"},
+          "completed_at": {"type": "string", "format": "date-time"},
+          "current_step": {"type": "integer"},
+          "total_steps": {"type": "integer"},
+          "progress_percentage": {"type": "number"},
+          "current_action": {"type": "string"},
+          "elapsed_seconds": {"type": "integer"},
+          "estimated_remaining_seconds": {"type": "integer"},
+          "total_duration_seconds": {"type": "integer"},
+          "error": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Streaming Operations",
+      "description": "Real-time streaming responses for progressive output delivery"
+    }
+  ]
+}

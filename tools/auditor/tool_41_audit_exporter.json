@@ -1,0 +1,493 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Audit Trail Exporter",
+    "description": "Comprehensive audit trail export system supporting multiple output formats. Converts audit logs, decision chains, and evidence into downloadable files formatted for different stakeholders (regulators, auditors, management, technical teams). Supports PDF (formatted reports), JSON (structured data), CSV (tabular analysis), Excel (spreadsheet analysis), and XML (system integration). Includes customizable formatting, filtering, and data selection. Generates tamper-proof exports with digital signatures and checksums. Used by AEGIS-9 Auditor agent for audit trail distribution.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/audit/export": {
+      "post": {
+        "summary": "Export audit trail",
+        "description": "Exports audit trail for incident or work order in specified format. Generates downloadable file with complete audit logs, decision chains, and optional evidence. Supports filtering and customization.",
+        "operationId": "export_audit_trail",
+        "tags": ["Audit Export"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequest"
+              },
+              "examples": {
+                "export_pdf": {
+                  "summary": "Export audit trail as PDF",
+                  "value": {
+                    "export_request_id": "EXPORT-REQ-2025-10-29-0047",
+                    "export_target": {
+                      "target_type": "incident",
+                      "target_id": "INC-2025-10-29-0047",
+                      "include_related_work_orders": true
+                    },
+                    "export_format": "pdf",
+                    "export_options": {
+                      "include_timeline": true,
+                      "include_decision_chain": true,
+                      "include_evidence_list": true,
+                      "include_sop_references": true,
+                      "include_actor_details": true,
+                      "detail_level": "comprehensive",
+                      "include_digital_signature": true
+                    },
+                    "filters": {
+                      "event_types": ["incident_detected", "incident_classified", "work_order_created", "crew_assigned", "budget_approved"],
+                      "date_range": {
+                        "start_date": "2025-10-29T00:00:00Z",
+                        "end_date": "2025-10-30T00:00:00Z"
+                      }
+                    },
+                    "export_metadata": {
+                      "requested_by": "auditor_agent",
+                      "export_purpose": "Management review and compliance documentation",
+                      "recipient": "Operations Management Team"
+                    }
+                  }
+                },
+                "export_csv": {
+                  "summary": "Export audit trail as CSV for analysis",
+                  "value": {
+                    "export_request_id": "EXPORT-REQ-2025-10-29-0048",
+                    "export_target": {
+                      "target_type": "incident",
+                      "target_id": "INC-2025-10-29-0047"
+                    },
+                    "export_format": "csv",
+                    "export_options": {
+                      "detail_level": "summary"
+                    },
+                    "export_metadata": {
+                      "requested_by": "data_analyst",
+                      "export_purpose": "Performance analysis"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Export created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportResponse"
+                },
+                "examples": {
+                  "pdf_export_ready": {
+                    "summary": "PDF export ready for download",
+                    "value": {
+                      "export_id": "EXPORT-2025-10-29-0047",
+                      "export_request_id": "EXPORT-REQ-2025-10-29-0047",
+                      "exported_at": "2025-10-29T15:51:15.234Z",
+                      "status": "completed",
+                      "export_summary": {
+                        "target_type": "incident",
+                        "target_id": "INC-2025-10-29-0047",
+                        "export_format": "pdf",
+                        "total_log_entries": 47,
+                        "total_events_exported": 47,
+                        "date_range": {
+                          "start": "2025-10-29T10:15:00Z",
+                          "end": "2025-10-29T15:15:00Z"
+                        },
+                        "time_span_hours": 5.0
+                      },
+                      "export_file": {
+                        "filename": "Audit_Trail_INC-2025-10-29-0047.pdf",
+                        "format": "pdf",
+                        "file_size_bytes": 2847362,
+                        "file_size_kb": 2780,
+                        "file_size_mb": 2.7,
+                        "page_count": 34,
+                        "download_url": "https://exports.aegis9.example.com/audit/EXPORT-2025-10-29-0047.pdf",
+                        "download_expires_at": "2025-11-05T15:51:15Z",
+                        "download_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                        "content_type": "application/pdf"
+                      },
+                      "export_contents": {
+                        "sections_included": [
+                          "Cover Page",
+                          "Executive Summary",
+                          "Incident Overview",
+                          "Complete Timeline (47 events)",
+                          "Decision Chain Analysis",
+                          "Actor Details (6 agents, 3 humans)",
+                          "SOP References (8 SOPs)",
+                          "Evidence List (3 items)",
+                          "Compliance Notes",
+                          "Digital Signature"
+                        ],
+                        "events_by_type": {
+                          "incident_detected": 1,
+                          "incident_reported": 1,
+                          "incident_classified": 1,
+                          "orchestration_initiated": 1,
+                          "assessment_completed": 1,
+                          "work_order_created": 1,
+                          "budget_approval_requested": 1,
+                          "budget_approved": 1,
+                          "crew_assigned": 1,
+                          "materials_reserved": 1,
+                          "other_events": 37
+                        },
+                        "evidence_referenced": [
+                          {
+                            "evidence_id": "EVID-2025-10-29-0047-001",
+                            "type": "document",
+                            "description": "Budget approval document"
+                          },
+                          {
+                            "evidence_id": "EVID-2025-10-29-0047-002",
+                            "type": "data_snapshot",
+                            "description": "Cost calculation snapshot"
+                          },
+                          {
+                            "evidence_id": "EVID-2025-10-29-0047-003",
+                            "type": "approval_record",
+                            "description": "Approval workflow audit trail"
+                          }
+                        ]
+                      },
+                      "formatting": {
+                        "document_format": "Professional audit report",
+                        "header": "AEGIS-9 Audit Trail Export",
+                        "footer": "Page X of 34 | Generated 2025-10-29 15:51 UTC | Export ID: EXPORT-2025-10-29-0047",
+                        "font": "Arial 10pt (body), Arial Bold 14pt (headings)",
+                        "margins": "1 inch all sides",
+                        "color_scheme": "Professional grayscale with blue accents",
+                        "includes_logo": true,
+                        "includes_watermark": false,
+                        "includes_page_numbers": true
+                      },
+                      "verification": {
+                        "checksum_algorithm": "SHA-256",
+                        "checksum": "e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8",
+                        "digital_signature_included": true,
+                        "signature_algorithm": "RSA-SHA256",
+                        "signature": "f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9",
+                        "signed_by": "AEGIS-9 Auditor Agent",
+                        "signed_at": "2025-10-29T15:51:16Z",
+                        "tamper_proof": true
+                      },
+                      "metadata": {
+                        "export_title": "Audit Trail - Incident INC-2025-10-29-0047",
+                        "export_subtitle": "Emergency Transformer Replacement - Downtown Substation Alpha",
+                        "generated_by": "AEGIS-9 Auditor Agent",
+                        "generated_for": "Operations Management Team",
+                        "export_purpose": "Management review and compliance documentation",
+                        "confidentiality": "Internal Use Only",
+                        "document_version": "1.0",
+                        "export_timestamp": "2025-10-29T15:51:15Z",
+                        "data_sources": ["Audit logs database", "Decision chain tracer", "Evidence vault"],
+                        "retention_notice": "Retain per document retention policy (7 years minimum)"
+                      },
+                      "export_statistics": {
+                        "generation_time_seconds": 8.7,
+                        "data_extraction_time_seconds": 2.1,
+                        "formatting_time_seconds": 5.3,
+                        "signature_time_seconds": 1.3,
+                        "total_processing_time_seconds": 8.7,
+                        "logs_processed": 47,
+                        "pages_generated": 34,
+                        "data_compression_ratio": 0.68
+                      },
+                      "alternative_formats": [
+                        {
+                          "format": "json",
+                          "description": "Structured data export for system integration",
+                          "estimated_size_kb": 312,
+                          "request_url": "/audit/export (with format=json)"
+                        },
+                        {
+                          "format": "csv",
+                          "description": "Tabular export for spreadsheet analysis",
+                          "estimated_size_kb": 89,
+                          "request_url": "/audit/export (with format=csv)"
+                        },
+                        {
+                          "format": "excel",
+                          "description": "Excel workbook with multiple sheets",
+                          "estimated_size_kb": 247,
+                          "request_url": "/audit/export (with format=excel)"
+                        }
+                      ]
+                    }
+                  },
+                  "csv_export_ready": {
+                    "summary": "CSV export ready for download",
+                    "value": {
+                      "export_id": "EXPORT-2025-10-29-0048",
+                      "exported_at": "2025-10-29T15:52:00Z",
+                      "status": "completed",
+                      "export_file": {
+                        "filename": "Audit_Trail_INC-2025-10-29-0047.csv",
+                        "format": "csv",
+                        "file_size_kb": 89,
+                        "download_url": "https://exports.aegis9.example.com/audit/EXPORT-2025-10-29-0048.csv",
+                        "content_type": "text/csv"
+                      },
+                      "export_contents": {
+                        "csv_structure": {
+                          "header_row": "log_entry_id,timestamp,event_type,actor_type,actor_id,actor_name,action,outcome,sop_reference,evidence_count",
+                          "total_rows": 48,
+                          "data_rows": 47,
+                          "delimiter": ",",
+                          "encoding": "UTF-8",
+                          "includes_headers": true
+                        }
+                      },
+                      "verification": {
+                        "checksum": "a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0"
+                      }
+                    }
+                  },
+                  "json_export_ready": {
+                    "summary": "JSON export ready for download",
+                    "value": {
+                      "export_id": "EXPORT-2025-10-29-0049",
+                      "exported_at": "2025-10-29T15:52:30Z",
+                      "status": "completed",
+                      "export_file": {
+                        "filename": "Audit_Trail_INC-2025-10-29-0047.json",
+                        "format": "json",
+                        "file_size_kb": 312,
+                        "download_url": "https://exports.aegis9.example.com/audit/EXPORT-2025-10-29-0049.json",
+                        "content_type": "application/json"
+                      },
+                      "export_contents": {
+                        "json_structure": {
+                          "root_object": "audit_trail_export",
+                          "includes_metadata": true,
+                          "includes_timeline": true,
+                          "includes_decision_chain": true,
+                          "includes_evidence_references": true,
+                          "schema_version": "1.0",
+                          "pretty_printed": true
+                        }
+                      }
+                    }
+                  },
+                  "excel_export_ready": {
+                    "summary": "Excel export ready for download",
+                    "value": {
+                      "export_id": "EXPORT-2025-10-29-0050",
+                      "exported_at": "2025-10-29T15:53:00Z",
+                      "status": "completed",
+                      "export_file": {
+                        "filename": "Audit_Trail_INC-2025-10-29-0047.xlsx",
+                        "format": "excel",
+                        "file_size_kb": 247,
+                        "download_url": "https://exports.aegis9.example.com/audit/EXPORT-2025-10-29-0050.xlsx",
+                        "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                      },
+                      "export_contents": {
+                        "excel_structure": {
+                          "total_sheets": 5,
+                          "sheets": [
+                            {"name": "Summary", "description": "Incident overview and statistics"},
+                            {"name": "Timeline", "description": "Complete event timeline (47 rows)"},
+                            {"name": "Decisions", "description": "Decision chain analysis (12 rows)"},
+                            {"name": "Actors", "description": "Agent and human actor details (9 rows)"},
+                            {"name": "Evidence", "description": "Evidence reference list (3 rows)"}
+                          ],
+                          "includes_formatting": true,
+                          "includes_charts": false,
+                          "includes_formulas": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid export parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExportRequest": {
+        "type": "object",
+        "required": ["export_request_id", "export_target", "export_format"],
+        "properties": {
+          "export_request_id": {"type": "string", "example": "EXPORT-REQ-2025-10-29-0047"},
+          "export_target": {
+            "type": "object",
+            "required": ["target_type", "target_id"],
+            "properties": {
+              "target_type": {"type": "string", "enum": ["incident", "work_order", "time_period", "custom_query"]},
+              "target_id": {"type": "string"},
+              "include_related_work_orders": {"type": "boolean", "default": true}
+            }
+          },
+          "export_format": {
+            "type": "string",
+            "enum": ["pdf", "json", "csv", "excel", "xml"],
+            "description": "Output format for export"
+          },
+          "export_options": {
+            "type": "object",
+            "properties": {
+              "include_timeline": {"type": "boolean", "default": true},
+              "include_decision_chain": {"type": "boolean", "default": true},
+              "include_evidence_list": {"type": "boolean", "default": true},
+              "include_sop_references": {"type": "boolean", "default": true},
+              "include_actor_details": {"type": "boolean", "default": true},
+              "detail_level": {"type": "string", "enum": ["summary", "standard", "comprehensive"], "default": "standard"},
+              "include_digital_signature": {"type": "boolean", "default": true}
+            }
+          },
+          "filters": {
+            "type": "object",
+            "description": "Optional filters for export data",
+            "properties": {
+              "event_types": {"type": "array", "items": {"type": "string"}},
+              "actor_types": {"type": "array", "items": {"type": "string"}},
+              "date_range": {
+                "type": "object",
+                "properties": {
+                  "start_date": {"type": "string", "format": "date-time"},
+                  "end_date": {"type": "string", "format": "date-time"}
+                }
+              }
+            }
+          },
+          "export_metadata": {
+            "type": "object",
+            "properties": {
+              "requested_by": {"type": "string"},
+              "export_purpose": {"type": "string"},
+              "recipient": {"type": "string"}
+            }
+          }
+        }
+      },
+      "ExportResponse": {
+        "type": "object",
+        "required": ["export_id", "exported_at", "status", "export_file"],
+        "properties": {
+          "export_id": {"type": "string"},
+          "export_request_id": {"type": "string"},
+          "exported_at": {"type": "string", "format": "date-time"},
+          "status": {"type": "string", "enum": ["completed", "failed", "processing"]},
+          "export_summary": {
+            "type": "object",
+            "properties": {
+              "target_type": {"type": "string"},
+              "target_id": {"type": "string"},
+              "export_format": {"type": "string"},
+              "total_log_entries": {"type": "integer"},
+              "total_events_exported": {"type": "integer"},
+              "date_range": {"type": "object"},
+              "time_span_hours": {"type": "number"}
+            }
+          },
+          "export_file": {
+            "type": "object",
+            "required": ["filename", "format", "download_url"],
+            "properties": {
+              "filename": {"type": "string"},
+              "format": {"type": "string"},
+              "file_size_bytes": {"type": "integer"},
+              "file_size_kb": {"type": "number"},
+              "file_size_mb": {"type": "number"},
+              "page_count": {"type": "integer"},
+              "download_url": {"type": "string"},
+              "download_expires_at": {"type": "string", "format": "date-time"},
+              "download_token": {"type": "string"},
+              "content_type": {"type": "string"}
+            }
+          },
+          "export_contents": {"type": "object"},
+          "formatting": {"type": "object"},
+          "verification": {
+            "type": "object",
+            "properties": {
+              "checksum_algorithm": {"type": "string"},
+              "checksum": {"type": "string"},
+              "digital_signature_included": {"type": "boolean"},
+              "signature_algorithm": {"type": "string"},
+              "signature": {"type": "string"},
+              "signed_by": {"type": "string"},
+              "signed_at": {"type": "string", "format": "date-time"},
+              "tamper_proof": {"type": "boolean"}
+            }
+          },
+          "metadata": {"type": "object"},
+          "export_statistics": {"type": "object"},
+          "alternative_formats": {"type": "array", "items": {"type": "object"}}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Audit Export", "description": "Export audit trails in multiple formats"}]
+}

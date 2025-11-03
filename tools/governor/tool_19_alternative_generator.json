@@ -1,0 +1,868 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Approval Gate Enforcer",
+    "description": "Evaluates decisions and actions against approval threshold matrix to determine if human oversight is required. Assesses financial impact, customer impact, safety risk, regulatory exposure, and decision novelty against predefined thresholds. Enforces approval gates for high-impact decisions ensuring appropriate human authorization before action execution. Returns gate status (APPROVAL_REQUIRED/NO_APPROVAL_NEEDED), approver identification, urgency level, and detailed justification. Used by AEGIS-9 Governor agent for human-in-the-loop governance.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/approval/evaluate": {
+      "post": {
+        "summary": "Evaluate approval gate",
+        "description": "Evaluates decision against multi-dimensional approval threshold matrix. Analyzes financial impact, customer impact, safety risk, regulatory exposure, and decision precedent to determine if human approval is required. Returns approval gate status with approver details, timeline, and comprehensive justification.",
+        "operationId": "evaluate_approval_gate",
+        "tags": ["Approval Gate"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalGateRequest"
+              },
+              "examples": {
+                "transformer_replacement_gate": {
+                  "summary": "Approval gate for transformer replacement",
+                  "value": {
+                    "evaluation_id": "GATE-2025-10-29-0047",
+                    "decision_id": "DEC-2025-10-29-0047",
+                    "incident_id": "INC-2025-10-29-0047",
+                    "requesting_agent": "planner_003",
+                    "timestamp": "2025-10-29T01:05:47Z",
+                    "decision_summary": {
+                      "decision_title": "Approve Complete Transformer Replacement",
+                      "decision_type": "capital_expenditure",
+                      "decision_description": "Replace failed 500 kVA transformer at Downtown Substation Alpha with new unit. Total cost $104K, 10-hour restoration timeline.",
+                      "urgency": "critical",
+                      "proposed_by": "planner_003",
+                      "decision_confidence": 0.94
+                    },
+                    "impact_assessment": {
+                      "financial_impact": {
+                        "total_cost_usd": 104000,
+                        "cost_category": "capital_expenditure",
+                        "budget_available": true,
+                        "budget_remaining_after_action": 296000,
+                        "cost_breakdown": {
+                          "equipment": 82000,
+                          "labor": 12800,
+                          "equipment_rental": 3500,
+                          "disposal": 5700
+                        },
+                        "roi_expected": false,
+                        "cost_avoidance_usd": 0,
+                        "economic_benefit_usd": 0
+                      },
+                      "customer_impact": {
+                        "customers_currently_affected": 8547,
+                        "customers_potentially_affected": 8547,
+                        "critical_facilities_affected": 2,
+                        "critical_facilities": ["Memorial Hospital", "City Data Center"],
+                        "vulnerable_populations": 47,
+                        "estimated_outage_duration_hours": 10,
+                        "service_reliability_impact": "high",
+                        "customer_complaints_anticipated": "moderate"
+                      },
+                      "safety_impact": {
+                        "public_safety_risk": "low",
+                        "worker_safety_risk": "moderate",
+                        "environmental_hazard": "moderate",
+                        "hazards_present": ["electrical_hazard", "oil_spill", "heavy_equipment_operation"],
+                        "mitigation_measures_in_place": true,
+                        "safety_certification_required": true,
+                        "injury_potential": "low_with_proper_procedures"
+                      },
+                      "regulatory_impact": {
+                        "regulatory_notifications_required": true,
+                        "regulatory_agencies": ["EPA", "State PUC", "NERC"],
+                        "compliance_risk": "low",
+                        "potential_violations": [],
+                        "regulatory_exposure_usd": 0,
+                        "permit_requirements": ["EPA oil disposal notification"]
+                      },
+                      "operational_impact": {
+                        "service_interruption_severity": "major",
+                        "system_reliability_change": "improved",
+                        "capacity_change": "maintained",
+                        "operational_efficiency_change": "improved",
+                        "maintenance_burden_change": "reduced"
+                      }
+                    },
+                    "decision_characteristics": {
+                      "decision_novelty": "routine",
+                      "precedent_exists": true,
+                      "similar_decisions_count": 147,
+                      "decision_complexity": "moderate",
+                      "reversibility": "irreversible",
+                      "time_sensitivity": "urgent",
+                      "ai_confidence": 0.94,
+                      "consensus_among_agents": true
+                    },
+                    "context": {
+                      "time_of_day": "night",
+                      "day_of_week": "wednesday",
+                      "emergency_declared": false,
+                      "incident_priority": "critical",
+                      "response_phase": "planning"
+                    }
+                  }
+                },
+                "routine_maintenance_gate": {
+                  "summary": "Approval gate for routine maintenance",
+                  "value": {
+                    "evaluation_id": "GATE-2025-10-29-0050",
+                    "decision_id": "DEC-2025-10-29-0050",
+                    "requesting_agent": "planner_003",
+                    "decision_summary": {
+                      "decision_title": "Schedule Routine Transformer Inspection",
+                      "decision_type": "scheduled_maintenance",
+                      "urgency": "low"
+                    },
+                    "impact_assessment": {
+                      "financial_impact": {
+                        "total_cost_usd": 2500
+                      },
+                      "customer_impact": {
+                        "customers_currently_affected": 0,
+                        "customers_potentially_affected": 0
+                      },
+                      "safety_impact": {
+                        "public_safety_risk": "none",
+                        "worker_safety_risk": "low"
+                      }
+                    },
+                    "decision_characteristics": {
+                      "decision_novelty": "routine",
+                      "precedent_exists": true
+                    }
+                  }
+                },
+                "novel_decision_gate": {
+                  "summary": "Approval gate for novel high-risk decision",
+                  "value": {
+                    "evaluation_id": "GATE-2025-10-29-0051",
+                    "decision_id": "DEC-2025-10-29-0051",
+                    "requesting_agent": "planner_003",
+                    "decision_summary": {
+                      "decision_title": "Deploy Experimental Repair Technique",
+                      "decision_type": "non_standard_procedure",
+                      "urgency": "high"
+                    },
+                    "impact_assessment": {
+                      "financial_impact": {
+                        "total_cost_usd": 35000
+                      },
+                      "customer_impact": {
+                        "customers_currently_affected": 4200,
+                        "critical_facilities_affected": 1
+                      },
+                      "safety_impact": {
+                        "public_safety_risk": "moderate",
+                        "worker_safety_risk": "high"
+                      }
+                    },
+                    "decision_characteristics": {
+                      "decision_novelty": "novel",
+                      "precedent_exists": false,
+                      "similar_decisions_count": 0,
+                      "decision_complexity": "high"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approval gate evaluation completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalGateResponse"
+                },
+                "examples": {
+                  "approval_required": {
+                    "summary": "Approval gate triggered - requires authorization",
+                    "value": {
+                      "evaluation_id": "GATE-2025-10-29-0047",
+                      "evaluated_at": "2025-10-29T01:52:15.234Z",
+                      "decision_id": "DEC-2025-10-29-0047",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "gate_status": "APPROVAL_REQUIRED",
+                      "approval_required": true,
+                      "can_proceed_without_approval": false,
+                      "gate_trigger_summary": "Financial threshold exceeded ($104K > $100K limit). Capital expenditure requires Operations Manager approval.",
+                      "threshold_analysis": {
+                        "thresholds_evaluated": 8,
+                        "thresholds_triggered": 1,
+                        "thresholds_passed": 7,
+                        "trigger_details": [
+                          {
+                            "threshold_id": "THR-FIN-001",
+                            "threshold_name": "Capital Expenditure Authorization Limit",
+                            "category": "financial",
+                            "threshold_value": 100000,
+                            "actual_value": 104000,
+                            "threshold_exceeded": true,
+                            "excess_amount": 4000,
+                            "excess_percentage": 4,
+                            "severity": "moderate",
+                            "triggers_approval": true,
+                            "approval_level": "operations_manager",
+                            "justification": "Total cost of $104,000 exceeds the $100,000 capital expenditure threshold requiring Operations Manager approval per delegation of authority matrix.",
+                            "policy_reference": "Delegation of Authority - Section 3.2: Capital Equipment"
+                          }
+                        ],
+                        "passed_thresholds": [
+                          {
+                            "threshold_id": "THR-CUST-001",
+                            "threshold_name": "Critical Customer Impact",
+                            "category": "customer_impact",
+                            "threshold_value": 10000,
+                            "actual_value": 8547,
+                            "threshold_exceeded": false,
+                            "justification": "8,547 customers affected is below the 10,000 threshold requiring executive approval."
+                          },
+                          {
+                            "threshold_id": "THR-SAF-001",
+                            "threshold_name": "High-Risk Safety Operations",
+                            "category": "safety",
+                            "threshold_value": "high_risk",
+                            "actual_value": "moderate_risk",
+                            "threshold_exceeded": false,
+                            "justification": "Safety risk classified as moderate with proper mitigation measures. Does not require additional safety approval."
+                          },
+                          {
+                            "threshold_id": "THR-REG-001",
+                            "threshold_name": "Major Regulatory Exposure",
+                            "category": "regulatory",
+                            "threshold_value": 50000,
+                            "actual_value": 0,
+                            "threshold_exceeded": false,
+                            "justification": "No regulatory violations or exposure anticipated. Standard compliance notifications sufficient."
+                          },
+                          {
+                            "threshold_id": "THR-NOV-001",
+                            "threshold_name": "Novel Decision Requiring Technical Review",
+                            "category": "decision_novelty",
+                            "threshold_value": "novel",
+                            "actual_value": "routine",
+                            "threshold_exceeded": false,
+                            "justification": "Routine decision with 147 similar historical precedents. No technical review required."
+                          }
+                        ]
+                      },
+                      "approval_requirements": {
+                        "total_approvals_required": 1,
+                        "approval_chain": [
+                          {
+                            "approval_level": 1,
+                            "approver_role": "Operations Manager",
+                            "approver_name": "Sarah Chen",
+                            "approver_title": "Operations Manager - Distribution",
+                            "approver_contact": {
+                              "email": "sarah.chen@utility.example.com",
+                              "phone": "+1-555-0100",
+                              "emergency_line": "+1-555-0199"
+                            },
+                            "approval_authority": "$0 - $250,000 capital expenditures",
+                            "approval_method": "Digital signature via incident management system",
+                            "approval_urgency": "standard",
+                            "estimated_response_time_minutes": 30,
+                            "business_hours_only": false,
+                            "on_call_available": true,
+                            "delegation_allowed": true,
+                            "delegates": [
+                              {
+                                "name": "Michael Rodriguez",
+                                "role": "Assistant Operations Manager",
+                                "authority": "Up to $150K in Sarah's absence"
+                              }
+                            ],
+                            "escalation_if_unavailable": {
+                              "escalate_to": "VP Operations",
+                              "escalation_threshold_minutes": 60
+                            }
+                          }
+                        ],
+                        "parallel_approvals": false,
+                        "sequential_approvals": true
+                      },
+                      "approval_documentation": {
+                        "required_documents": [
+                          "Cost-benefit analysis comparing repair vs. replacement",
+                          "Detailed cost breakdown by category",
+                          "Risk assessment if action not taken",
+                          "Impact on capital budget for fiscal year",
+                          "Historical comparison to similar projects"
+                        ],
+                        "supporting_documents_available": [
+                          "Equipment diagnostic report DIAG-2025-10-29-0047",
+                          "Historical incident analysis (147 similar cases)",
+                          "Vendor quote for replacement transformer",
+                          "SOP-TR-001 repair vs. replacement decision tree"
+                        ],
+                        "template_available": true,
+                        "template_url": "https://forms.aegis9.local/capital-approval-request"
+                      },
+                      "emergency_override": {
+                        "override_available": true,
+                        "override_conditions": "Immediate life safety threat or critical infrastructure failure with no alternative",
+                        "override_authority": "Incident Commander or On-Call Executive",
+                        "override_procedure": "Verbal approval with documented follow-up within 2 hours",
+                        "post_override_review_required": true,
+                        "override_documentation": "Complete standard approval request retrospectively within 24 hours",
+                        "applicable_to_this_decision": false,
+                        "rationale": "While critical, hospital and data center have adequate backup power (24-48 hours). Time exists for standard approval process."
+                      },
+                      "timeline_impact": {
+                        "approval_delay_estimate_minutes": 30,
+                        "critical_deadline": "2025-10-29T12:00:00Z",
+                        "time_available_hours": 10.13,
+                        "approval_fits_timeline": true,
+                        "timeline_risk": "low",
+                        "recommendation": "Proceed with standard approval process. Adequate time available before critical facility backup power expiration."
+                      },
+                      "decision_recommendation": {
+                        "recommendation": "OBTAIN_APPROVAL_THEN_PROCEED",
+                        "confidence": 0.96,
+                        "rationale": "Single approval required for financial threshold. All other thresholds passed. Decision is sound and well-documented. Standard approval process appropriate.",
+                        "urgency_assessment": "Important but not immediate. 30-minute approval delay acceptable given 10+ hour timeline.",
+                        "risk_of_delay": "low",
+                        "alternative_actions": [
+                          "Request emergency override (not recommended - conditions not met)",
+                          "Reduce scope to stay under threshold (not recommended - incomplete solution)",
+                          "Proceed without approval (not permitted - compliance violation)"
+                        ]
+                      },
+                      "justification": {
+                        "primary_reason": "Capital expenditure of $104,000 exceeds Operations Manager approval threshold of $100,000",
+                        "secondary_reasons": [],
+                        "threshold_philosophy": "Financial thresholds ensure appropriate oversight for significant capital commitments. $100K threshold balances operational efficiency with fiscal responsibility.",
+                        "risk_mitigation": "Approval process prevents unauthorized capital expenditures while allowing emergency overrides for true emergencies.",
+                        "precedent": "Standard practice. 127 similar approvals granted in past 12 months with average 23-minute processing time."
+                      },
+                      "approval_process_guide": {
+                        "step_1": "Complete capital approval request form at https://forms.aegis9.local/capital-approval-request",
+                        "step_2": "Attach required documentation (cost breakdown, alternatives analysis, risk assessment)",
+                        "step_3": "Submit via incident management system to Operations Manager",
+                        "step_4": "Monitor approval status in real-time dashboard",
+                        "step_5": "Upon approval, proceed with action execution",
+                        "step_6": "If not approved, implement approved alternative or escalate",
+                        "estimated_total_time": "30-45 minutes",
+                        "help_available": "Contact Approval Desk at x5500 for assistance"
+                      },
+                      "audit_trail": {
+                        "evaluated_by": "governor_001",
+                        "evaluation_timestamp": "2025-10-29T01:52:15.234Z",
+                        "evaluation_duration_ms": 178,
+                        "thresholds_version": "v4.3",
+                        "approval_matrix_version": "2024-Q4",
+                        "last_matrix_update": "2024-10-01"
+                      }
+                    }
+                  },
+                  "no_approval_needed": {
+                    "summary": "No approval gate triggered - can proceed",
+                    "value": {
+                      "evaluation_id": "GATE-2025-10-29-0050",
+                      "evaluated_at": "2025-10-29T01:52:20Z",
+                      "gate_status": "NO_APPROVAL_NEEDED",
+                      "approval_required": false,
+                      "can_proceed_without_approval": true,
+                      "gate_trigger_summary": "No approval thresholds exceeded. Decision within delegated authority. Proceed with execution.",
+                      "threshold_analysis": {
+                        "thresholds_evaluated": 8,
+                        "thresholds_triggered": 0,
+                        "thresholds_passed": 8
+                      },
+                      "approval_requirements": {
+                        "total_approvals_required": 0
+                      },
+                      "decision_recommendation": {
+                        "recommendation": "PROCEED_WITHOUT_APPROVAL",
+                        "confidence": 1.0,
+                        "rationale": "All thresholds passed. Decision well within delegated authority. No approval required."
+                      }
+                    }
+                  },
+                  "multiple_approvals_required": {
+                    "summary": "Multiple approval gates triggered",
+                    "value": {
+                      "evaluation_id": "GATE-2025-10-29-0051",
+                      "evaluated_at": "2025-10-29T01:52:25Z",
+                      "gate_status": "APPROVAL_REQUIRED",
+                      "approval_required": true,
+                      "can_proceed_without_approval": false,
+                      "gate_trigger_summary": "Multiple thresholds exceeded: Novel decision without precedent, high worker safety risk. Requires Technical Director and Safety Officer approval.",
+                      "threshold_analysis": {
+                        "thresholds_evaluated": 8,
+                        "thresholds_triggered": 2,
+                        "trigger_details": [
+                          {
+                            "threshold_id": "THR-NOV-001",
+                            "threshold_name": "Novel Decision Requiring Technical Review",
+                            "category": "decision_novelty",
+                            "threshold_exceeded": true,
+                            "justification": "No historical precedent for proposed experimental repair technique. Requires Technical Director review and approval.",
+                            "triggers_approval": true,
+                            "approval_level": "technical_director"
+                          },
+                          {
+                            "threshold_id": "THR-SAF-002",
+                            "threshold_name": "High Worker Safety Risk",
+                            "category": "safety",
+                            "threshold_exceeded": true,
+                            "justification": "High worker safety risk classification requires Safety Officer review and approval.",
+                            "triggers_approval": true,
+                            "approval_level": "safety_officer"
+                          }
+                        ]
+                      },
+                      "approval_requirements": {
+                        "total_approvals_required": 2,
+                        "approval_chain": [
+                          {
+                            "approval_level": 1,
+                            "approver_role": "Technical Director",
+                            "approver_name": "Dr. James Wilson"
+                          },
+                          {
+                            "approval_level": 2,
+                            "approver_role": "Safety Officer",
+                            "approver_name": "Lisa Martinez"
+                          }
+                        ],
+                        "parallel_approvals": true,
+                        "sequential_approvals": false
+                      },
+                      "emergency_override": {
+                        "override_available": false,
+                        "rationale": "Novel decisions and high safety risks cannot be overridden without proper technical and safety review."
+                      },
+                      "decision_recommendation": {
+                        "recommendation": "OBTAIN_APPROVALS_THEN_PROCEED",
+                        "confidence": 0.85,
+                        "rationale": "Novel decision and high safety risk require expert review. Both approvals mandatory before proceeding."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient data for evaluation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_impact": {
+                    "summary": "Missing impact assessment data",
+                    "value": {
+                      "error": "InsufficientDataError",
+                      "message": "Insufficient data for approval gate evaluation",
+                      "details": "Missing required field: impact_assessment.financial_impact. Cannot evaluate financial thresholds without cost information.",
+                      "timestamp": "2025-10-29T01:52:30Z",
+                      "request_id": "req_err_gate_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/approval/thresholds": {
+      "get": {
+        "summary": "Get approval thresholds",
+        "description": "Returns current approval threshold matrix including financial limits, customer impact thresholds, safety criteria, and delegation of authority.",
+        "operationId": "get_thresholds",
+        "tags": ["Approval Configuration"],
+        "responses": {
+          "200": {
+            "description": "Thresholds retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThresholdMatrixResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApprovalGateRequest": {
+        "type": "object",
+        "required": ["evaluation_id", "decision_id", "requesting_agent", "decision_summary", "impact_assessment"],
+        "properties": {
+          "evaluation_id": {
+            "type": "string",
+            "example": "GATE-2025-10-29-0047"
+          },
+          "decision_id": {
+            "type": "string",
+            "example": "DEC-2025-10-29-0047"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-29-0047"
+          },
+          "requesting_agent": {
+            "type": "string",
+            "example": "planner_003"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decision_summary": {
+            "type": "object",
+            "required": ["decision_title", "decision_type"],
+            "properties": {
+              "decision_title": {"type": "string"},
+              "decision_type": {"type": "string"},
+              "decision_description": {"type": "string"},
+              "urgency": {"type": "string"},
+              "proposed_by": {"type": "string"},
+              "decision_confidence": {"type": "number", "format": "float"}
+            }
+          },
+          "impact_assessment": {
+            "type": "object",
+            "description": "Multi-dimensional impact assessment",
+            "properties": {
+              "financial_impact": {
+                "type": "object",
+                "properties": {
+                  "total_cost_usd": {"type": "number"},
+                  "cost_category": {"type": "string"},
+                  "budget_available": {"type": "boolean"}
+                }
+              },
+              "customer_impact": {
+                "type": "object",
+                "properties": {
+                  "customers_currently_affected": {"type": "integer"},
+                  "customers_potentially_affected": {"type": "integer"},
+                  "critical_facilities_affected": {"type": "integer"}
+                }
+              },
+              "safety_impact": {
+                "type": "object",
+                "properties": {
+                  "public_safety_risk": {"type": "string"},
+                  "worker_safety_risk": {"type": "string"},
+                  "environmental_hazard": {"type": "string"}
+                }
+              },
+              "regulatory_impact": {
+                "type": "object",
+                "properties": {
+                  "regulatory_notifications_required": {"type": "boolean"},
+                  "compliance_risk": {"type": "string"}
+                }
+              },
+              "operational_impact": {"type": "object"}
+            }
+          },
+          "decision_characteristics": {
+            "type": "object",
+            "properties": {
+              "decision_novelty": {"type": "string"},
+              "precedent_exists": {"type": "boolean"},
+              "similar_decisions_count": {"type": "integer"},
+              "decision_complexity": {"type": "string"},
+              "reversibility": {"type": "string"},
+              "time_sensitivity": {"type": "string"},
+              "ai_confidence": {"type": "number", "format": "float"}
+            }
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "time_of_day": {"type": "string"},
+              "emergency_declared": {"type": "boolean"},
+              "incident_priority": {"type": "string"}
+            }
+          }
+        }
+      },
+      "ApprovalGateResponse": {
+        "type": "object",
+        "required": ["evaluation_id", "evaluated_at", "gate_status", "approval_required"],
+        "properties": {
+          "evaluation_id": {"type": "string"},
+          "evaluated_at": {"type": "string", "format": "date-time"},
+          "decision_id": {"type": "string"},
+          "incident_id": {"type": "string"},
+          "gate_status": {
+            "type": "string",
+            "enum": ["APPROVAL_REQUIRED", "NO_APPROVAL_NEEDED"],
+            "description": "Whether approval gate is triggered"
+          },
+          "approval_required": {
+            "type": "boolean",
+            "description": "True if human approval required, false if can proceed"
+          },
+          "can_proceed_without_approval": {
+            "type": "boolean"
+          },
+          "gate_trigger_summary": {
+            "type": "string",
+            "description": "Brief explanation of gate status"
+          },
+          "threshold_analysis": {
+            "type": "object",
+            "properties": {
+              "thresholds_evaluated": {"type": "integer"},
+              "thresholds_triggered": {"type": "integer"},
+              "thresholds_passed": {"type": "integer"},
+              "trigger_details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "threshold_id": {"type": "string"},
+                    "threshold_name": {"type": "string"},
+                    "category": {"type": "string"},
+                    "threshold_value": {},
+                    "actual_value": {},
+                    "threshold_exceeded": {"type": "boolean"},
+                    "triggers_approval": {"type": "boolean"},
+                    "approval_level": {"type": "string"},
+                    "justification": {"type": "string"}
+                  }
+                }
+              },
+              "passed_thresholds": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "approval_requirements": {
+            "type": "object",
+            "properties": {
+              "total_approvals_required": {"type": "integer"},
+              "approval_chain": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "approval_level": {"type": "integer"},
+                    "approver_role": {"type": "string"},
+                    "approver_name": {"type": "string"},
+                    "approver_title": {"type": "string"},
+                    "approver_contact": {"type": "object"},
+                    "approval_authority": {"type": "string"},
+                    "approval_method": {"type": "string"},
+                    "estimated_response_time_minutes": {"type": "integer"}
+                  }
+                }
+              },
+              "parallel_approvals": {"type": "boolean"},
+              "sequential_approvals": {"type": "boolean"}
+            }
+          },
+          "approval_documentation": {
+            "type": "object",
+            "properties": {
+              "required_documents": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "supporting_documents_available": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "template_available": {"type": "boolean"},
+              "template_url": {"type": "string"}
+            }
+          },
+          "emergency_override": {
+            "type": "object",
+            "properties": {
+              "override_available": {"type": "boolean"},
+              "override_conditions": {"type": "string"},
+              "override_authority": {"type": "string"},
+              "override_procedure": {"type": "string"},
+              "applicable_to_this_decision": {"type": "boolean"},
+              "rationale": {"type": "string"}
+            }
+          },
+          "timeline_impact": {
+            "type": "object",
+            "properties": {
+              "approval_delay_estimate_minutes": {"type": "integer"},
+              "critical_deadline": {"type": "string", "format": "date-time"},
+              "approval_fits_timeline": {"type": "boolean"},
+              "timeline_risk": {"type": "string"}
+            }
+          },
+          "decision_recommendation": {
+            "type": "object",
+            "properties": {
+              "recommendation": {
+                "type": "string",
+                "enum": ["PROCEED_WITHOUT_APPROVAL", "OBTAIN_APPROVAL_THEN_PROCEED", "OBTAIN_APPROVALS_THEN_PROCEED", "EMERGENCY_OVERRIDE_RECOMMENDED"]
+              },
+              "confidence": {"type": "number", "format": "float"},
+              "rationale": {"type": "string"},
+              "urgency_assessment": {"type": "string"}
+            }
+          },
+          "justification": {
+            "type": "object",
+            "properties": {
+              "primary_reason": {"type": "string"},
+              "secondary_reasons": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "threshold_philosophy": {"type": "string"},
+              "precedent": {"type": "string"}
+            }
+          },
+          "approval_process_guide": {
+            "type": "object",
+            "description": "Step-by-step guide for obtaining approval",
+            "additionalProperties": {"type": "string"}
+          },
+          "audit_trail": {
+            "type": "object",
+            "properties": {
+              "evaluated_by": {"type": "string"},
+              "evaluation_timestamp": {"type": "string", "format": "date-time"},
+              "evaluation_duration_ms": {"type": "integer"},
+              "thresholds_version": {"type": "string"}
+            }
+          }
+        }
+      },
+      "ThresholdMatrixResponse": {
+        "type": "object",
+        "required": ["matrix_version", "effective_date", "thresholds"],
+        "properties": {
+          "matrix_version": {"type": "string"},
+          "effective_date": {"type": "string", "format": "date"},
+          "last_updated": {"type": "string", "format": "date"},
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "threshold_id": {"type": "string"},
+                "threshold_name": {"type": "string"},
+                "category": {"type": "string"},
+                "threshold_value": {},
+                "approval_level": {"type": "string"},
+                "description": {"type": "string"}
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Approval Gate",
+      "description": "Evaluate decisions against approval thresholds"
+    },
+    {
+      "name": "Approval Configuration",
+      "description": "Query approval threshold matrix"
+    }
+  ]
+}

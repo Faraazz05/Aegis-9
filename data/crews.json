@@ -1,0 +1,1703 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Aegis-9 Crew Roster Database",
+    "description": "Comprehensive crew roster for emergency response operations including certifications, availability, equipment, and real-time status tracking. Used by Scheduler Agent for crew assignment optimization.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Aegis-9 Operations Center",
+      "email": "operations@aegis9.org"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Local Flask backend API server"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Crew": {
+        "type": "object",
+        "required": [
+          "crew_id",
+          "crew_name",
+          "crew_chief",
+          "members",
+          "certifications",
+          "status",
+          "location"
+        ],
+        "properties": {
+          "crew_id": {
+            "type": "string",
+            "description": "Unique identifier for the crew",
+            "example": "TEAM-ALPHA"
+          },
+          "crew_name": {
+            "type": "string",
+            "description": "Human-readable crew designation",
+            "example": "Field Team Alpha"
+          },
+          "crew_chief": {
+            "$ref": "#/components/schemas/CrewMember"
+          },
+          "members": {
+            "type": "array",
+            "description": "List of crew members excluding chief",
+            "items": {
+              "$ref": "#/components/schemas/CrewMember"
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "certifications": {
+            "type": "array",
+            "description": "Certifications held by crew members",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ElectricianLicense",
+                "MVQualified",
+                "HVQualified",
+                "ConfinedSpace",
+                "FallProtection",
+                "HotWorkPermit",
+                "HazmatAwareness",
+                "CraneOperations",
+                "UndergroundCable",
+                "ArcFlashCertified",
+                "OSHACertified",
+                "FirstAidCPR"
+              ]
+            }
+          },
+          "specialized_training": {
+            "type": "array",
+            "description": "Additional specialized training completed",
+            "items": {
+              "type": "string"
+            }
+          },
+          "experience_level": {
+            "type": "string",
+            "description": "Overall crew experience rating",
+            "enum": ["Low", "Medium", "High", "Expert"],
+            "example": "High"
+          },
+          "years_experience": {
+            "type": "number",
+            "description": "Average years of field experience",
+            "minimum": 0,
+            "example": 5.5
+          },
+          "status": {
+            "type": "string",
+            "description": "Current operational status",
+            "enum": [
+              "Available",
+              "Assigned",
+              "OnJob",
+              "InTransit",
+              "OffShift",
+              "OnCall",
+              "Unavailable"
+            ],
+            "example": "Available"
+          },
+          "current_assignment": {
+            "type": "object",
+            "description": "Current work order assignment if status is Assigned/OnJob",
+            "properties": {
+              "work_order_id": {
+                "type": "string",
+                "example": "WO-EMER-1001"
+              },
+              "start_time": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2025-10-29T13:30:00Z"
+              },
+              "estimated_completion": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2025-10-29T15:45:00Z"
+              },
+              "location": {
+                "type": "string",
+                "example": "Substation B"
+              }
+            }
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "radio_channel": {
+                "type": "string",
+                "example": "Channel 3"
+              },
+              "mobile": {
+                "type": "string",
+                "pattern": "^[0-9]{3}-[0-9]{4}$",
+                "example": "555-0101"
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "example": "chief.johnson@aegis9.org"
+              }
+            }
+          },
+          "equipment_assigned": {
+            "type": "array",
+            "description": "Equipment currently assigned to this crew",
+            "items": {
+              "type": "string"
+            },
+            "example": ["LOTO-KIT-05", "VOLTAGE-DET-08"]
+          },
+          "shift_info": {
+            "type": "object",
+            "properties": {
+              "current_shift_start": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2025-10-29T06:00:00Z"
+              },
+              "current_shift_end": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2025-10-29T18:00:00Z"
+              },
+              "hours_worked_today": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 16,
+                "example": 8.5
+              },
+              "last_shift_end": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2025-10-28T18:00:00Z"
+              },
+              "rest_period_compliant": {
+                "type": "boolean",
+                "description": "Has crew met 8-hour minimum rest period per APPA guidelines",
+                "example": true
+              }
+            }
+          },
+          "vehicle": {
+            "type": "object",
+            "properties": {
+              "vehicle_id": {
+                "type": "string",
+                "example": "TRUCK-101"
+              },
+              "vehicle_type": {
+                "type": "string",
+                "example": "Bucket Truck"
+              },
+              "license_plate": {
+                "type": "string",
+                "example": "UT-5729"
+              },
+              "gps_enabled": {
+                "type": "boolean",
+                "example": true
+              }
+            }
+          },
+          "performance_metrics": {
+            "type": "object",
+            "properties": {
+              "jobs_completed_today": {
+                "type": "integer",
+                "minimum": 0,
+                "example": 3
+              },
+              "jobs_completed_month": {
+                "type": "integer",
+                "minimum": 0,
+                "example": 47
+              },
+              "average_completion_time_variance": {
+                "type": "number",
+                "description": "Percentage variance from estimated duration (negative = faster than estimate)",
+                "example": -5.2
+              },
+              "sla_compliance_rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of jobs completed within SLA deadline",
+                "example": 98.5
+              },
+              "safety_incidents": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Number of safety incidents in past 12 months",
+                "example": 0
+              }
+            }
+          },
+          "availability_calendar": {
+            "type": "array",
+            "description": "Upcoming availability windows",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "example": "2025-10-29"
+                },
+                "available_from": {
+                  "type": "string",
+                  "format": "time",
+                  "example": "06:00:00"
+                },
+                "available_until": {
+                  "type": "string",
+                  "format": "time",
+                  "example": "18:00:00"
+                },
+                "notes": {
+                  "type": "string",
+                  "example": "Available for emergency calls after 18:00"
+                }
+              }
+            }
+          },
+          "supervisor": {
+            "type": "string",
+            "description": "Assigned supervisor ID",
+            "example": "SUPERVISOR-01"
+          },
+          "home_base": {
+            "type": "string",
+            "description": "Primary reporting location",
+            "example": "Operations Center - North District"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-15T08:00:00Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T01:00:00Z"
+          }
+        }
+      },
+      "CrewMember": {
+        "type": "object",
+        "required": ["name", "badge_id", "role"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Johnson"
+          },
+          "badge_id": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$",
+            "example": "1247"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "CrewChief",
+              "Electrician",
+              "Lineworker",
+              "Engineer",
+              "Technician",
+              "Apprentice"
+            ],
+            "example": "CrewChief"
+          },
+          "certifications": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["ElectricianLicense", "MVQualified", "FallProtection"]
+          },
+          "license_number": {
+            "type": "string",
+            "description": "Professional license number if applicable",
+            "example": "EL-47829"
+          },
+          "mobile": {
+            "type": "string",
+            "pattern": "^[0-9]{3}-[0-9]{4}$",
+            "example": "555-0101"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "johnson@aegis9.org"
+          }
+        }
+      },
+      "Location": {
+        "type": "object",
+        "required": ["coordinates", "address"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "Substation",
+              "FieldSite",
+              "OperationsCenter",
+              "EquipmentYard",
+              "InTransit"
+            ],
+            "example": "Substation"
+          },
+          "name": {
+            "type": "string",
+            "example": "Substation B"
+          },
+          "address": {
+            "type": "string",
+            "example": "450 Industrial Pkwy, District 5"
+          },
+          "coordinates": {
+            "type": "object",
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90,
+                "example": 40.7128
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180,
+                "example": -74.0060
+              }
+            },
+            "required": ["latitude", "longitude"]
+          },
+          "grid_coordinates": {
+            "type": "string",
+            "description": "Local grid reference system",
+            "example": "G5-N42"
+          },
+          "travel_time_to_sites": {
+            "type": "object",
+            "description": "Estimated travel times to key locations (in minutes)",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "example": {
+              "SubstationA": 12,
+              "SubstationB": 8,
+              "SubstationC": 15,
+              "EquipmentYard": 5
+            }
+          }
+        }
+      }
+    }
+  },
+  "crews": [
+    {
+      "crew_id": "TEAM-ALPHA",
+      "crew_name": "Field Team Alpha",
+      "crew_chief": {
+        "name": "Johnson",
+        "badge_id": "1247",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "MVQualified",
+          "HVQualified",
+          "ConfinedSpace",
+          "FallProtection",
+          "OSHACertified",
+          "FirstAidCPR"
+        ],
+        "license_number": "CC-89234",
+        "mobile": "555-0101",
+        "email": "chief.johnson@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Rodriguez",
+          "badge_id": "1305",
+          "role": "Electrician",
+          "certifications": [
+            "ElectricianLicense",
+            "MVQualified",
+            "ArcFlashCertified",
+            "HotWorkPermit"
+          ],
+          "license_number": "EL-47829",
+          "mobile": "555-0102",
+          "email": "rodriguez@aegis9.org"
+        },
+        {
+          "name": "Chen",
+          "badge_id": "1422",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "ConfinedSpace", "FallProtection"],
+          "license_number": "MV-8392",
+          "mobile": "555-0103",
+          "email": "chen@aegis9.org"
+        },
+        {
+          "name": "Patel",
+          "badge_id": "1501",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "FallProtection", "FirstAidCPR"],
+          "license_number": "MV-8847",
+          "mobile": "555-0104",
+          "email": "patel@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "MVQualified",
+        "HVQualified",
+        "ConfinedSpace",
+        "FallProtection",
+        "HotWorkPermit",
+        "ArcFlashCertified",
+        "OSHACertified",
+        "FirstAidCPR"
+      ],
+      "specialized_training": [
+        "High Voltage Switching Procedures",
+        "Thermal Imaging Analysis",
+        "Emergency Response Protocols"
+      ],
+      "experience_level": "High",
+      "years_experience": 7.5,
+      "status": "Available",
+      "current_assignment": null,
+      "location": {
+        "type": "Substation",
+        "name": "Substation B",
+        "address": "450 Industrial Pkwy, District 5",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.0060
+        },
+        "grid_coordinates": "G5-N42",
+        "travel_time_to_sites": {
+          "SubstationA": 12,
+          "SubstationB": 8,
+          "SubstationC": 15,
+          "SubstationD": 22,
+          "EquipmentYard": 5,
+          "OperationsCenter": 10
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 3",
+        "mobile": "555-0101",
+        "email": "chief.johnson@aegis9.org"
+      },
+      "equipment_assigned": ["LOTO-KIT-05", "VOLTAGE-DET-08"],
+      "shift_info": {
+        "current_shift_start": "2025-10-29T06:00:00Z",
+        "current_shift_end": "2025-10-29T18:00:00Z",
+        "hours_worked_today": 8.0,
+        "last_shift_end": "2025-10-28T18:00:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-101",
+        "vehicle_type": "Bucket Truck",
+        "license_plate": "UT-5729",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 3,
+        "jobs_completed_month": 47,
+        "average_completion_time_variance": -5.2,
+        "sla_compliance_rate": 98.5,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-01",
+      "home_base": "Operations Center - North District",
+      "created_at": "2024-01-15T08:00:00Z",
+      "updated_at": "2025-10-29T01:00:00Z"
+    },
+    {
+      "crew_id": "TEAM-BETA",
+      "crew_name": "Field Team Beta",
+      "crew_chief": {
+        "name": "Williams",
+        "badge_id": "1156",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "HVQualified",
+          "ConfinedSpace",
+          "OSHACertified"
+        ],
+        "license_number": "CC-82456",
+        "mobile": "555-0201",
+        "email": "chief.williams@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Martinez",
+          "badge_id": "1289",
+          "role": "Electrician",
+          "certifications": [
+            "ElectricianLicense",
+            "HVQualified",
+            "HazmatAwareness",
+            "ArcFlashCertified"
+          ],
+          "license_number": "EL-52103",
+          "mobile": "555-0202",
+          "email": "martinez@aegis9.org"
+        },
+        {
+          "name": "OBrien",
+          "badge_id": "1334",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "HotWorkPermit", "FallProtection"],
+          "license_number": "MV-7561",
+          "mobile": "555-0203",
+          "email": "obrien@aegis9.org"
+        },
+        {
+          "name": "Singh",
+          "badge_id": "1478",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "ConfinedSpace", "FirstAidCPR"],
+          "license_number": "MV-8129",
+          "mobile": "555-0204",
+          "email": "singh@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "HVQualified",
+        "MVQualified",
+        "ConfinedSpace",
+        "HotWorkPermit",
+        "HazmatAwareness",
+        "ArcFlashCertified",
+        "OSHACertified",
+        "FirstAidCPR"
+      ],
+      "specialized_training": [
+        "Underground Cable Repair",
+        "Hazardous Materials Response",
+        "Substation Maintenance"
+      ],
+      "experience_level": "Medium",
+      "years_experience": 4.5,
+      "status": "OnJob",
+      "current_assignment": {
+        "work_order_id": "WO-EMER-1002",
+        "start_time": "2025-10-29T12:00:00Z",
+        "estimated_completion": "2025-10-29T16:00:00Z",
+        "location": "Substation C"
+      },
+      "location": {
+        "type": "Substation",
+        "name": "Substation C",
+        "address": "782 Commerce Blvd, District 7",
+        "coordinates": {
+          "latitude": 40.7580,
+          "longitude": -73.9855
+        },
+        "grid_coordinates": "G7-E18",
+        "travel_time_to_sites": {
+          "SubstationA": 18,
+          "SubstationB": 15,
+          "SubstationC": 0,
+          "SubstationD": 25,
+          "EquipmentYard": 12,
+          "OperationsCenter": 14
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 5",
+        "mobile": "555-0201",
+        "email": "chief.williams@aegis9.org"
+      },
+      "equipment_assigned": ["THERM-CAM-15", "LOTO-KIT-03", "VOLTAGE-DET-11"],
+      "shift_info": {
+        "current_shift_start": "2025-10-29T06:00:00Z",
+        "current_shift_end": "2025-10-29T18:00:00Z",
+        "hours_worked_today": 10.0,
+        "last_shift_end": "2025-10-28T18:30:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-102",
+        "vehicle_type": "Service Van",
+        "license_plate": "UT-5831",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 2,
+        "jobs_completed_month": 39,
+        "average_completion_time_variance": 2.1,
+        "sla_compliance_rate": 96.8,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "16:30:00",
+          "available_until": "18:00:00",
+          "notes": "Available after WO-1002 completion"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-01",
+      "home_base": "Operations Center - East District",
+      "created_at": "2024-03-10T08:00:00Z",
+      "updated_at": "2025-10-29T01:15:00Z"
+    },
+    {
+      "crew_id": "TEAM-GAMMA",
+      "crew_name": "Field Team Gamma",
+      "crew_chief": {
+        "name": "Taylor",
+        "badge_id": "1523",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "MVQualified",
+          "ConfinedSpace",
+          "OSHACertified"
+        ],
+        "license_number": "CC-76892",
+        "mobile": "555-0301",
+        "email": "chief.taylor@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Anderson",
+          "badge_id": "1678",
+          "role": "Electrician",
+          "certifications": [
+            "ElectricianLicense",
+            "MVQualified",
+            "CraneOperations"
+          ],
+          "license_number": "EL-61247",
+          "mobile": "555-0302",
+          "email": "anderson@aegis9.org"
+        },
+        {
+          "name": "Lee",
+          "badge_id": "1712",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "UndergroundCable", "FallProtection"],
+          "license_number": "MV-9203",
+          "mobile": "555-0303",
+          "email": "lee@aegis9.org"
+        },
+        {
+          "name": "Brown",
+          "badge_id": "1745",
+          "role": "Apprentice",
+          "certifications": ["OSHACertified", "FirstAidCPR"],
+          "license_number": "AP-1029",
+          "mobile": "555-0304",
+          "email": "brown@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "MVQualified",
+        "ConfinedSpace",
+        "UndergroundCable",
+        "CraneOperations",
+        "FallProtection",
+        "OSHACertified",
+        "FirstAidCPR"
+      ],
+      "specialized_training": [
+        "Underground Vault Entry",
+        "Cable Splicing Techniques",
+        "Rigging and Lifting"
+      ],
+      "experience_level": "Low",
+      "years_experience": 2.0,
+      "status": "Available",
+      "current_assignment": null,
+      "location": {
+        "type": "EquipmentYard",
+        "name": "Equipment Yard - Central",
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "grid_coordinates": "G4-C12",
+        "travel_time_to_sites": {
+          "SubstationA": 20,
+          "SubstationB": 25,
+          "SubstationC": 18,
+          "SubstationD": 10,
+          "EquipmentYard": 0,
+          "OperationsCenter": 8
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 7",
+        "mobile": "555-0301",
+        "email": "chief.taylor@aegis9.org"
+      },
+      "equipment_assigned": ["LOTO-KIT-08"],
+      "shift_info": {
+        "current_shift_start": "2025-10-29T06:00:00Z",
+        "current_shift_end": "2025-10-29T18:00:00Z",
+        "hours_worked_today": 6.0,
+        "last_shift_end": "2025-10-28T17:45:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-103",
+        "vehicle_type": "Utility Truck",
+        "license_plate": "UT-6042",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 2,
+        "jobs_completed_month": 28,
+        "average_completion_time_variance": 8.5,
+        "sla_compliance_rate": 94.2,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-02",
+      "home_base": "Equipment Yard - Central",
+      "created_at": "2024-08-22T08:00:00Z",
+      "updated_at": "2025-10-29T01:00:00Z"
+    },
+    {
+      "crew_id": "TEAM-DELTA",
+      "crew_name": "Field Team Delta",
+      "crew_chief": {
+        "name": "Mitchell",
+        "badge_id": "1198",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "HVQualified",
+          "MVQualified",
+          "ArcFlashCertified",
+          "OSHACertified"
+        ],
+        "license_number": "CC-94517",
+        "mobile": "555-0401",
+        "email": "chief.mitchell@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Thompson",
+          "badge_id": "1267",
+          "role": "Engineer",
+          "certifications": [
+            "ElectricianLicense",
+            "HVQualified",
+            "ArcFlashCertified"
+          ],
+          "license_number": "PE-38471",
+          "mobile": "555-0402",
+          "email": "thompson@aegis9.org"
+        },
+        {
+          "name": "Garcia",
+          "badge_id": "1389",
+          "role": "Lineworker",
+          "certifications": ["HVQualified", "MVQualified", "ConfinedSpace"],
+          "license_number": "HV-6284",
+          "mobile": "555-0403",
+          "email": "garcia@aegis9.org"
+        },
+        {
+          "name": "White",
+          "badge_id": "1421",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "HotWorkPermit", "FallProtection"],
+          "license_number": "MV-7893",
+          "mobile": "555-0404",
+          "email": "white@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "HVQualified",
+        "MVQualified",
+        "ConfinedSpace",
+        "HotWorkPermit",
+        "ArcFlashCertified",
+        "FallProtection",
+        "OSHACertified"
+      ],
+      "specialized_training": [
+        "Advanced Substation Operations",
+        "Protection Relay Testing",
+        "Power Quality Analysis"
+      ],
+      "experience_level": "Expert",
+      "years_experience": 12.0,
+      "status": "Available",
+      "current_assignment": null,
+      "location": {
+        "type": "OperationsCenter",
+        "name": "Operations Center - North District",
+        "address": "500 Command Plaza, District 1",
+        "coordinates": {
+          "latitude": 40.7831,
+          "longitude": -73.9712
+        },
+        "grid_coordinates": "G1-A01",
+        "travel_time_to_sites": {
+          "SubstationA": 15,
+          "SubstationB": 10,
+          "SubstationC": 14,
+          "SubstationD": 20,
+          "EquipmentYard": 8,
+          "OperationsCenter": 0
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 2",
+        "mobile": "555-0401",
+        "email": "chief.mitchell@aegis9.org"
+      },
+      "equipment_assigned": ["VOLTAGE-DET-03", "LOTO-KIT-02"],
+      "shift_info": {
+        "current_shift_start": "2025-10-29T06:00:00Z",
+        "current_shift_end": "2025-10-29T18:00:00Z",
+        "hours_worked_today": 4.5,
+        "last_shift_end": "2025-10-28T18:00:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-104",
+        "vehicle_type": "Heavy Duty Crane Truck",
+        "license_plate": "UT-6215",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 1,
+        "jobs_completed_month": 35,
+        "average_completion_time_variance": -8.7,
+        "sla_compliance_rate": 99.2,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift - Priority assignments"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-01",
+      "home_base": "Operations Center - North District",
+      "created_at": "2023-05-12T08:00:00Z",
+      "updated_at": "2025-10-29T01:00:00Z"
+    },
+    {
+      "crew_id": "TEAM-EPSILON",
+      "crew_name": "Field Team Epsilon",
+      "crew_chief": {
+        "name": "Davis",
+        "badge_id": "1612",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "MVQualified",
+          "HazmatAwareness",
+          "OSHACertified"
+        ],
+        "license_number": "CC-71038",
+        "mobile": "555-0501",
+        "email": "chief.davis@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Clark",
+          "badge_id": "1689",
+          "role": "Electrician",
+          "certifications": ["ElectricianLicense", "MVQualified", "ConfinedSpace"],
+          "license_number": "EL-58392",
+          "mobile": "555-0502",
+          "email": "clark@aegis9.org"
+        },
+        {
+          "name": "Lewis",
+          "badge_id": "1734",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "FallProtection", "FirstAidCPR"],
+          "license_number": "MV-8514",
+          "mobile": "555-0503",
+          "email": "lewis@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "MVQualified",
+        "ConfinedSpace",
+        "HazmatAwareness",
+        "FallProtection",
+        "OSHACertified",
+        "FirstAidCPR"
+      ],
+      "specialized_training": ["Pole Replacement", "Distribution Line Repair"],
+      "experience_level": "Medium",
+      "years_experience": 3.5,
+      "status": "InTransit",
+      "current_assignment": {
+        "work_order_id": "WO-ROUT-0745",
+        "start_time": "2025-10-29T14:00:00Z",
+        "estimated_completion": "2025-10-29T16:30:00Z",
+        "location": "Substation A"
+      },
+      "location": {
+        "type": "InTransit",
+        "name": "En Route to Substation A",
+        "address": "I-95 Northbound, Mile Marker 42",
+        "coordinates": {
+          "latitude": 40.6892,
+          "longitude": -74.0445
+        },
+        "grid_coordinates": "G2-T15",
+        "travel_time_to_sites": {
+          "SubstationA": 5,
+          "SubstationB": 17,
+          "SubstationC": 22,
+          "SubstationD": 28,
+          "EquipmentYard": 15,
+          "OperationsCenter": 12
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 4",
+        "mobile": "555-0501",
+        "email": "chief.davis@aegis9.org"
+      },
+      "equipment_assigned": ["LOTO-KIT-07", "VOLTAGE-DET-09"],
+      "shift_info": {
+        "current_shift_start": "2025-10-29T06:00:00Z",
+        "current_shift_end": "2025-10-29T18:00:00Z",
+        "hours_worked_today": 7.5,
+        "last_shift_end": "2025-10-28T18:15:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-105",
+        "vehicle_type": "Utility Truck",
+        "license_plate": "UT-6487",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 2,
+        "jobs_completed_month": 32,
+        "average_completion_time_variance": 3.8,
+        "sla_compliance_rate": 95.7,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "17:00:00",
+          "available_until": "18:00:00",
+          "notes": "Available after WO-0745"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-02",
+      "home_base": "Operations Center - South District",
+      "created_at": "2024-06-18T08:00:00Z",
+      "updated_at": "2025-10-29T01:20:00Z"
+    },
+    {
+      "crew_id": "TEAM-ZETA",
+      "crew_name": "Field Team Zeta",
+      "crew_chief": {
+        "name": "Moore",
+        "badge_id": "1445",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "MVQualified",
+          "HVQualified",
+          "OSHACertified"
+        ],
+        "license_number": "CC-83629",
+        "mobile": "555-0601",
+        "email": "chief.moore@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Walker",
+          "badge_id": "1512",
+          "role": "Electrician",
+          "certifications": [
+            "ElectricianLicense",
+            "HVQualified",
+            "ArcFlashCertified"
+          ],
+          "license_number": "EL-69204",
+          "mobile": "555-0602",
+          "email": "walker@aegis9.org"
+        },
+        {
+          "name": "Hall",
+          "badge_id": "1598",
+          "role": "Lineworker",
+          "certifications": ["HVQualified", "MVQualified", "HotWorkPermit"],
+          "license_number": "HV-5742",
+          "mobile": "555-0603",
+          "email": "hall@aegis9.org"
+        },
+        {
+          "name": "Allen",
+          "badge_id": "1623",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "ConfinedSpace", "FallProtection"],
+          "license_number": "MV-8906",
+          "mobile": "555-0604",
+          "email": "allen@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "HVQualified",
+        "MVQualified",
+        "ConfinedSpace",
+        "HotWorkPermit",
+        "ArcFlashCertified",
+        "FallProtection",
+        "OSHACertified"
+      ],
+      "specialized_training": [
+        "Transformer Maintenance",
+        "Load Management",
+        "Switching Operations"
+      ],
+      "experience_level": "High",
+      "years_experience": 6.5,
+      "status": "OffShift",
+      "current_assignment": null,
+      "location": {
+        "type": "OperationsCenter",
+        "name": "Operations Center - West District",
+        "address": "890 Service Road, District 8",
+        "coordinates": {
+          "latitude": 40.7200,
+          "longitude": -74.0100
+        },
+        "grid_coordinates": "G8-W05",
+        "travel_time_to_sites": {
+          "SubstationA": 25,
+          "SubstationB": 20,
+          "SubstationC": 18,
+          "SubstationD": 12,
+          "EquipmentYard": 16,
+          "OperationsCenter": 0
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 6",
+        "mobile": "555-0601",
+        "email": "chief.moore@aegis9.org"
+      },
+      "equipment_assigned": [],
+      "shift_info": {
+        "current_shift_start": null,
+        "current_shift_end": null,
+        "hours_worked_today": 0,
+        "last_shift_end": "2025-10-28T22:00:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-106",
+        "vehicle_type": "Service Van",
+        "license_plate": "UT-6753",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 0,
+        "jobs_completed_month": 41,
+        "average_completion_time_variance": -3.6,
+        "sla_compliance_rate": 97.8,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "18:00:00",
+          "available_until": "06:00:00",
+          "notes": "Night shift - On call for emergencies"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "18:00:00",
+          "available_until": "06:00:00",
+          "notes": "Night shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-03",
+      "home_base": "Operations Center - West District",
+      "created_at": "2024-02-28T08:00:00Z",
+      "updated_at": "2025-10-29T01:00:00Z"
+    },
+    {
+      "crew_id": "TEAM-ETA",
+      "crew_name": "Field Team Eta",
+      "crew_chief": {
+        "name": "Young",
+        "badge_id": "1567",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "MVQualified",
+          "ConfinedSpace",
+          "OSHACertified"
+        ],
+        "license_number": "CC-77201",
+        "mobile": "555-0701",
+        "email": "chief.young@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "King",
+          "badge_id": "1634",
+          "role": "Electrician",
+          "certifications": ["ElectricianLicense", "MVQualified", "HotWorkPermit"],
+          "license_number": "EL-64817",
+          "mobile": "555-0702",
+          "email": "king@aegis9.org"
+        },
+        {
+          "name": "Wright",
+          "badge_id": "1701",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "UndergroundCable", "ConfinedSpace"],
+          "license_number": "MV-9147",
+          "mobile": "555-0703",
+          "email": "wright@aegis9.org"
+        },
+        {
+          "name": "Lopez",
+          "badge_id": "1728",
+          "role": "Technician",
+          "certifications": ["MVQualified", "FirstAidCPR", "FallProtection"],
+          "license_number": "TECH-2841",
+          "mobile": "555-0704",
+          "email": "lopez@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "MVQualified",
+        "ConfinedSpace",
+        "UndergroundCable",
+        "HotWorkPermit",
+        "FallProtection",
+        "OSHACertified",
+        "FirstAidCPR"
+      ],
+      "specialized_training": [
+        "Manhole Entry Procedures",
+        "Cable Fault Location",
+        "Underground Distribution"
+      ],
+      "experience_level": "Medium",
+      "years_experience": 4.0,
+      "status": "OnCall",
+      "current_assignment": null,
+      "location": {
+        "type": "OperationsCenter",
+        "name": "Operations Center - East District",
+        "address": "320 Response Avenue, District 6",
+        "coordinates": {
+          "latitude": 40.7689,
+          "longitude": -73.9456
+        },
+        "grid_coordinates": "G6-E22",
+        "travel_time_to_sites": {
+          "SubstationA": 22,
+          "SubstationB": 18,
+          "SubstationC": 10,
+          "SubstationD": 16,
+          "EquipmentYard": 14,
+          "OperationsCenter": 0
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 8",
+        "mobile": "555-0701",
+        "email": "chief.young@aegis9.org"
+      },
+      "equipment_assigned": ["LOTO-KIT-09"],
+      "shift_info": {
+        "current_shift_start": null,
+        "current_shift_end": null,
+        "hours_worked_today": 0,
+        "last_shift_end": "2025-10-28T18:00:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-107",
+        "vehicle_type": "Cable Truck",
+        "license_plate": "UT-6920",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 0,
+        "jobs_completed_month": 26,
+        "average_completion_time_variance": 5.4,
+        "sla_compliance_rate": 93.8,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "18:00:00",
+          "available_until": "06:00:00",
+          "notes": "On-call backup for emergencies"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-02",
+      "home_base": "Operations Center - East District",
+      "created_at": "2024-07-05T08:00:00Z",
+      "updated_at": "2025-10-29T01:00:00Z"
+    },
+    {
+      "crew_id": "TEAM-THETA",
+      "crew_name": "Field Team Theta",
+      "crew_chief": {
+        "name": "Hill",
+        "badge_id": "1389",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "HVQualified",
+          "MVQualified",
+          "ArcFlashCertified",
+          "OSHACertified"
+        ],
+        "license_number": "CC-91734",
+        "mobile": "555-0801",
+        "email": "chief.hill@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Scott",
+          "badge_id": "1456",
+          "role": "Engineer",
+          "certifications": [
+            "ElectricianLicense",
+            "HVQualified",
+            "ArcFlashCertified"
+          ],
+          "license_number": "PE-42908",
+          "mobile": "555-0802",
+          "email": "scott@aegis9.org"
+        },
+        {
+          "name": "Green",
+          "badge_id": "1543",
+          "role": "Lineworker",
+          "certifications": ["HVQualified", "MVQualified", "ConfinedSpace"],
+          "license_number": "HV-6825",
+          "mobile": "555-0803",
+          "email": "green@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "HVQualified",
+        "MVQualified",
+        "ConfinedSpace",
+        "ArcFlashCertified",
+        "OSHACertified"
+      ],
+      "specialized_training": [
+        "SCADA Operations",
+        "Protection Systems",
+        "Emergency Restoration"
+      ],
+      "experience_level": "Expert",
+      "years_experience": 10.5,
+      "status": "Available",
+      "current_assignment": null,
+      "location": {
+        "type": "Substation",
+        "name": "Substation D",
+        "address": "615 Grid Avenue, District 3",
+        "coordinates": {
+          "latitude": 40.7345,
+          "longitude": -73.9923
+        },
+        "grid_coordinates": "G3-D09",
+        "travel_time_to_sites": {
+          "SubstationA": 16,
+          "SubstationB": 22,
+          "SubstationC": 25,
+          "SubstationD": 0,
+          "EquipmentYard": 10,
+          "OperationsCenter": 20
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 9",
+        "mobile": "555-0801",
+        "email": "chief.hill@aegis9.org"
+      },
+      "equipment_assigned": ["THERM-CAM-12", "VOLTAGE-DET-07", "LOTO-KIT-01"],
+      "shift_info": {
+        "current_shift_start": "2025-10-29T06:00:00Z",
+        "current_shift_end": "2025-10-29T18:00:00Z",
+        "hours_worked_today": 5.5,
+        "last_shift_end": "2025-10-28T18:00:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-108",
+        "vehicle_type": "Heavy Duty Service Truck",
+        "license_plate": "UT-7185",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 1,
+        "jobs_completed_month": 38,
+        "average_completion_time_variance": -7.1,
+        "sla_compliance_rate": 99.5,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift - Complex assignment priority"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-01",
+      "home_base": "Operations Center - North District",
+      "created_at": "2023-09-14T08:00:00Z",
+      "updated_at": "2025-10-29T01:00:00Z"
+    },
+    {
+      "crew_id": "TEAM-IOTA",
+      "crew_name": "Field Team Iota",
+      "crew_chief": {
+        "name": "Adams",
+        "badge_id": "1678",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "MVQualified",
+          "HazmatAwareness",
+          "OSHACertified"
+        ],
+        "license_number": "CC-68473",
+        "mobile": "555-0901",
+        "email": "chief.adams@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Baker",
+          "badge_id": "1723",
+          "role": "Electrician",
+          "certifications": ["ElectricianLicense", "MVQualified", "ConfinedSpace"],
+          "license_number": "EL-73562",
+          "mobile": "555-0902",
+          "email": "baker@aegis9.org"
+        },
+        {
+          "name": "Nelson",
+          "badge_id": "1756",
+          "role": "Apprentice",
+          "certifications": ["OSHACertified", "FirstAidCPR", "FallProtection"],
+          "license_number": "AP-1183",
+          "mobile": "555-0903",
+          "email": "nelson@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "MVQualified",
+        "ConfinedSpace",
+        "HazmatAwareness",
+        "FallProtection",
+        "OSHACertified",
+        "FirstAidCPR"
+      ],
+      "specialized_training": ["Meter Installation", "Service Connections"],
+      "experience_level": "Low",
+      "years_experience": 1.5,
+      "status": "Available",
+      "current_assignment": null,
+      "location": {
+        "type": "FieldSite",
+        "name": "Field Location - District 9",
+        "address": "2400 Residential Lane, District 9",
+        "coordinates": {
+          "latitude": 40.6978,
+          "longitude": -74.0189
+        },
+        "grid_coordinates": "G9-R34",
+        "travel_time_to_sites": {
+          "SubstationA": 28,
+          "SubstationB": 30,
+          "SubstationC": 26,
+          "SubstationD": 22,
+          "EquipmentYard": 18,
+          "OperationsCenter": 25
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 10",
+        "mobile": "555-0901",
+        "email": "chief.adams@aegis9.org"
+      },
+      "equipment_assigned": ["LOTO-KIT-10", "VOLTAGE-DET-12"],
+      "shift_info": {
+        "current_shift_start": "2025-10-29T06:00:00Z",
+        "current_shift_end": "2025-10-29T18:00:00Z",
+        "hours_worked_today": 7.0,
+        "last_shift_end": "2025-10-28T17:30:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-109",
+        "vehicle_type": "Light Service Van",
+        "license_plate": "UT-7456",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 3,
+        "jobs_completed_month": 22,
+        "average_completion_time_variance": 12.3,
+        "sla_compliance_rate": 91.5,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift - Routine maintenance assignments"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-03",
+      "home_base": "Operations Center - South District",
+      "created_at": "2024-09-10T08:00:00Z",
+      "updated_at": "2025-10-29T01:00:00Z"
+    },
+    {
+      "crew_id": "TEAM-KAPPA",
+      "crew_name": "Field Team Kappa",
+      "crew_chief": {
+        "name": "Carter",
+        "badge_id": "1234",
+        "role": "CrewChief",
+        "certifications": [
+          "ElectricianLicense",
+          "HVQualified",
+          "MVQualified",
+          "ConfinedSpace",
+          "OSHACertified"
+        ],
+        "license_number": "CC-85692",
+        "mobile": "555-1001",
+        "email": "chief.carter@aegis9.org"
+      },
+      "members": [
+        {
+          "name": "Phillips",
+          "badge_id": "1312",
+          "role": "Electrician",
+          "certifications": [
+            "ElectricianLicense",
+            "HVQualified",
+            "ArcFlashCertified",
+            "HotWorkPermit"
+          ],
+          "license_number": "EL-79183",
+          "mobile": "555-1002",
+          "email": "phillips@aegis9.org"
+        },
+        {
+          "name": "Evans",
+          "badge_id": "1401",
+          "role": "Lineworker",
+          "certifications": ["HVQualified", "MVQualified", "CraneOperations"],
+          "license_number": "HV-7294",
+          "mobile": "555-1003",
+          "email": "evans@aegis9.org"
+        },
+        {
+          "name": "Turner",
+          "badge_id": "1489",
+          "role": "Lineworker",
+          "certifications": ["MVQualified", "ConfinedSpace", "FallProtection"],
+          "license_number": "MV-9521",
+          "mobile": "555-1004",
+          "email": "turner@aegis9.org"
+        }
+      ],
+      "certifications": [
+        "ElectricianLicense",
+        "HVQualified",
+        "MVQualified",
+        "ConfinedSpace",
+        "CraneOperations",
+        "HotWorkPermit",
+        "ArcFlashCertified",
+        "FallProtection",
+        "OSHACertified"
+      ],
+      "specialized_training": [
+        "Heavy Equipment Operations",
+        "Transformer Replacement",
+        "Emergency Switching"
+      ],
+      "experience_level": "High",
+      "years_experience": 8.0,
+      "status": "Available",
+      "current_assignment": null,
+      "location": {
+        "type": "EquipmentYard",
+        "name": "Equipment Yard - Central",
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "grid_coordinates": "G4-C12",
+        "travel_time_to_sites": {
+          "SubstationA": 20,
+          "SubstationB": 25,
+          "SubstationC": 18,
+          "SubstationD": 10,
+          "EquipmentYard": 0,
+          "OperationsCenter": 8
+        }
+      },
+      "contact": {
+        "radio_channel": "Channel 11",
+        "mobile": "555-1001",
+        "email": "chief.carter@aegis9.org"
+      },
+      "equipment_assigned": ["VOLTAGE-DET-05", "LOTO-KIT-04"],
+      "shift_info": {
+        "current_shift_start": "2025-10-29T06:00:00Z",
+        "current_shift_end": "2025-10-29T18:00:00Z",
+        "hours_worked_today": 6.5,
+        "last_shift_end": "2025-10-28T18:00:00Z",
+        "rest_period_compliant": true
+      },
+      "vehicle": {
+        "vehicle_id": "TRUCK-110",
+        "vehicle_type": "Bucket Truck with Crane",
+        "license_plate": "UT-7628",
+        "gps_enabled": true
+      },
+      "performance_metrics": {
+        "jobs_completed_today": 2,
+        "jobs_completed_month": 44,
+        "average_completion_time_variance": -4.3,
+        "sla_compliance_rate": 98.1,
+        "safety_incidents": 0
+      },
+      "availability_calendar": [
+        {
+          "date": "2025-10-29",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        },
+        {
+          "date": "2025-10-30",
+          "available_from": "06:00:00",
+          "available_until": "18:00:00",
+          "notes": "Regular shift"
+        }
+      ],
+      "supervisor": "SUPERVISOR-02",
+      "home_base": "Equipment Yard - Central",
+      "created_at": "2023-11-20T08:00:00Z",
+      "updated_at": "2025-10-29T01:00:00Z"
+    }
+  ]
+}
+

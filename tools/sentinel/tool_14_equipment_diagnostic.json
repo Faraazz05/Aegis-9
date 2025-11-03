@@ -1,0 +1,907 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Equipment Diagnostic Tool",
+    "description": "Analyzes equipment telemetry data and sensor readings using advanced diagnostic models to assess equipment health, failure severity, and predict time to failure. Reads real-time and historical sensor data, applies machine learning models, detects anomalies, and generates comprehensive diagnostic reports. Returns failure probability, health status, remaining useful life estimates, and recommended actions. Used by AEGIS-9 Sentinel agent for equipment condition assessment and predictive maintenance.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/equipment/diagnose": {
+      "post": {
+        "summary": "Perform equipment diagnostic analysis",
+        "description": "Analyzes equipment telemetry data and sensor readings to generate comprehensive diagnostic report. Applies diagnostic models, detects anomalies, calculates failure probabilities, estimates remaining useful life, and provides maintenance recommendations. Supports real-time and historical data analysis.",
+        "operationId": "diagnose_equipment",
+        "tags": ["Equipment Diagnostics"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiagnosticRequest"
+              },
+              "examples": {
+                "transformer_diagnostic": {
+                  "summary": "Transformer diagnostic analysis",
+                  "value": {
+                    "diagnostic_id": "DIAG-2025-10-29-0047",
+                    "equipment_id": "TRANSFORMER_SUB_ALPHA_02",
+                    "equipment_info": {
+                      "equipment_type": "transformer",
+                      "equipment_subtype": "distribution_transformer",
+                      "manufacturer": "ABB",
+                      "model": "DTR-500-11KV",
+                      "capacity_kva": 500,
+                      "voltage_primary_kv": 11,
+                      "voltage_secondary_kv": 0.415,
+                      "installation_date": "1993-03-15",
+                      "age_years": 32,
+                      "location": "Downtown Substation Alpha",
+                      "criticality": "high"
+                    },
+                    "sensor_readings": {
+                      "timestamp": "2025-10-29T00:43:15.234Z",
+                      "temperature_primary_celsius": 95.2,
+                      "temperature_secondary_celsius": 88.6,
+                      "temperature_oil_celsius": 92.4,
+                      "oil_pressure_psi": 12.3,
+                      "oil_level_percent": 78,
+                      "voltage_primary_kv": 10.8,
+                      "voltage_secondary_v": 395,
+                      "current_primary_a": 142,
+                      "current_secondary_a": 685,
+                      "power_factor": 0.84,
+                      "load_percent": 87,
+                      "harmonics_thd_percent": 4.2,
+                      "insulation_resistance_mohm": 245,
+                      "partial_discharge_pc": 450,
+                      "dissolved_gas_analysis": {
+                        "hydrogen_ppm": 185,
+                        "methane_ppm": 42,
+                        "ethane_ppm": 28,
+                        "ethylene_ppm": 67,
+                        "acetylene_ppm": 15,
+                        "carbon_monoxide_ppm": 320,
+                        "carbon_dioxide_ppm": 1450
+                      },
+                      "vibration_mm_s": 3.8,
+                      "acoustic_db": 68,
+                      "ambient_temperature_celsius": 12
+                    },
+                    "historical_data": {
+                      "include_historical": true,
+                      "history_duration_hours": 24,
+                      "trending_parameters": [
+                        "temperature_oil_celsius",
+                        "oil_pressure_psi",
+                        "insulation_resistance_mohm"
+                      ]
+                    },
+                    "diagnostic_options": {
+                      "apply_ml_models": true,
+                      "anomaly_detection": true,
+                      "failure_prediction": true,
+                      "remaining_life_estimation": true,
+                      "maintenance_recommendations": true,
+                      "severity_assessment": true
+                    }
+                  }
+                },
+                "circuit_breaker_diagnostic": {
+                  "summary": "Circuit breaker diagnostic",
+                  "value": {
+                    "diagnostic_id": "DIAG-2025-10-29-0048",
+                    "equipment_id": "BREAKER_CB_47",
+                    "equipment_info": {
+                      "equipment_type": "circuit_breaker",
+                      "equipment_subtype": "vacuum_circuit_breaker",
+                      "manufacturer": "Siemens",
+                      "model": "3AH5-VCB-630A",
+                      "rated_current_a": 630,
+                      "voltage_rating_kv": 11,
+                      "installation_date": "2018-07-22",
+                      "age_years": 7,
+                      "operation_count": 8547
+                    },
+                    "sensor_readings": {
+                      "timestamp": "2025-10-29T01:36:00Z",
+                      "contact_resistance_microohm": 125,
+                      "operating_time_ms": 48,
+                      "contact_travel_mm": 12.8,
+                      "contact_velocity_m_s": 0.87,
+                      "motor_current_a": 4.2,
+                      "temperature_celsius": 38,
+                      "trip_coil_resistance_ohm": 85,
+                      "spring_charge_pressure_bar": 180,
+                      "vacuum_pressure_torr": 0.00015
+                    },
+                    "diagnostic_options": {
+                      "apply_ml_models": true,
+                      "anomaly_detection": true,
+                      "failure_prediction": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Diagnostic analysis completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticResponse"
+                },
+                "examples": {
+                  "transformer_diagnostic_result": {
+                    "summary": "Comprehensive transformer diagnostic report",
+                    "value": {
+                      "diagnostic_id": "DIAG-2025-10-29-0047",
+                      "equipment_id": "TRANSFORMER_SUB_ALPHA_02",
+                      "analyzed_at": "2025-10-29T01:36:15.234Z",
+                      "analysis_duration_ms": 487,
+                      "overall_health_status": "CRITICAL_FAILURE",
+                      "health_score": 12,
+                      "confidence_level": 0.96,
+                      "equipment_condition": {
+                        "operational_status": "failed",
+                        "condition_rating": "poor",
+                        "degradation_level": "severe",
+                        "immediate_action_required": true,
+                        "safe_to_operate": false
+                      },
+                      "failure_analysis": {
+                        "failure_detected": true,
+                        "failure_type": "winding_insulation_failure",
+                        "failure_mode": "thermal_degradation_with_oil_loss",
+                        "failure_severity": "critical",
+                        "failure_probability": 0.98,
+                        "failure_confidence": 0.96,
+                        "time_to_failure": {
+                          "status": "already_failed",
+                          "estimated_remaining_hours": 0,
+                          "prediction_confidence": 0.99
+                        },
+                        "failure_indicators": [
+                          {
+                            "indicator": "Oil temperature critical",
+                            "severity": "critical",
+                            "value": "95.2°C",
+                            "threshold": "85°C",
+                            "deviation_percent": 12,
+                            "interpretation": "Temperature 10.2°C above critical threshold indicates severe internal fault"
+                          },
+                          {
+                            "indicator": "Oil pressure critically low",
+                            "severity": "critical",
+                            "value": "12.3 psi",
+                            "normal_range": "30-40 psi",
+                            "deviation_percent": -65,
+                            "interpretation": "65% below normal indicates major oil leak or seal failure"
+                          },
+                          {
+                            "indicator": "Voltage drop severe",
+                            "severity": "critical",
+                            "value": "10.8 kV primary",
+                            "expected": "11 kV",
+                            "deviation_percent": -1.8,
+                            "interpretation": "Voltage regulation failure indicates winding short circuit"
+                          },
+                          {
+                            "indicator": "Insulation resistance degraded",
+                            "severity": "high",
+                            "value": "245 MΩ",
+                            "minimum_acceptable": "500 MΩ",
+                            "interpretation": "Below minimum - insulation breakdown in progress"
+                          },
+                          {
+                            "indicator": "Partial discharge elevated",
+                            "severity": "high",
+                            "value": "450 pC",
+                            "threshold": "200 pC",
+                            "interpretation": "Active electrical discharge - winding insulation compromised"
+                          }
+                        ],
+                        "root_cause_analysis": {
+                          "primary_cause": "Winding insulation thermal degradation",
+                          "contributing_factors": [
+                            "Age: 32 years - beyond typical 25-30 year lifespan",
+                            "Chronic overloading - 87% load at time of failure",
+                            "Deferred maintenance - last service 18 months ago",
+                            "Temperature cycling stress over decades"
+                          ],
+                          "failure_progression": "Gradual insulation degradation → Increased internal heating → Oil seal failure → Accelerated insulation breakdown → Winding short circuit → Complete failure",
+                          "preventable": "partially",
+                          "prevention_notes": "Earlier intervention at insulation resistance 350 MΩ (detected 6 months ago) could have prevented catastrophic failure"
+                        }
+                      },
+                      "anomaly_detection": {
+                        "anomalies_detected": 7,
+                        "anomalies": [
+                          {
+                            "parameter": "temperature_oil_celsius",
+                            "anomaly_type": "critical_threshold_exceeded",
+                            "severity": "critical",
+                            "current_value": 95.2,
+                            "expected_range": "60-85",
+                            "z_score": 4.8,
+                            "anomaly_score": 0.96,
+                            "detected_at": "2025-10-29T00:43:15Z",
+                            "duration_minutes": 28
+                          },
+                          {
+                            "parameter": "oil_pressure_psi",
+                            "anomaly_type": "critical_low",
+                            "severity": "critical",
+                            "current_value": 12.3,
+                            "expected_range": "30-40",
+                            "z_score": -6.2,
+                            "anomaly_score": 0.98,
+                            "detected_at": "2025-10-29T00:15:00Z",
+                            "duration_minutes": 88,
+                            "trend": "declining_rapidly"
+                          },
+                          {
+                            "parameter": "voltage_primary_kv",
+                            "anomaly_type": "regulation_failure",
+                            "severity": "critical",
+                            "current_value": 10.8,
+                            "expected_range": "10.95-11.05",
+                            "anomaly_score": 0.87
+                          },
+                          {
+                            "parameter": "dissolved_gas_acetylene_ppm",
+                            "anomaly_type": "gas_evolution_critical",
+                            "severity": "high",
+                            "current_value": 15,
+                            "threshold": "5",
+                            "interpretation": "Acetylene presence indicates arcing or high-temperature faults"
+                          },
+                          {
+                            "parameter": "dissolved_gas_ethylene_ppm",
+                            "anomaly_type": "thermal_decomposition",
+                            "severity": "high",
+                            "current_value": 67,
+                            "threshold": "30",
+                            "interpretation": "Elevated ethylene indicates thermal breakdown of insulation"
+                          }
+                        ]
+                      },
+                      "predictive_analysis": {
+                        "model_used": "AEGIS_Transformer_Health_Model_v3.2",
+                        "model_accuracy": 0.94,
+                        "prediction_basis": "Time-series analysis of 24-hour sensor data, dissolved gas analysis, historical failure patterns",
+                        "remaining_useful_life": {
+                          "estimate": "0 hours - equipment has failed",
+                          "confidence_interval": "N/A",
+                          "prediction_confidence": 0.99
+                        },
+                        "degradation_curve": {
+                          "current_degradation_percent": 100,
+                          "degradation_rate": "N/A - catastrophic failure",
+                          "projected_failure_date": "2025-10-29T00:43:15Z (occurred)",
+                          "early_warning_missed": true,
+                          "warning_date_missed": "2025-10-23T00:00:00Z",
+                          "warning_indicators_at_missed_date": "Insulation resistance 350 MΩ, Oil temperature trending +2°C/day"
+                        },
+                        "failure_modes_predicted": [
+                          {
+                            "failure_mode": "winding_insulation_failure",
+                            "probability": 0.98,
+                            "time_to_occurrence": "occurred"
+                          },
+                          {
+                            "failure_mode": "oil_seal_rupture",
+                            "probability": 0.92,
+                            "time_to_occurrence": "occurred"
+                          }
+                        ]
+                      },
+                      "historical_trending": {
+                        "data_period_analyzed": "24 hours",
+                        "trends_identified": [
+                          {
+                            "parameter": "temperature_oil_celsius",
+                            "trend": "steep_increase",
+                            "rate_of_change": "+3.2°C/hour over last 4 hours",
+                            "significance": "critical",
+                            "interpretation": "Accelerating thermal runaway - classic failure signature"
+                          },
+                          {
+                            "parameter": "oil_pressure_psi",
+                            "trend": "rapid_decline",
+                            "rate_of_change": "-2.8 psi/hour",
+                            "significance": "critical",
+                            "interpretation": "Rapid pressure loss indicates active leak progression"
+                          },
+                          {
+                            "parameter": "insulation_resistance_mohm",
+                            "trend": "declining",
+                            "baseline_24h_ago": "285 MΩ",
+                            "current": "245 MΩ",
+                            "change_percent": -14,
+                            "interpretation": "14% decline in 24 hours - rapid insulation deterioration"
+                          }
+                        ]
+                      },
+                      "diagnostic_summary": {
+                        "primary_finding": "Complete transformer failure due to winding insulation breakdown with oil seal rupture",
+                        "severity_assessment": "CRITICAL - Equipment failed and unsafe",
+                        "operational_recommendation": "IMMEDIATE SHUTDOWN - DO NOT OPERATE",
+                        "repair_vs_replace": "REPLACE - damage extent makes repair uneconomical and unsafe",
+                        "urgency": "IMMEDIATE",
+                        "safety_concerns": [
+                          "Oil leak presents fire and environmental hazard",
+                          "Partial discharge indicates arcing risk",
+                          "Failed insulation creates shock and fire hazard"
+                        ]
+                      },
+                      "maintenance_recommendations": [
+                        {
+                          "priority": "IMMEDIATE",
+                          "action": "Complete transformer replacement",
+                          "rationale": "Catastrophic failure - repair not viable",
+                          "estimated_duration_hours": 8,
+                          "estimated_cost_usd": 104000
+                        },
+                        {
+                          "priority": "IMMEDIATE",
+                          "action": "Oil containment and environmental cleanup",
+                          "rationale": "Active oil leak - environmental compliance required",
+                          "estimated_duration_hours": 2,
+                          "estimated_cost_usd": 8000
+                        },
+                        {
+                          "priority": "IMMEDIATE",
+                          "action": "Load transfer to backup circuits",
+                          "rationale": "Restore service while replacement proceeds",
+                          "estimated_duration_minutes": 15
+                        },
+                        {
+                          "priority": "HIGH",
+                          "action": "Inspect adjacent transformers",
+                          "rationale": "Similar age and loading - assess cascade risk",
+                          "estimated_duration_hours": 2
+                        },
+                        {
+                          "priority": "MODERATE",
+                          "action": "Review and update transformer monitoring protocols",
+                          "rationale": "Earlier detection could have prevented catastrophic failure",
+                          "note": "Insulation resistance monitoring should trigger intervention at 400 MΩ"
+                        }
+                      ],
+                      "similar_equipment_alerts": {
+                        "at_risk_count": 3,
+                        "equipment_flagged": [
+                          {
+                            "equipment_id": "TRANSFORMER_SUB_ALPHA_01",
+                            "risk_level": "high",
+                            "similarity": "Same substation, age 30 years, similar loading",
+                            "recommended_action": "Immediate diagnostic assessment"
+                          },
+                          {
+                            "equipment_id": "TRANSFORMER_SUB_BETA_03",
+                            "risk_level": "moderate",
+                            "similarity": "Same model, age 28 years",
+                            "recommended_action": "Accelerated inspection schedule"
+                          }
+                        ]
+                      },
+                      "regulatory_compliance": {
+                        "environmental_reporting_required": true,
+                        "safety_incident_reporting": false,
+                        "insurance_notification": true,
+                        "documentation_requirements": [
+                          "Oil spill report to EPA",
+                          "Failure investigation report",
+                          "Replacement justification"
+                        ]
+                      },
+                      "data_quality": {
+                        "sensor_data_completeness": 0.98,
+                        "data_validity": "high",
+                        "missing_parameters": [],
+                        "sensor_calibration_status": "current",
+                        "data_reliability": "excellent"
+                      },
+                      "model_performance": {
+                        "model_version": "AEGIS_Transformer_Health_Model_v3.2",
+                        "training_date": "2024-11-15",
+                        "validation_accuracy": 0.94,
+                        "false_positive_rate": 0.03,
+                        "false_negative_rate": 0.02,
+                        "model_confidence": 0.96
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid or insufficient sensor data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_sensors": {
+                    "summary": "Missing critical sensor readings",
+                    "value": {
+                      "error": "InsufficientSensorDataError",
+                      "message": "Insufficient sensor data for diagnostic analysis",
+                      "details": "Missing critical parameters: temperature_oil_celsius, oil_pressure_psi. Minimum required sensors not available for transformer diagnostics.",
+                      "timestamp": "2025-10-29T01:36:20Z",
+                      "request_id": "req_err_diag_001",
+                      "suggestions": [
+                        "Verify sensor connectivity",
+                        "Check SCADA data feed",
+                        "Provide at least temperature and oil pressure readings"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Equipment not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "equipment_not_found": {
+                    "summary": "Equipment ID not found",
+                    "value": {
+                      "error": "EquipmentNotFoundError",
+                      "message": "Equipment not found: TRANSFORMER_INVALID_99",
+                      "details": "The specified equipment ID does not exist in the asset database",
+                      "timestamp": "2025-10-29T01:36:25Z",
+                      "request_id": "req_404_diag_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/equipment/{equipment_id}/health": {
+      "get": {
+        "summary": "Get current equipment health status",
+        "description": "Retrieves current health status summary for specified equipment based on latest sensor readings and diagnostic models. Quick health check without full diagnostic analysis.",
+        "operationId": "get_equipment_health",
+        "tags": ["Equipment Health"],
+        "parameters": [
+          {
+            "name": "equipment_id",
+            "in": "path",
+            "description": "Unique equipment identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TRANSFORMER_SUB_ALPHA_02"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Equipment health status retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentHealthResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Equipment not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DiagnosticRequest": {
+        "type": "object",
+        "required": ["diagnostic_id", "equipment_id", "equipment_info", "sensor_readings"],
+        "properties": {
+          "diagnostic_id": {
+            "type": "string",
+            "description": "Unique diagnostic request identifier",
+            "example": "DIAG-2025-10-29-0047"
+          },
+          "equipment_id": {
+            "type": "string",
+            "description": "Unique equipment identifier",
+            "example": "TRANSFORMER_SUB_ALPHA_02"
+          },
+          "equipment_info": {
+            "type": "object",
+            "description": "Equipment metadata",
+            "properties": {
+              "equipment_type": {"type": "string"},
+              "equipment_subtype": {"type": "string"},
+              "manufacturer": {"type": "string"},
+              "model": {"type": "string"},
+              "capacity_kva": {"type": "integer"},
+              "voltage_primary_kv": {"type": "number"},
+              "voltage_secondary_kv": {"type": "number"},
+              "installation_date": {"type": "string", "format": "date"},
+              "age_years": {"type": "integer"},
+              "location": {"type": "string"},
+              "criticality": {"type": "string"}
+            }
+          },
+          "sensor_readings": {
+            "type": "object",
+            "description": "Current sensor readings and telemetry data",
+            "properties": {
+              "timestamp": {"type": "string", "format": "date-time"},
+              "temperature_primary_celsius": {"type": "number"},
+              "temperature_secondary_celsius": {"type": "number"},
+              "temperature_oil_celsius": {"type": "number"},
+              "oil_pressure_psi": {"type": "number"},
+              "oil_level_percent": {"type": "number"},
+              "voltage_primary_kv": {"type": "number"},
+              "voltage_secondary_v": {"type": "number"},
+              "current_primary_a": {"type": "number"},
+              "current_secondary_a": {"type": "number"},
+              "power_factor": {"type": "number"},
+              "load_percent": {"type": "number"},
+              "harmonics_thd_percent": {"type": "number"},
+              "insulation_resistance_mohm": {"type": "number"},
+              "partial_discharge_pc": {"type": "number"},
+              "dissolved_gas_analysis": {
+                "type": "object",
+                "properties": {
+                  "hydrogen_ppm": {"type": "number"},
+                  "methane_ppm": {"type": "number"},
+                  "ethane_ppm": {"type": "number"},
+                  "ethylene_ppm": {"type": "number"},
+                  "acetylene_ppm": {"type": "number"},
+                  "carbon_monoxide_ppm": {"type": "number"},
+                  "carbon_dioxide_ppm": {"type": "number"}
+                }
+              },
+              "vibration_mm_s": {"type": "number"},
+              "acoustic_db": {"type": "number"},
+              "ambient_temperature_celsius": {"type": "number"}
+            },
+            "additionalProperties": true
+          },
+          "historical_data": {
+            "type": "object",
+            "properties": {
+              "include_historical": {"type": "boolean", "default": false},
+              "history_duration_hours": {"type": "integer", "default": 24},
+              "trending_parameters": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "diagnostic_options": {
+            "type": "object",
+            "properties": {
+              "apply_ml_models": {"type": "boolean", "default": true},
+              "anomaly_detection": {"type": "boolean", "default": true},
+              "failure_prediction": {"type": "boolean", "default": true},
+              "remaining_life_estimation": {"type": "boolean", "default": true},
+              "maintenance_recommendations": {"type": "boolean", "default": true},
+              "severity_assessment": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "DiagnosticResponse": {
+        "type": "object",
+        "required": ["diagnostic_id", "equipment_id", "analyzed_at", "overall_health_status", "health_score"],
+        "properties": {
+          "diagnostic_id": {"type": "string"},
+          "equipment_id": {"type": "string"},
+          "analyzed_at": {"type": "string", "format": "date-time"},
+          "analysis_duration_ms": {"type": "integer"},
+          "overall_health_status": {
+            "type": "string",
+            "enum": ["HEALTHY", "GOOD", "FAIR", "POOR", "CRITICAL", "CRITICAL_FAILURE"]
+          },
+          "health_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "0-20: Critical, 21-40: Poor, 41-60: Fair, 61-80: Good, 81-100: Healthy"
+          },
+          "confidence_level": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "equipment_condition": {
+            "type": "object",
+            "properties": {
+              "operational_status": {"type": "string"},
+              "condition_rating": {"type": "string"},
+              "degradation_level": {"type": "string"},
+              "immediate_action_required": {"type": "boolean"},
+              "safe_to_operate": {"type": "boolean"}
+            }
+          },
+          "failure_analysis": {
+            "type": "object",
+            "properties": {
+              "failure_detected": {"type": "boolean"},
+              "failure_type": {"type": "string"},
+              "failure_mode": {"type": "string"},
+              "failure_severity": {"type": "string"},
+              "failure_probability": {"type": "number", "format": "float"},
+              "failure_confidence": {"type": "number", "format": "float"},
+              "time_to_failure": {"type": "object"},
+              "failure_indicators": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "root_cause_analysis": {"type": "object"}
+            }
+          },
+          "anomaly_detection": {
+            "type": "object",
+            "properties": {
+              "anomalies_detected": {"type": "integer"},
+              "anomalies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "parameter": {"type": "string"},
+                    "anomaly_type": {"type": "string"},
+                    "severity": {"type": "string"},
+                    "current_value": {"type": "number"},
+                    "expected_range": {"type": "string"},
+                    "z_score": {"type": "number", "format": "float"},
+                    "anomaly_score": {"type": "number", "format": "float"},
+                    "detected_at": {"type": "string", "format": "date-time"},
+                    "duration_minutes": {"type": "integer"},
+                    "trend": {"type": "string"},
+                    "interpretation": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "predictive_analysis": {
+            "type": "object",
+            "properties": {
+              "model_used": {"type": "string"},
+              "model_accuracy": {"type": "number", "format": "float"},
+              "prediction_basis": {"type": "string"},
+              "remaining_useful_life": {"type": "object"},
+              "degradation_curve": {"type": "object"},
+              "failure_modes_predicted": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "historical_trending": {
+            "type": "object",
+            "properties": {
+              "data_period_analyzed": {"type": "string"},
+              "trends_identified": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "diagnostic_summary": {
+            "type": "object",
+            "properties": {
+              "primary_finding": {"type": "string"},
+              "severity_assessment": {"type": "string"},
+              "operational_recommendation": {"type": "string"},
+              "repair_vs_replace": {"type": "string"},
+              "urgency": {"type": "string"},
+              "safety_concerns": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "maintenance_recommendations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priority": {"type": "string"},
+                "action": {"type": "string"},
+                "rationale": {"type": "string"},
+                "estimated_duration_hours": {"type": "number"},
+                "estimated_cost_usd": {"type": "number"},
+                "note": {"type": "string"}
+              }
+            }
+          },
+          "similar_equipment_alerts": {
+            "type": "object",
+            "properties": {
+              "at_risk_count": {"type": "integer"},
+              "equipment_flagged": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "regulatory_compliance": {
+            "type": "object",
+            "properties": {
+              "environmental_reporting_required": {"type": "boolean"},
+              "safety_incident_reporting": {"type": "boolean"},
+              "insurance_notification": {"type": "boolean"},
+              "documentation_requirements": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "data_quality": {
+            "type": "object",
+            "properties": {
+              "sensor_data_completeness": {"type": "number", "format": "float"},
+              "data_validity": {"type": "string"},
+              "missing_parameters": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "sensor_calibration_status": {"type": "string"},
+              "data_reliability": {"type": "string"}
+            }
+          },
+          "model_performance": {
+            "type": "object",
+            "properties": {
+              "model_version": {"type": "string"},
+              "training_date": {"type": "string", "format": "date"},
+              "validation_accuracy": {"type": "number", "format": "float"},
+              "false_positive_rate": {"type": "number", "format": "float"},
+              "false_negative_rate": {"type": "number", "format": "float"},
+              "model_confidence": {"type": "number", "format": "float"}
+            }
+          }
+        }
+      },
+      "EquipmentHealthResponse": {
+        "type": "object",
+        "required": ["equipment_id", "health_status", "health_score", "last_updated"],
+        "properties": {
+          "equipment_id": {"type": "string"},
+          "equipment_type": {"type": "string"},
+          "health_status": {
+            "type": "string",
+            "enum": ["HEALTHY", "GOOD", "FAIR", "POOR", "CRITICAL", "CRITICAL_FAILURE"]
+          },
+          "health_score": {"type": "integer", "minimum": 0, "maximum": 100},
+          "last_updated": {"type": "string", "format": "date-time"},
+          "operational_status": {"type": "string"},
+          "alerts": {
+            "type": "array",
+            "items": {"type": "object"}
+          },
+          "next_maintenance_due": {"type": "string", "format": "date"},
+          "failure_risk": {"type": "string"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Equipment Diagnostics",
+      "description": "Comprehensive equipment diagnostic analysis"
+    },
+    {
+      "name": "Equipment Health",
+      "description": "Equipment health status and monitoring"
+    }
+  ]
+}

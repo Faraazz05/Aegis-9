@@ -1,0 +1,83 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aegis9-ingress
+  namespace: aegis9
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+  - hosts:
+    - aegis9.example.com
+    - api.aegis9.example.com
+    secretName: aegis9-tls-cert
+  rules:
+  - host: aegis9.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: aegis9-frontend-service
+            port:
+              number: 80
+  - host: api.aegis9.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: aegis9-backend-service
+            port:
+              number: 80
+
+---
+apiVersion: v1
+kind: NetworkPolicy
+metadata:
+  name: aegis9-network-policy
+  namespace: aegis9
+spec:
+  podSelector:
+    matchLabels:
+      app: aegis9
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    - podSelector:
+        matchLabels:
+          app: aegis9
+    ports:
+    - protocol: TCP
+      port: 80
+    - protocol: TCP
+      port: 443
+  egress:
+  - to:
+    - namespaceSelector: {}
+    ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 80
+  - to:
+    - podSelector:
+        matchLabels:
+          app: aegis9
+    ports:
+    - protocol: TCP
+      port: 5000
+    - protocol: TCP
+      port: 3000
+    - protocol: TCP
+      port: 8080

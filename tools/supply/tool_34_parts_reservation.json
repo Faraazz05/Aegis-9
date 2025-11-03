@@ -1,0 +1,656 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Parts Reservation System",
+    "description": "Comprehensive parts reservation management system for inventory allocation control. Reserves inventory quantities for specific work orders, locks stock to prevent double-allocation, generates unique reservation IDs, and manages reservation lifecycle. Supports batch reservations, reservation extensions, automatic expiration, and conflict detection. Integrates with inventory management and work order systems. Provides reservation tracking, audit trails, and automated notifications. Used by AEGIS-9 Supply agent for inventory allocation management.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/inventory/reserve": {
+      "post": {
+        "summary": "Reserve parts for work order",
+        "description": "Creates inventory reservations for specified items and work order. Locks inventory quantities, validates availability, prevents double-allocation, and generates reservation confirmation. Supports batch reservation of multiple items.",
+        "operationId": "reserve_parts",
+        "tags": ["Parts Reservation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationRequest"
+              },
+              "examples": {
+                "transformer_parts_reservation": {
+                  "summary": "Reserve transformer and materials",
+                  "value": {
+                    "reservation_request_id": "RES-REQ-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "work_order_priority": "critical",
+                    "requested_by": "supply_agent",
+                    "items": [
+                      {
+                        "item_id": "PART-TRF-500-ABB-001",
+                        "part_number": "ABB-DTR-500-11KV-415V",
+                        "quantity": 1,
+                        "warehouse_preference": "WH-A"
+                      },
+                      {
+                        "item_id": "MAT-OIL-001",
+                        "part_number": "TRANSF-OIL-MINERAL",
+                        "quantity": 220,
+                        "unit": "gallons",
+                        "warehouse_preference": "WH-A"
+                      },
+                      {
+                        "item_id": "PART-CONN-001",
+                        "part_number": "ELEC-CONN-11KV-KIT",
+                        "quantity": 1
+                      },
+                      {
+                        "item_id": "MAT-ABSORBENT-001",
+                        "part_number": "OIL-ABSORBENT-BOOM",
+                        "quantity": 10
+                      }
+                    ],
+                    "reservation_details": {
+                      "needed_by_date": "2025-10-29T14:00:00Z",
+                      "pickup_or_delivery": "delivery",
+                      "delivery_address": "Downtown Substation Alpha, 1234 Main Street",
+                      "special_handling": "Heavy equipment - crane required for transformer"
+                    },
+                    "reservation_options": {
+                      "reservation_duration_hours": 48,
+                      "auto_release_on_expiration": true,
+                      "allow_partial_reservation": false,
+                      "priority_override": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reservation created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationResponse"
+                },
+                "examples": {
+                  "reservation_confirmed": {
+                    "summary": "All items reserved successfully",
+                    "value": {
+                      "reservation_id": "RES-2025-10-29-0047",
+                      "reservation_request_id": "RES-REQ-2025-10-29-0047",
+                      "reserved_at": "2025-10-29T14:57:15.234Z",
+                      "status": "confirmed",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "reservation_summary": {
+                        "total_items": 4,
+                        "items_reserved": 4,
+                        "items_failed": 0,
+                        "reservation_success_rate": 100,
+                        "total_value_usd": 86560,
+                        "expires_at": "2025-10-31T14:57:15Z",
+                        "time_to_expiration_hours": 48
+                      },
+                      "reserved_items": [
+                        {
+                          "item_id": "PART-TRF-500-ABB-001",
+                          "part_number": "ABB-DTR-500-11KV-415V",
+                          "part_name": "ABB Distribution Transformer 500 kVA",
+                          "quantity_requested": 1,
+                          "quantity_reserved": 1,
+                          "reservation_status": "confirmed",
+                          "item_reservation_id": "RES-2025-10-29-0047-001",
+                          "warehouse": {
+                            "warehouse_id": "WH-A",
+                            "warehouse_name": "Warehouse A - Main Storage",
+                            "location": "Bay 3, Rack 12-A"
+                          },
+                          "inventory_lock": {
+                            "locked": true,
+                            "locked_at": "2025-10-29T14:57:15Z",
+                            "locked_until": "2025-10-31T14:57:15Z",
+                            "lock_type": "hard_reservation"
+                          },
+                          "availability_before_reservation": {
+                            "quantity_available": 1,
+                            "quantity_on_hand": 1
+                          },
+                          "availability_after_reservation": {
+                            "quantity_available": 0,
+                            "quantity_reserved": 1,
+                            "last_unit_reserved": true
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 82000,
+                            "total_cost_usd": 82000
+                          }
+                        },
+                        {
+                          "item_id": "MAT-OIL-001",
+                          "part_number": "TRANSF-OIL-MINERAL",
+                          "part_name": "Transformer Oil - Mineral Insulating Grade",
+                          "quantity_requested": 220,
+                          "unit": "gallons",
+                          "quantity_reserved": 220,
+                          "reservation_status": "confirmed",
+                          "item_reservation_id": "RES-2025-10-29-0047-002",
+                          "warehouse": {
+                            "warehouse_id": "WH-A",
+                            "warehouse_name": "Warehouse A - Bulk Storage",
+                            "location": "Tank-002"
+                          },
+                          "inventory_lock": {
+                            "locked": true,
+                            "locked_at": "2025-10-29T14:57:15Z",
+                            "locked_until": "2025-10-31T14:57:15Z",
+                            "lock_type": "soft_reservation"
+                          },
+                          "availability_before_reservation": {
+                            "quantity_available": 730,
+                            "quantity_on_hand": 850,
+                            "quantity_reserved_by_others": 120
+                          },
+                          "availability_after_reservation": {
+                            "quantity_available": 510,
+                            "quantity_reserved": 340
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 18,
+                            "total_cost_usd": 3960
+                          }
+                        },
+                        {
+                          "item_id": "PART-CONN-001",
+                          "part_number": "ELEC-CONN-11KV-KIT",
+                          "part_name": "Electrical Connection Kit - 11 kV Transformer",
+                          "quantity_requested": 1,
+                          "quantity_reserved": 1,
+                          "reservation_status": "confirmed",
+                          "item_reservation_id": "RES-2025-10-29-0047-003",
+                          "warehouse": {
+                            "warehouse_id": "WH-A",
+                            "warehouse_name": "Warehouse A - Parts Room",
+                            "location": "Aisle 7, Bay B2, Rack 5"
+                          },
+                          "inventory_lock": {
+                            "locked": true,
+                            "locked_at": "2025-10-29T14:57:15Z",
+                            "locked_until": "2025-10-31T14:57:15Z"
+                          },
+                          "availability_after_reservation": {
+                            "quantity_available": 5,
+                            "quantity_reserved": 3
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 450,
+                            "total_cost_usd": 450
+                          }
+                        },
+                        {
+                          "item_id": "MAT-ABSORBENT-001",
+                          "part_number": "OIL-ABSORBENT-BOOM",
+                          "part_name": "Oil Absorbent Boom - 5ft",
+                          "quantity_requested": 10,
+                          "quantity_reserved": 10,
+                          "reservation_status": "confirmed",
+                          "item_reservation_id": "RES-2025-10-29-0047-004",
+                          "warehouse": {
+                            "warehouse_id": "WH-A",
+                            "warehouse_name": "Warehouse A - Environmental Supplies",
+                            "location": "Aisle 12, Bay E1"
+                          },
+                          "inventory_lock": {
+                            "locked": true,
+                            "locked_at": "2025-10-29T14:57:15Z",
+                            "locked_until": "2025-10-31T14:57:15Z"
+                          },
+                          "availability_after_reservation": {
+                            "quantity_available": 5,
+                            "low_stock_warning": true
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 15,
+                            "total_cost_usd": 150
+                          }
+                        }
+                      ],
+                      "reservation_details": {
+                        "work_order_id": "WO-2025-10-29-0047",
+                        "work_order_priority": "critical",
+                        "requested_by": "supply_agent",
+                        "needed_by_date": "2025-10-29T14:00:00Z",
+                        "pickup_or_delivery": "delivery",
+                        "delivery_address": "Downtown Substation Alpha, 1234 Main Street",
+                        "special_handling": "Heavy equipment - crane required for transformer"
+                      },
+                      "expiration_policy": {
+                        "reservation_duration_hours": 48,
+                        "reserved_at": "2025-10-29T14:57:15Z",
+                        "expires_at": "2025-10-31T14:57:15Z",
+                        "auto_release_on_expiration": true,
+                        "expiration_warning_hours": 6,
+                        "expiration_warning_at": "2025-10-31T08:57:15Z",
+                        "extension_allowed": true,
+                        "max_extension_hours": 24
+                      },
+                      "notifications_sent": {
+                        "warehouse_notification": {
+                          "sent": true,
+                          "recipient": "Warehouse A Manager",
+                          "timestamp": "2025-10-29T14:57:16Z",
+                          "message": "4 items reserved for WO-2025-10-29-0047. Prepare for dispatch by Oct 29, 2:00 PM."
+                        },
+                        "supply_agent_confirmation": {
+                          "sent": true,
+                          "timestamp": "2025-10-29T14:57:16Z"
+                        },
+                        "work_order_update": {
+                          "sent": true,
+                          "work_order_status_updated": "materials_reserved",
+                          "timestamp": "2025-10-29T14:57:17Z"
+                        }
+                      },
+                      "next_steps": [
+                        "Warehouse will prepare items for dispatch",
+                        "Arrange crane for transformer loading (7,500 lbs)",
+                        "Schedule delivery truck to Downtown Substation Alpha",
+                        "Estimated ready for dispatch: Oct 29, 4:57 PM (2 hours)",
+                        "Reservation expires Oct 31, 2:57 PM if not fulfilled"
+                      ],
+                      "reservation_metadata": {
+                        "created_by": "supply_agent",
+                        "creation_source": "aegis9_supply_agent",
+                        "reservation_processing_time_ms": 134,
+                        "inventory_system_updated": true,
+                        "erp_transaction_id": "ERP-TXN-2025-10-29-0047"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid reservation data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - insufficient inventory or allocation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "insufficient_stock": {
+                    "summary": "Insufficient stock for reservation",
+                    "value": {
+                      "error": "InsufficientStockError",
+                      "message": "Insufficient inventory for reservation",
+                      "details": "Cannot reserve requested quantities. 2 of 4 items have insufficient stock available.",
+                      "timestamp": "2025-10-29T14:57:20Z",
+                      "request_id": "req_409_res_001",
+                      "failed_items": [
+                        {
+                          "item_id": "PART-TRF-500-ABB-001",
+                          "part_number": "ABB-DTR-500-11KV-415V",
+                          "quantity_requested": 2,
+                          "quantity_available": 1,
+                          "shortage": 1,
+                          "reason": "Only 1 unit in stock, requested 2"
+                        },
+                        {
+                          "item_id": "MAT-ABSORBENT-001",
+                          "quantity_requested": 25,
+                          "quantity_available": 15,
+                          "shortage": 10,
+                          "reason": "Insufficient stock"
+                        }
+                      ],
+                      "partial_reservation_possible": true,
+                      "alternatives": {
+                        "allow_partial": "Reserve 1 unit of PART-TRF-500-ABB-001 instead of 2",
+                        "procurement": "Request emergency procurement for shortages",
+                        "substitute": "Consider alternative parts (see inventory search)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/inventory/reservations/{reservation_id}": {
+      "get": {
+        "summary": "Get reservation details",
+        "description": "Retrieves details of existing reservation including status, items, and expiration.",
+        "operationId": "get_reservation",
+        "tags": ["Parts Reservation"],
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "RES-2025-10-29-0047"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation details retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reservation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update reservation (extend or modify)",
+        "description": "Updates existing reservation. Supports extension of expiration time or quantity modifications if inventory allows.",
+        "operationId": "update_reservation",
+        "tags": ["Parts Reservation"],
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": ["extend", "modify_quantity"],
+                    "description": "Action to perform on reservation"
+                  },
+                  "extension_hours": {
+                    "type": "integer",
+                    "description": "Hours to extend reservation (max 24)"
+                  },
+                  "item_modifications": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "item_reservation_id": {"type": "string"},
+                        "new_quantity": {"type": "number"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reservation updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reservation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Cancel reservation",
+        "description": "Cancels reservation and releases inventory back to available stock.",
+        "operationId": "cancel_reservation",
+        "tags": ["Parts Reservation"],
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation cancelled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reservation_id": {"type": "string"},
+                    "status": {"type": "string", "example": "cancelled"},
+                    "cancelled_at": {"type": "string", "format": "date-time"},
+                    "items_released": {"type": "integer"},
+                    "inventory_released": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reservation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ReservationRequest": {
+        "type": "object",
+        "required": ["reservation_request_id", "work_order_id", "items"],
+        "properties": {
+          "reservation_request_id": {"type": "string", "example": "RES-REQ-2025-10-29-0047"},
+          "work_order_id": {"type": "string", "example": "WO-2025-10-29-0047"},
+          "work_order_priority": {"type": "string"},
+          "requested_by": {"type": "string"},
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["item_id", "quantity"],
+              "properties": {
+                "item_id": {"type": "string"},
+                "part_number": {"type": "string"},
+                "quantity": {"type": "number"},
+                "unit": {"type": "string"},
+                "warehouse_preference": {"type": "string"}
+              }
+            }
+          },
+          "reservation_details": {
+            "type": "object",
+            "properties": {
+              "needed_by_date": {"type": "string", "format": "date-time"},
+              "pickup_or_delivery": {"type": "string", "enum": ["pickup", "delivery"]},
+              "delivery_address": {"type": "string"},
+              "special_handling": {"type": "string"}
+            }
+          },
+          "reservation_options": {
+            "type": "object",
+            "properties": {
+              "reservation_duration_hours": {"type": "integer", "default": 48},
+              "auto_release_on_expiration": {"type": "boolean", "default": true},
+              "allow_partial_reservation": {"type": "boolean", "default": false},
+              "priority_override": {"type": "boolean", "default": false}
+            }
+          }
+        }
+      },
+      "ReservationResponse": {
+        "type": "object",
+        "required": ["reservation_id", "reserved_at", "status"],
+        "properties": {
+          "reservation_id": {"type": "string"},
+          "reservation_request_id": {"type": "string"},
+          "reserved_at": {"type": "string", "format": "date-time"},
+          "status": {"type": "string", "enum": ["confirmed", "partial", "expired", "cancelled", "fulfilled"]},
+          "work_order_id": {"type": "string"},
+          "reservation_summary": {
+            "type": "object",
+            "properties": {
+              "total_items": {"type": "integer"},
+              "items_reserved": {"type": "integer"},
+              "items_failed": {"type": "integer"},
+              "total_value_usd": {"type": "number"},
+              "expires_at": {"type": "string", "format": "date-time"}
+            }
+          },
+          "reserved_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_id": {"type": "string"},
+                "part_number": {"type": "string"},
+                "quantity_reserved": {"type": "number"},
+                "reservation_status": {"type": "string"},
+                "item_reservation_id": {"type": "string"},
+                "warehouse": {"type": "object"},
+                "inventory_lock": {"type": "object"},
+                "pricing": {"type": "object"}
+              }
+            }
+          },
+          "reservation_details": {"type": "object"},
+          "expiration_policy": {"type": "object"},
+          "notifications_sent": {"type": "object"},
+          "next_steps": {"type": "array", "items": {"type": "string"}},
+          "reservation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "failed_items": {"type": "array", "items": {"type": "object"}},
+          "alternatives": {"type": "object"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Parts Reservation", "description": "Reserve and manage inventory allocations"}]
+}

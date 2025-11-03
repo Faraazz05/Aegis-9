@@ -1,0 +1,916 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SOP Matcher",
+    "description": "Automatically identifies and ranks applicable Standard Operating Procedures (SOPs) based on incident characteristics, type, equipment, and keywords. Maps incident attributes to comprehensive SOP library using intelligent matching algorithms, semantic search, and contextual relevance scoring. Enables rapid SOP identification for field triage and response planning by AEGIS-9 Sentinel agent. Returns ranked list of applicable SOPs with relevance scores, applicability rationale, and quick reference summaries.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/sop/match": {
+      "post": {
+        "summary": "Match SOPs to incident",
+        "description": "Identifies and ranks applicable SOPs for specified incident using multi-factor matching. Analyzes incident type, equipment type, failure modes, hazards, and keywords to find relevant procedures. Returns ranked list with relevance scores, applicability rationale, and quick reference information.",
+        "operationId": "match_sops",
+        "tags": ["SOP Matching"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SOPMatchRequest"
+              },
+              "examples": {
+                "transformer_failure_match": {
+                  "summary": "Match SOPs for transformer failure",
+                  "value": {
+                    "match_request_id": "SOPMATCH-2025-10-29-0047",
+                    "incident_id": "INC-2025-10-29-0047",
+                    "incident_characteristics": {
+                      "incident_type": "equipment_failure",
+                      "equipment_type": "transformer",
+                      "equipment_subtype": "distribution_transformer",
+                      "capacity_kva": 500,
+                      "failure_mode": "winding_insulation_failure",
+                      "failure_indicators": [
+                        "high_temperature",
+                        "oil_leak",
+                        "voltage_anomaly",
+                        "insulation_degradation"
+                      ],
+                      "hazards_present": [
+                        "electrical_hazard",
+                        "oil_spill",
+                        "fire_risk"
+                      ],
+                      "urgency_level": "critical",
+                      "location_type": "urban_substation",
+                      "customers_affected": 8547
+                    },
+                    "keywords": [
+                      "transformer",
+                      "failure",
+                      "replacement",
+                      "oil",
+                      "emergency",
+                      "high voltage",
+                      "isolation"
+                    ],
+                    "context": {
+                      "phase": "field_assessment",
+                      "response_mode": "emergency",
+                      "weather_conditions": "clear"
+                    },
+                    "match_options": {
+                      "max_results": 5,
+                      "min_relevance_score": 0.60,
+                      "include_related_sops": true,
+                      "prioritize_emergency_sops": true,
+                      "include_quick_reference": true
+                    }
+                  }
+                },
+                "storm_damage_match": {
+                  "summary": "Match SOPs for storm damage",
+                  "value": {
+                    "match_request_id": "SOPMATCH-2025-10-29-0048",
+                    "incident_id": "INC-2025-10-29-0048",
+                    "incident_characteristics": {
+                      "incident_type": "storm_damage",
+                      "damage_type": "downed_powerlines",
+                      "hazards_present": [
+                        "live_wire",
+                        "public_safety",
+                        "road_hazard"
+                      ],
+                      "urgency_level": "immediate",
+                      "weather_conditions": "active_storm"
+                    },
+                    "keywords": [
+                      "storm",
+                      "downed lines",
+                      "emergency",
+                      "public safety"
+                    ],
+                    "match_options": {
+                      "max_results": 3,
+                      "prioritize_emergency_sops": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SOPs matched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SOPMatchResponse"
+                },
+                "examples": {
+                  "transformer_sop_matches": {
+                    "summary": "Matched SOPs for transformer failure",
+                    "value": {
+                      "match_id": "SOPMATCH-2025-10-29-0047",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "matched_at": "2025-10-29T01:40:15.234Z",
+                      "total_sops_searched": 147,
+                      "matches_found": 5,
+                      "search_time_ms": 156,
+                      "matched_sops": [
+                        {
+                          "rank": 1,
+                          "sop_id": "SOP-TR-001",
+                          "sop_title": "Transformer Failure Emergency Response Protocol",
+                          "sop_version": "3.2",
+                          "last_updated": "2024-08-15",
+                          "relevance_score": 0.98,
+                          "match_confidence": "very_high",
+                          "applicability": {
+                            "primary_match": true,
+                            "match_factors": {
+                              "equipment_type_match": 1.0,
+                              "failure_mode_match": 0.96,
+                              "hazard_match": 0.95,
+                              "urgency_match": 1.0,
+                              "context_match": 0.98
+                            },
+                            "applicability_rationale": "Primary SOP for transformer failures. Directly addresses winding insulation failure, oil containment, and emergency replacement procedures. Matches all key incident characteristics.",
+                            "scope_coverage": "Complete coverage - all aspects of incident addressed"
+                          },
+                          "sop_summary": {
+                            "purpose": "Provides comprehensive procedures for responding to transformer failures including assessment, isolation, oil containment, emergency repairs, and replacement protocols",
+                            "scope": "All distribution transformer failures (100-1000 kVA) requiring emergency response",
+                            "key_sections": [
+                              "Section 1: Initial Response and Safety",
+                              "Section 2: Failure Assessment and Classification",
+                              "Section 3: Oil Containment and Environmental Protection",
+                              "Section 4: Isolation and Load Transfer",
+                              "Section 5: Repair vs. Replacement Decision Tree",
+                              "Section 6: Emergency Replacement Procedures",
+                              "Section 7: Testing and Commissioning",
+                              "Section 8: Documentation and Reporting"
+                            ],
+                            "estimated_read_time_minutes": 25
+                          },
+                          "quick_reference": {
+                            "critical_first_steps": [
+                              "1. Establish 50-meter safety perimeter",
+                              "2. Verify transformer isolation and de-energization",
+                              "3. Deploy oil containment if leak present",
+                              "4. Transfer load to backup circuits",
+                              "5. Notify operations center and regulatory agencies"
+                            ],
+                            "key_safety_requirements": [
+                              "PPE: Arc-flash rated gear, oil-resistant clothing",
+                              "No hot work within 100 meters if oil present",
+                              "Continuous gas monitoring if enclosed space",
+                              "Ground verification before any contact"
+                            ],
+                            "decision_points": [
+                              "Repair vs. Replace: Use decision tree Section 5.2",
+                              "Oil containment: If >50 gallons leaked, EPA notification required",
+                              "Backup power: Verify critical facility backup systems operational"
+                            ],
+                            "typical_duration": "8-12 hours for complete replacement",
+                            "crew_requirements": "6 personnel with transformer certification",
+                            "equipment_needed": ["Heavy crane (30+ ton)", "Oil containment system", "Replacement transformer", "Testing equipment"]
+                          },
+                          "related_references": [
+                            {
+                              "sop_id": "SOP-EL-045",
+                              "title": "High-Voltage Equipment Failure Response",
+                              "relationship": "Supporting procedure for electrical safety protocols"
+                            },
+                            {
+                              "sop_id": "SOP-ENV-012",
+                              "title": "Oil Spill Response and Containment",
+                              "relationship": "Required for environmental compliance"
+                            }
+                          ],
+                          "compliance_requirements": [
+                            "EPA notification if oil spill >50 gallons",
+                            "State PUC notification within 2 hours",
+                            "NERC reporting if SAIDI >4 hours",
+                            "OSHA confined space procedures if applicable"
+                          ],
+                          "access_info": {
+                            "document_location": "https://sop.aegis9.local/electrical/SOP-TR-001",
+                            "hard_copy_location": "Emergency Response Manual - Section 3",
+                            "mobile_app_available": true,
+                            "offline_access": true
+                          }
+                        },
+                        {
+                          "rank": 2,
+                          "sop_id": "SOP-EL-045",
+                          "sop_title": "High-Voltage Equipment Failure Response",
+                          "sop_version": "2.7",
+                          "last_updated": "2024-06-10",
+                          "relevance_score": 0.86,
+                          "match_confidence": "high",
+                          "applicability": {
+                            "primary_match": false,
+                            "match_factors": {
+                              "equipment_type_match": 0.80,
+                              "failure_mode_match": 0.75,
+                              "hazard_match": 0.95,
+                              "urgency_match": 1.0,
+                              "context_match": 0.88
+                            },
+                            "applicability_rationale": "Supporting SOP for high-voltage equipment. Provides general electrical safety protocols, isolation procedures, and hazard assessment applicable to transformer incidents. Use in conjunction with SOP-TR-001.",
+                            "scope_coverage": "Partial coverage - focuses on electrical safety and isolation procedures"
+                          },
+                          "sop_summary": {
+                            "purpose": "General procedures for responding to high-voltage equipment failures with emphasis on electrical safety and hazard mitigation",
+                            "scope": "All high-voltage equipment (>1 kV) failures requiring emergency response",
+                            "key_sections": [
+                              "Section 1: Electrical Hazard Assessment",
+                              "Section 2: Isolation and Lockout/Tagout",
+                              "Section 3: Arc Flash Protection",
+                              "Section 4: Emergency De-energization",
+                              "Section 5: Ground Verification"
+                            ],
+                            "estimated_read_time_minutes": 15
+                          },
+                          "quick_reference": {
+                            "critical_first_steps": [
+                              "1. Assume all equipment energized until verified",
+                              "2. Establish arc flash boundary (minimum 4 feet for 11 kV)",
+                              "3. Execute isolation procedure with dual verification",
+                              "4. Apply grounds and verify de-energization"
+                            ],
+                            "key_safety_requirements": [
+                              "Arc flash PPE Category 4 minimum for 11 kV",
+                              "Insulated tools required",
+                              "Two-person rule for all high-voltage work",
+                              "Continuous communication with control room"
+                            ]
+                          },
+                          "related_references": [
+                            {
+                              "sop_id": "SOP-TR-001",
+                              "title": "Transformer Failure Emergency Response Protocol",
+                              "relationship": "Primary procedure - this is supporting"
+                            }
+                          ],
+                          "access_info": {
+                            "document_location": "https://sop.aegis9.local/electrical/SOP-EL-045",
+                            "mobile_app_available": true
+                          }
+                        },
+                        {
+                          "rank": 3,
+                          "sop_id": "SOP-ENV-012",
+                          "sop_title": "Oil Spill Response and Containment",
+                          "sop_version": "4.1",
+                          "last_updated": "2024-09-20",
+                          "relevance_score": 0.82,
+                          "match_confidence": "high",
+                          "applicability": {
+                            "primary_match": false,
+                            "match_factors": {
+                              "equipment_type_match": 0.60,
+                              "failure_mode_match": 0.85,
+                              "hazard_match": 1.0,
+                              "urgency_match": 0.90,
+                              "context_match": 0.75
+                            },
+                            "applicability_rationale": "Required SOP for oil spill management. Transformer oil leak (estimated 150 gallons) requires immediate containment and EPA compliance procedures. Critical for environmental protection.",
+                            "scope_coverage": "Focused coverage - addresses oil containment and environmental compliance"
+                          },
+                          "sop_summary": {
+                            "purpose": "Procedures for containing and remediating oil spills from electrical equipment with emphasis on environmental protection and regulatory compliance",
+                            "scope": "All mineral oil and synthetic insulating fluid spills from electrical equipment",
+                            "key_sections": [
+                              "Section 1: Immediate Containment Measures",
+                              "Section 2: Spill Assessment and Classification",
+                              "Section 3: Containment Equipment Deployment",
+                              "Section 4: EPA Notification Requirements",
+                              "Section 5: Cleanup and Disposal Procedures"
+                            ],
+                            "estimated_read_time_minutes": 12
+                          },
+                          "quick_reference": {
+                            "critical_first_steps": [
+                              "1. Stop source if safe to do so",
+                              "2. Deploy absorbent booms around perimeter",
+                              "3. Prevent drainage system entry",
+                              "4. Notify environmental coordinator",
+                              "5. Document spill extent with photos"
+                            ],
+                            "key_safety_requirements": [
+                              "Oil-resistant PPE and gloves",
+                              "No ignition sources within 100 meters",
+                              "Ventilation monitoring if enclosed",
+                              "Slippery surface hazard precautions"
+                            ],
+                            "decision_points": [
+                              "Volume >50 gallons: EPA 24-hour notification required",
+                              "Soil contamination: Environmental remediation contractor needed",
+                              "Storm drain entry: Emergency spill response team"
+                            ],
+                            "equipment_needed": ["Absorbent booms", "Containment berms", "Oil recovery pump", "Disposal containers"]
+                          },
+                          "compliance_requirements": [
+                            "EPA SPCC Plan compliance",
+                            "40 CFR 110.6 notification if >50 gallons",
+                            "State environmental agency notification",
+                            "Disposal manifest documentation"
+                          ],
+                          "access_info": {
+                            "document_location": "https://sop.aegis9.local/environmental/SOP-ENV-012",
+                            "mobile_app_available": true
+                          }
+                        },
+                        {
+                          "rank": 4,
+                          "sop_id": "SOP-SA-008",
+                          "sop_title": "Site Safety and Hazard Management",
+                          "sop_version": "3.0",
+                          "last_updated": "2024-07-01",
+                          "relevance_score": 0.71,
+                          "match_confidence": "moderate",
+                          "applicability": {
+                            "primary_match": false,
+                            "match_factors": {
+                              "equipment_type_match": 0.40,
+                              "failure_mode_match": 0.50,
+                              "hazard_match": 0.95,
+                              "urgency_match": 0.85,
+                              "context_match": 0.80
+                            },
+                            "applicability_rationale": "General safety SOP applicable to all field operations. Provides safety perimeter, hazard assessment, and public protection procedures relevant to transformer failure site management.",
+                            "scope_coverage": "General coverage - applicable safety protocols for all emergency responses"
+                          },
+                          "sop_summary": {
+                            "purpose": "General procedures for establishing and maintaining safe work sites during emergency response operations",
+                            "scope": "All field emergency response operations requiring site safety management",
+                            "key_sections": [
+                              "Section 1: Safety Perimeter Establishment",
+                              "Section 2: Hazard Identification and Marking",
+                              "Section 3: Public Access Control",
+                              "Section 4: Site Communication Protocols"
+                            ],
+                            "estimated_read_time_minutes": 10
+                          },
+                          "quick_reference": {
+                            "critical_first_steps": [
+                              "1. Establish initial safety perimeter",
+                              "2. Deploy safety cones and barrier tape",
+                              "3. Post warning signs",
+                              "4. Coordinate with police if public area"
+                            ]
+                          },
+                          "access_info": {
+                            "document_location": "https://sop.aegis9.local/safety/SOP-SA-008",
+                            "mobile_app_available": true
+                          }
+                        },
+                        {
+                          "rank": 5,
+                          "sop_id": "SOP-CM-003",
+                          "sop_title": "Critical Facility Communication Protocol",
+                          "sop_version": "2.5",
+                          "last_updated": "2024-05-12",
+                          "relevance_score": 0.68,
+                          "match_confidence": "moderate",
+                          "applicability": {
+                            "primary_match": false,
+                            "match_factors": {
+                              "equipment_type_match": 0.30,
+                              "failure_mode_match": 0.40,
+                              "hazard_match": 0.60,
+                              "urgency_match": 1.0,
+                              "context_match": 0.95
+                            },
+                            "applicability_rationale": "Communication protocols for notifying critical facilities (hospital, data center) affected by outage. Required when critical facilities are on backup power.",
+                            "scope_coverage": "Focused coverage - communication and coordination with affected critical facilities"
+                          },
+                          "sop_summary": {
+                            "purpose": "Procedures for communicating with critical facilities during service disruptions including backup power verification and restoration coordination",
+                            "scope": "All incidents affecting hospitals, emergency services, water/wastewater facilities, data centers, and government facilities",
+                            "key_sections": [
+                              "Section 1: Critical Facility Identification",
+                              "Section 2: Initial Notification Requirements",
+                              "Section 3: Backup Power Verification",
+                              "Section 4: Status Update Frequency"
+                            ],
+                            "estimated_read_time_minutes": 8
+                          },
+                          "quick_reference": {
+                            "critical_first_steps": [
+                              "1. Identify affected critical facilities from outage map",
+                              "2. Call facility manager within 15 minutes",
+                              "3. Verify backup power operational",
+                              "4. Provide restoration estimate",
+                              "5. Establish update interval (hourly for hospitals)"
+                            ],
+                            "key_requirements": [
+                              "Hospital notifications: Operations Manager approval",
+                              "Water facilities: Coordinate with Public Works",
+                              "Data centers: Document backup runtime"
+                            ]
+                          },
+                          "access_info": {
+                            "document_location": "https://sop.aegis9.local/communications/SOP-CM-003",
+                            "mobile_app_available": true
+                          }
+                        }
+                      ],
+                      "matching_summary": {
+                        "primary_sop": "SOP-TR-001 - Transformer Failure Emergency Response Protocol",
+                        "supporting_sops_count": 4,
+                        "critical_sops_identified": 3,
+                        "comprehensive_coverage": true,
+                        "gaps_identified": []
+                      },
+                      "recommended_reading_order": [
+                        "1. SOP-TR-001 - Primary procedure (read fully)",
+                        "2. SOP-EL-045 - Section 2 (Isolation procedures)",
+                        "3. SOP-ENV-012 - Section 1 (Immediate containment)",
+                        "4. SOP-SA-008 - Section 1 (Safety perimeter)",
+                        "5. SOP-CM-003 - Quick reference only"
+                      ],
+                      "estimated_total_prep_time": "45 minutes for complete SOP review",
+                      "critical_actions_summary": {
+                        "immediate_actions": [
+                          "Establish 50m safety perimeter (SOP-SA-008)",
+                          "Verify isolation and de-energization (SOP-EL-045)",
+                          "Deploy oil containment (SOP-ENV-012)",
+                          "Notify critical facilities (SOP-CM-003)",
+                          "Transfer load to backup circuits (SOP-TR-001)"
+                        ],
+                        "within_1_hour": [
+                          "Complete damage assessment (SOP-TR-001 Section 2)",
+                          "EPA notification if oil >50 gallons (SOP-ENV-012)",
+                          "Operations center notification (SOP-TR-001)",
+                          "Verify hospital backup power (SOP-CM-003)"
+                        ],
+                        "planning_phase": [
+                          "Repair vs. replace decision (SOP-TR-001 Section 5)",
+                          "Resource mobilization (SOP-TR-001 Section 6)",
+                          "Regulatory notifications (SOP-TR-001 Section 8)"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient matching criteria",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "insufficient_criteria": {
+                    "summary": "Insufficient incident characteristics",
+                    "value": {
+                      "error": "InsufficientCriteriaError",
+                      "message": "Insufficient criteria for SOP matching",
+                      "details": "Minimum required: incident_type and (equipment_type OR keywords). Received only incident_type.",
+                      "timestamp": "2025-10-29T01:40:20Z",
+                      "request_id": "req_err_sop_001",
+                      "suggestions": [
+                        "Provide equipment_type for better matching",
+                        "Include failure_mode or hazards_present",
+                        "Add relevant keywords"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching SOPs found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "no_matches": {
+                    "summary": "No SOPs match criteria",
+                    "value": {
+                      "error": "NoMatchesFoundError",
+                      "message": "No SOPs found matching criteria",
+                      "details": "Searched 147 SOPs. No matches exceeded minimum relevance score of 0.60. Try lowering relevance threshold or broadening criteria.",
+                      "timestamp": "2025-10-29T01:40:25Z",
+                      "request_id": "req_404_sop_001",
+                      "suggestions": [
+                        "Lower min_relevance_score to 0.50",
+                        "Use more general keywords",
+                        "Check incident_type spelling"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/sop/{sop_id}": {
+      "get": {
+        "summary": "Get SOP details",
+        "description": "Retrieves complete details for specific SOP including full content, sections, checklists, and reference materials.",
+        "operationId": "get_sop",
+        "tags": ["SOP Retrieval"],
+        "parameters": [
+          {
+            "name": "sop_id",
+            "in": "path",
+            "description": "SOP identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^SOP-[A-Z]{2,3}-[0-9]{3}$",
+              "example": "SOP-TR-001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SOP details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SOPDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SOP not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/sop/search": {
+      "get": {
+        "summary": "Search SOPs by keywords",
+        "description": "Performs keyword-based search across SOP library. Returns matching SOPs ranked by relevance.",
+        "operationId": "search_sops",
+        "tags": ["SOP Search"],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Search query keywords",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "transformer failure emergency"
+            }
+          },
+          {
+            "name": "max_results",
+            "in": "query",
+            "description": "Maximum results to return",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SOPSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid search query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SOPMatchRequest": {
+        "type": "object",
+        "required": ["match_request_id", "incident_id", "incident_characteristics"],
+        "properties": {
+          "match_request_id": {
+            "type": "string",
+            "example": "SOPMATCH-2025-10-29-0047"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-29-0047"
+          },
+          "incident_characteristics": {
+            "type": "object",
+            "description": "Incident characteristics for matching",
+            "properties": {
+              "incident_type": {
+                "type": "string",
+                "enum": ["equipment_failure", "storm_damage", "fire", "accident", "power_outage", "other"],
+                "example": "equipment_failure"
+              },
+              "equipment_type": {"type": "string"},
+              "equipment_subtype": {"type": "string"},
+              "capacity_kva": {"type": "integer"},
+              "failure_mode": {"type": "string"},
+              "failure_indicators": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "hazards_present": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "urgency_level": {
+                "type": "string",
+                "enum": ["immediate", "critical", "high", "medium", "low"]
+              },
+              "location_type": {"type": "string"},
+              "customers_affected": {"type": "integer"}
+            }
+          },
+          "keywords": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Keywords for semantic matching"
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "phase": {"type": "string"},
+              "response_mode": {"type": "string"},
+              "weather_conditions": {"type": "string"}
+            }
+          },
+          "match_options": {
+            "type": "object",
+            "properties": {
+              "max_results": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20,
+                "default": 5
+              },
+              "min_relevance_score": {
+                "type": "number",
+                "format": "float",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.60
+              },
+              "include_related_sops": {"type": "boolean", "default": true},
+              "prioritize_emergency_sops": {"type": "boolean", "default": false},
+              "include_quick_reference": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "SOPMatchResponse": {
+        "type": "object",
+        "required": ["match_id", "incident_id", "matched_at", "matches_found", "matched_sops"],
+        "properties": {
+          "match_id": {"type": "string"},
+          "incident_id": {"type": "string"},
+          "matched_at": {"type": "string", "format": "date-time"},
+          "total_sops_searched": {"type": "integer"},
+          "matches_found": {"type": "integer"},
+          "search_time_ms": {"type": "integer"},
+          "matched_sops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {"type": "integer"},
+                "sop_id": {"type": "string"},
+                "sop_title": {"type": "string"},
+                "sop_version": {"type": "string"},
+                "last_updated": {"type": "string", "format": "date"},
+                "relevance_score": {"type": "number", "format": "float"},
+                "match_confidence": {"type": "string"},
+                "applicability": {"type": "object"},
+                "sop_summary": {"type": "object"},
+                "quick_reference": {"type": "object"},
+                "related_references": {
+                  "type": "array",
+                  "items": {"type": "object"}
+                },
+                "compliance_requirements": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "access_info": {"type": "object"}
+              }
+            }
+          },
+          "matching_summary": {"type": "object"},
+          "recommended_reading_order": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "estimated_total_prep_time": {"type": "string"},
+          "critical_actions_summary": {"type": "object"}
+        }
+      },
+      "SOPDetailResponse": {
+        "type": "object",
+        "required": ["sop_id", "sop_title", "version", "content"],
+        "properties": {
+          "sop_id": {"type": "string"},
+          "sop_title": {"type": "string"},
+          "version": {"type": "string"},
+          "last_updated": {"type": "string", "format": "date"},
+          "status": {"type": "string"},
+          "content": {
+            "type": "object",
+            "properties": {
+              "purpose": {"type": "string"},
+              "scope": {"type": "string"},
+              "sections": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          }
+        }
+      },
+      "SOPSearchResponse": {
+        "type": "object",
+        "required": ["search_id", "query", "results_found", "results"],
+        "properties": {
+          "search_id": {"type": "string"},
+          "query": {"type": "string"},
+          "searched_at": {"type": "string", "format": "date-time"},
+          "results_found": {"type": "integer"},
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sop_id": {"type": "string"},
+                "sop_title": {"type": "string"},
+                "relevance_score": {"type": "number", "format": "float"},
+                "snippet": {"type": "string"}
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "SOP Matching",
+      "description": "Match SOPs to incidents using intelligent algorithms"
+    },
+    {
+      "name": "SOP Retrieval",
+      "description": "Retrieve complete SOP details"
+    },
+    {
+      "name": "SOP Search",
+      "description": "Keyword-based SOP search"
+    }
+  ]
+}

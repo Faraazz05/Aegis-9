@@ -1,0 +1,1084 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Agent Status Monitor",
+    "description": "Real-time monitoring system for agent availability, workload, and capacity. Queries all AEGIS-9 agents to determine current status (available, busy, at capacity, offline), active task count, performance metrics, and health indicators. Enables intelligent work routing, load balancing, and capacity planning for the Orchestrator agent.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/agent/status/all": {
+      "get": {
+        "summary": "Get status of all agents",
+        "description": "Retrieves current status, workload, and availability for all AEGIS-9 agents. Returns comprehensive list with active tasks, queue depth, performance metrics, and capacity indicators. Used for intelligent work routing and load balancing decisions.",
+        "operationId": "get_all_agent_status",
+        "tags": ["Agent Monitoring"],
+        "parameters": [
+          {
+            "name": "include_metrics",
+            "in": "query",
+            "description": "Include performance metrics",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "include_health",
+            "in": "query",
+            "description": "Include health indicators",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "filter_status",
+            "in": "query",
+            "description": "Filter by status (comma-separated)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "available,busy"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agent statuses retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllAgentStatusResponse"
+                },
+                "examples": {
+                  "all_agents": {
+                    "summary": "Status of all AEGIS-9 agents",
+                    "value": {
+                      "timestamp": "2025-10-29T01:08:15.234Z",
+                      "total_agents": 7,
+                      "agents_online": 7,
+                      "agents_available": 4,
+                      "agents_busy": 2,
+                      "agents_at_capacity": 1,
+                      "agents_offline": 0,
+                      "system_load": {
+                        "overall_utilization": 0.58,
+                        "active_incidents": 3,
+                        "queued_tasks": 8,
+                        "average_response_time_seconds": 2.4
+                      },
+                      "agents": [
+                        {
+                          "agent_id": "orchestrator_001",
+                          "agent_name": "Orchestrator Agent 001",
+                          "agent_type": "orchestrator",
+                          "status": "busy",
+                          "availability": "limited",
+                          "last_heartbeat": "2025-10-29T01:08:14Z",
+                          "uptime_hours": 72.5,
+                          "workload": {
+                            "active_tasks": 3,
+                            "max_concurrent_tasks": 5,
+                            "capacity_used_percent": 60,
+                            "queued_tasks": 2,
+                            "tasks_completed_today": 47,
+                            "average_task_duration_minutes": 8.2
+                          },
+                          "current_assignments": [
+                            {
+                              "task_id": "TASK-001",
+                              "task_type": "incident_coordination",
+                              "incident_id": "INC-2025-10-29-0047",
+                              "started_at": "2025-10-29T00:43:15Z",
+                              "priority": "critical",
+                              "estimated_completion": "2025-10-29T01:15:00Z"
+                            },
+                            {
+                              "task_id": "TASK-002",
+                              "task_type": "agent_handoff",
+                              "incident_id": "INC-2025-10-29-0048",
+                              "started_at": "2025-10-29T01:02:30Z",
+                              "priority": "high",
+                              "estimated_completion": "2025-10-29T01:10:00Z"
+                            },
+                            {
+                              "task_id": "TASK-003",
+                              "task_type": "status_monitoring",
+                              "started_at": "2025-10-29T01:05:00Z",
+                              "priority": "low",
+                              "estimated_completion": "2025-10-29T01:20:00Z"
+                            }
+                          ],
+                          "performance_metrics": {
+                            "response_time_avg_seconds": 1.8,
+                            "success_rate": 0.98,
+                            "error_rate": 0.02,
+                            "tasks_per_hour": 6.5,
+                            "cpu_usage_percent": 42,
+                            "memory_usage_mb": 1847
+                          },
+                          "health_status": {
+                            "status": "healthy",
+                            "last_error": null,
+                            "error_count_1h": 0,
+                            "warning_count_1h": 2,
+                            "last_maintenance": "2025-10-26T10:00:00Z"
+                          },
+                          "capabilities": {
+                            "can_accept_tasks": true,
+                            "preferred_task_types": ["incident_coordination", "alert_processing", "agent_handoff"],
+                            "max_priority_level": "critical"
+                          }
+                        },
+                        {
+                          "agent_id": "sentinel_002",
+                          "agent_name": "Sentinel Agent 002",
+                          "agent_type": "sentinel",
+                          "status": "available",
+                          "availability": "full",
+                          "last_heartbeat": "2025-10-29T01:08:13Z",
+                          "uptime_hours": 72.5,
+                          "workload": {
+                            "active_tasks": 0,
+                            "max_concurrent_tasks": 3,
+                            "capacity_used_percent": 0,
+                            "queued_tasks": 0,
+                            "tasks_completed_today": 12,
+                            "average_task_duration_minutes": 45.3
+                          },
+                          "current_assignments": [],
+                          "performance_metrics": {
+                            "response_time_avg_seconds": 2.1,
+                            "success_rate": 0.96,
+                            "error_rate": 0.04,
+                            "tasks_per_hour": 1.2,
+                            "cpu_usage_percent": 18,
+                            "memory_usage_mb": 924
+                          },
+                          "health_status": {
+                            "status": "healthy",
+                            "last_error": null,
+                            "error_count_1h": 0,
+                            "warning_count_1h": 0,
+                            "last_maintenance": "2025-10-26T10:00:00Z"
+                          },
+                          "capabilities": {
+                            "can_accept_tasks": true,
+                            "preferred_task_types": ["damage_assessment", "field_coordination", "safety_inspection"],
+                            "max_priority_level": "critical"
+                          }
+                        },
+                        {
+                          "agent_id": "governor_001",
+                          "agent_name": "Governor Agent 001",
+                          "agent_type": "governor",
+                          "status": "available",
+                          "availability": "full",
+                          "last_heartbeat": "2025-10-29T01:08:15Z",
+                          "uptime_hours": 72.5,
+                          "workload": {
+                            "active_tasks": 1,
+                            "max_concurrent_tasks": 4,
+                            "capacity_used_percent": 25,
+                            "queued_tasks": 1,
+                            "tasks_completed_today": 34,
+                            "average_task_duration_minutes": 3.7
+                          },
+                          "current_assignments": [
+                            {
+                              "task_id": "TASK-047",
+                              "task_type": "compliance_check",
+                              "incident_id": "INC-2025-10-29-0047",
+                              "started_at": "2025-10-29T01:06:00Z",
+                              "priority": "high",
+                              "estimated_completion": "2025-10-29T01:12:00Z"
+                            }
+                          ],
+                          "performance_metrics": {
+                            "response_time_avg_seconds": 0.9,
+                            "success_rate": 0.99,
+                            "error_rate": 0.01,
+                            "tasks_per_hour": 9.2,
+                            "cpu_usage_percent": 28,
+                            "memory_usage_mb": 1124
+                          },
+                          "health_status": {
+                            "status": "healthy",
+                            "last_error": null,
+                            "error_count_1h": 0,
+                            "warning_count_1h": 1,
+                            "last_maintenance": "2025-10-26T10:00:00Z"
+                          },
+                          "capabilities": {
+                            "can_accept_tasks": true,
+                            "preferred_task_types": ["compliance_check", "regulatory_review", "risk_assessment"],
+                            "max_priority_level": "critical"
+                          }
+                        },
+                        {
+                          "agent_id": "planner_003",
+                          "agent_name": "Planner Agent 003",
+                          "agent_type": "planner",
+                          "status": "busy",
+                          "availability": "limited",
+                          "last_heartbeat": "2025-10-29T01:08:14Z",
+                          "uptime_hours": 72.5,
+                          "workload": {
+                            "active_tasks": 2,
+                            "max_concurrent_tasks": 3,
+                            "capacity_used_percent": 67,
+                            "queued_tasks": 3,
+                            "tasks_completed_today": 28,
+                            "average_task_duration_minutes": 22.5
+                          },
+                          "current_assignments": [
+                            {
+                              "task_id": "TASK-023",
+                              "task_type": "work_order_generation",
+                              "incident_id": "INC-2025-10-29-0047",
+                              "started_at": "2025-10-29T00:52:00Z",
+                              "priority": "critical",
+                              "estimated_completion": "2025-10-29T01:18:00Z"
+                            },
+                            {
+                              "task_id": "TASK-024",
+                              "task_type": "resource_planning",
+                              "incident_id": "INC-2025-10-29-0049",
+                              "started_at": "2025-10-29T01:00:00Z",
+                              "priority": "high",
+                              "estimated_completion": "2025-10-29T01:25:00Z"
+                            }
+                          ],
+                          "performance_metrics": {
+                            "response_time_avg_seconds": 3.2,
+                            "success_rate": 0.97,
+                            "error_rate": 0.03,
+                            "tasks_per_hour": 2.7,
+                            "cpu_usage_percent": 58,
+                            "memory_usage_mb": 2145
+                          },
+                          "health_status": {
+                            "status": "healthy",
+                            "last_error": null,
+                            "error_count_1h": 1,
+                            "warning_count_1h": 3,
+                            "last_maintenance": "2025-10-26T10:00:00Z"
+                          },
+                          "capabilities": {
+                            "can_accept_tasks": true,
+                            "preferred_task_types": ["work_order_generation", "resource_planning", "procedure_sequencing"],
+                            "max_priority_level": "critical"
+                          }
+                        },
+                        {
+                          "agent_id": "scheduler_004",
+                          "agent_name": "Scheduler Agent 004",
+                          "agent_type": "scheduler",
+                          "status": "at_capacity",
+                          "availability": "none",
+                          "last_heartbeat": "2025-10-29T01:08:15Z",
+                          "uptime_hours": 72.5,
+                          "workload": {
+                            "active_tasks": 5,
+                            "max_concurrent_tasks": 5,
+                            "capacity_used_percent": 100,
+                            "queued_tasks": 2,
+                            "tasks_completed_today": 67,
+                            "average_task_duration_minutes": 12.8
+                          },
+                          "current_assignments": [
+                            {
+                              "task_id": "TASK-078",
+                              "task_type": "crew_assignment",
+                              "incident_id": "INC-2025-10-29-0047",
+                              "started_at": "2025-10-29T00:58:00Z",
+                              "priority": "critical",
+                              "estimated_completion": "2025-10-29T01:14:00Z"
+                            },
+                            {
+                              "task_id": "TASK-079",
+                              "task_type": "equipment_reservation",
+                              "incident_id": "INC-2025-10-29-0048",
+                              "started_at": "2025-10-29T01:01:00Z",
+                              "priority": "high",
+                              "estimated_completion": "2025-10-29T01:16:00Z"
+                            }
+                          ],
+                          "performance_metrics": {
+                            "response_time_avg_seconds": 2.8,
+                            "success_rate": 0.95,
+                            "error_rate": 0.05,
+                            "tasks_per_hour": 5.6,
+                            "cpu_usage_percent": 72,
+                            "memory_usage_mb": 1678
+                          },
+                          "health_status": {
+                            "status": "healthy",
+                            "last_error": null,
+                            "error_count_1h": 2,
+                            "warning_count_1h": 5,
+                            "last_maintenance": "2025-10-26T10:00:00Z"
+                          },
+                          "capabilities": {
+                            "can_accept_tasks": false,
+                            "preferred_task_types": ["crew_assignment", "equipment_reservation", "schedule_optimization"],
+                            "max_priority_level": "critical"
+                          },
+                          "capacity_warning": "Agent at maximum capacity. Consider routing to backup scheduler or queuing work."
+                        },
+                        {
+                          "agent_id": "supply_005",
+                          "agent_name": "Supply Agent 005",
+                          "agent_type": "supply",
+                          "status": "available",
+                          "availability": "full",
+                          "last_heartbeat": "2025-10-29T01:08:13Z",
+                          "uptime_hours": 72.5,
+                          "workload": {
+                            "active_tasks": 1,
+                            "max_concurrent_tasks": 4,
+                            "capacity_used_percent": 25,
+                            "queued_tasks": 0,
+                            "tasks_completed_today": 23,
+                            "average_task_duration_minutes": 15.7
+                          },
+                          "current_assignments": [
+                            {
+                              "task_id": "TASK-056",
+                              "task_type": "material_allocation",
+                              "incident_id": "INC-2025-10-29-0047",
+                              "started_at": "2025-10-29T01:03:00Z",
+                              "priority": "high",
+                              "estimated_completion": "2025-10-29T01:20:00Z"
+                            }
+                          ],
+                          "performance_metrics": {
+                            "response_time_avg_seconds": 2.3,
+                            "success_rate": 0.94,
+                            "error_rate": 0.06,
+                            "tasks_per_hour": 3.8,
+                            "cpu_usage_percent": 34,
+                            "memory_usage_mb": 1345
+                          },
+                          "health_status": {
+                            "status": "healthy",
+                            "last_error": "2025-10-29T00:45:00Z",
+                            "error_count_1h": 2,
+                            "warning_count_1h": 4,
+                            "last_maintenance": "2025-10-26T10:00:00Z"
+                          },
+                          "capabilities": {
+                            "can_accept_tasks": true,
+                            "preferred_task_types": ["material_allocation", "inventory_management", "procurement"],
+                            "max_priority_level": "critical"
+                          }
+                        },
+                        {
+                          "agent_id": "auditor_001",
+                          "agent_name": "Auditor Agent 001",
+                          "agent_type": "auditor",
+                          "status": "available",
+                          "availability": "full",
+                          "last_heartbeat": "2025-10-29T01:08:14Z",
+                          "uptime_hours": 72.5,
+                          "workload": {
+                            "active_tasks": 0,
+                            "max_concurrent_tasks": 3,
+                            "capacity_used_percent": 0,
+                            "queued_tasks": 0,
+                            "tasks_completed_today": 19,
+                            "average_task_duration_minutes": 8.4
+                          },
+                          "current_assignments": [],
+                          "performance_metrics": {
+                            "response_time_avg_seconds": 1.2,
+                            "success_rate": 0.99,
+                            "error_rate": 0.01,
+                            "tasks_per_hour": 7.9,
+                            "cpu_usage_percent": 22,
+                            "memory_usage_mb": 987
+                          },
+                          "health_status": {
+                            "status": "healthy",
+                            "last_error": null,
+                            "error_count_1h": 0,
+                            "warning_count_1h": 0,
+                            "last_maintenance": "2025-10-26T10:00:00Z"
+                          },
+                          "capabilities": {
+                            "can_accept_tasks": true,
+                            "preferred_task_types": ["audit_logging", "compliance_reporting", "trail_verification"],
+                            "max_priority_level": "high"
+                          }
+                        }
+                      ],
+                      "routing_recommendations": {
+                        "best_available_agents": [
+                          {
+                            "agent_id": "sentinel_002",
+                            "agent_type": "sentinel",
+                            "availability_score": 100,
+                            "reason": "Fully available with no active tasks"
+                          },
+                          {
+                            "agent_id": "auditor_001",
+                            "agent_type": "auditor",
+                            "availability_score": 100,
+                            "reason": "Fully available with no active tasks"
+                          },
+                          {
+                            "agent_id": "governor_001",
+                            "agent_type": "governor",
+                            "availability_score": 75,
+                            "reason": "Available with minimal workload (25% capacity)"
+                          }
+                        ],
+                        "agents_to_avoid": [
+                          {
+                            "agent_id": "scheduler_004",
+                            "agent_type": "scheduler",
+                            "reason": "At maximum capacity (100%)",
+                            "recommendation": "Queue work or use backup scheduler"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/status/{agent_id}": {
+      "get": {
+        "summary": "Get detailed status of specific agent",
+        "description": "Retrieves comprehensive status information for a single agent including current workload, task details, performance history, and health diagnostics.",
+        "operationId": "get_agent_status",
+        "tags": ["Agent Monitoring"],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "description": "Unique agent identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z_]+_[0-9]{3}$",
+              "example": "orchestrator_001"
+            }
+          },
+          {
+            "name": "include_history",
+            "in": "query",
+            "description": "Include historical performance data",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "history_hours",
+            "in": "query",
+            "description": "Hours of history to include",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 168,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agent status retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentStatusDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid agent ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "Agent does not exist",
+                    "value": {
+                      "error": "NotFoundError",
+                      "message": "Agent not found: invalid_agent_999",
+                      "details": "The specified agent ID does not exist in the system",
+                      "timestamp": "2025-10-29T01:08:20Z",
+                      "request_id": "req_404_agent_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/heartbeat": {
+      "post": {
+        "summary": "Agent heartbeat registration",
+        "description": "Allows agents to register heartbeat and update their current status. Used by agents to maintain presence in the monitoring system.",
+        "operationId": "register_heartbeat",
+        "tags": ["Agent Management"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatRequest"
+              },
+              "examples": {
+                "heartbeat": {
+                  "summary": "Agent heartbeat update",
+                  "value": {
+                    "agent_id": "planner_003",
+                    "status": "busy",
+                    "active_task_count": 2,
+                    "queued_task_count": 3,
+                    "capacity_used_percent": 67,
+                    "health_status": "healthy"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Heartbeat registered successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeartbeatResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/capacity": {
+      "get": {
+        "summary": "Get system-wide capacity summary",
+        "description": "Returns aggregated capacity metrics across all agents including total capacity, utilization rates, bottlenecks, and load distribution.",
+        "operationId": "get_capacity_summary",
+        "tags": ["Agent Analytics"],
+        "responses": {
+          "200": {
+            "description": "Capacity summary retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacitySummaryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AllAgentStatusResponse": {
+        "type": "object",
+        "required": ["timestamp", "total_agents", "agents"],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T01:08:15.234Z"
+          },
+          "total_agents": {
+            "type": "integer",
+            "example": 7
+          },
+          "agents_online": {
+            "type": "integer",
+            "example": 7
+          },
+          "agents_available": {
+            "type": "integer",
+            "example": 4
+          },
+          "agents_busy": {
+            "type": "integer",
+            "example": 2
+          },
+          "agents_at_capacity": {
+            "type": "integer",
+            "example": 1
+          },
+          "agents_offline": {
+            "type": "integer",
+            "example": 0
+          },
+          "system_load": {
+            "type": "object",
+            "properties": {
+              "overall_utilization": {
+                "type": "number",
+                "format": "float",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "active_incidents": {"type": "integer"},
+              "queued_tasks": {"type": "integer"},
+              "average_response_time_seconds": {
+                "type": "number",
+                "format": "float"
+              }
+            }
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentStatus"
+            }
+          },
+          "routing_recommendations": {
+            "type": "object",
+            "properties": {
+              "best_available_agents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "agent_id": {"type": "string"},
+                    "agent_type": {"type": "string"},
+                    "availability_score": {"type": "integer"},
+                    "reason": {"type": "string"}
+                  }
+                }
+              },
+              "agents_to_avoid": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "agent_id": {"type": "string"},
+                    "agent_type": {"type": "string"},
+                    "reason": {"type": "string"},
+                    "recommendation": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "AgentStatus": {
+        "type": "object",
+        "required": ["agent_id", "agent_type", "status", "availability"],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "example": "orchestrator_001"
+          },
+          "agent_name": {
+            "type": "string",
+            "example": "Orchestrator Agent 001"
+          },
+          "agent_type": {
+            "type": "string",
+            "enum": ["orchestrator", "sentinel", "governor", "planner", "scheduler", "supply", "auditor"],
+            "example": "orchestrator"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["available", "busy", "at_capacity", "maintenance", "offline"],
+            "example": "busy"
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["full", "limited", "none"],
+            "example": "limited"
+          },
+          "last_heartbeat": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T01:08:14Z"
+          },
+          "uptime_hours": {
+            "type": "number",
+            "format": "float",
+            "example": 72.5
+          },
+          "workload": {
+            "type": "object",
+            "properties": {
+              "active_tasks": {"type": "integer"},
+              "max_concurrent_tasks": {"type": "integer"},
+              "capacity_used_percent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "queued_tasks": {"type": "integer"},
+              "tasks_completed_today": {"type": "integer"},
+              "average_task_duration_minutes": {
+                "type": "number",
+                "format": "float"
+              }
+            }
+          },
+          "current_assignments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "task_id": {"type": "string"},
+                "task_type": {"type": "string"},
+                "incident_id": {"type": "string"},
+                "started_at": {"type": "string", "format": "date-time"},
+                "priority": {"type": "string"},
+                "estimated_completion": {"type": "string", "format": "date-time"}
+              }
+            }
+          },
+          "performance_metrics": {
+            "type": "object",
+            "properties": {
+              "response_time_avg_seconds": {
+                "type": "number",
+                "format": "float"
+              },
+              "success_rate": {
+                "type": "number",
+                "format": "float",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "error_rate": {
+                "type": "number",
+                "format": "float",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "tasks_per_hour": {
+                "type": "number",
+                "format": "float"
+              },
+              "cpu_usage_percent": {"type": "integer"},
+              "memory_usage_mb": {"type": "integer"}
+            }
+          },
+          "health_status": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["healthy", "degraded", "unhealthy"]
+              },
+              "last_error": {"type": "string", "format": "date-time"},
+              "error_count_1h": {"type": "integer"},
+              "warning_count_1h": {"type": "integer"},
+              "last_maintenance": {"type": "string", "format": "date-time"}
+            }
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "can_accept_tasks": {"type": "boolean"},
+              "preferred_task_types": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "max_priority_level": {"type": "string"}
+            }
+          },
+          "capacity_warning": {
+            "type": "string",
+            "description": "Warning message if agent is near or at capacity"
+          }
+        }
+      },
+      "AgentStatusDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AgentStatus"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "historical_performance": {
+                "type": "object",
+                "properties": {
+                  "time_period_hours": {"type": "integer"},
+                  "tasks_completed": {"type": "integer"},
+                  "average_response_time": {"type": "number", "format": "float"},
+                  "success_rate": {"type": "number", "format": "float"},
+                  "peak_utilization": {"type": "number", "format": "float"},
+                  "average_utilization": {"type": "number", "format": "float"}
+                }
+              }
+            }
+          }
+        ]
+      },
+      "HeartbeatRequest": {
+        "type": "object",
+        "required": ["agent_id", "status"],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[a-z_]+_[0-9]{3}$",
+            "example": "planner_003"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["available", "busy", "at_capacity", "maintenance"],
+            "example": "busy"
+          },
+          "active_task_count": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2
+          },
+          "queued_task_count": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 3
+          },
+          "capacity_used_percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 67
+          },
+          "health_status": {
+            "type": "string",
+            "enum": ["healthy", "degraded", "unhealthy"],
+            "example": "healthy"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "HeartbeatResponse": {
+        "type": "object",
+        "required": ["agent_id", "status", "received_at"],
+        "properties": {
+          "agent_id": {"type": "string"},
+          "status": {"type": "string"},
+          "received_at": {"type": "string", "format": "date-time"},
+          "next_heartbeat_expected": {"type": "string", "format": "date-time"},
+          "system_instructions": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Any special instructions or warnings for the agent"
+          }
+        }
+      },
+      "CapacitySummaryResponse": {
+        "type": "object",
+        "required": ["timestamp", "overall_capacity"],
+        "properties": {
+          "timestamp": {"type": "string", "format": "date-time"},
+          "overall_capacity": {
+            "type": "object",
+            "properties": {
+              "total_agent_slots": {"type": "integer"},
+              "slots_in_use": {"type": "integer"},
+              "slots_available": {"type": "integer"},
+              "utilization_percent": {
+                "type": "number",
+                "format": "float"
+              }
+            }
+          },
+          "by_agent_type": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "total_capacity": {"type": "integer"},
+                "used_capacity": {"type": "integer"},
+                "utilization_percent": {"type": "number", "format": "float"}
+              }
+            }
+          },
+          "bottlenecks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "agent_type": {"type": "string"},
+                "utilization_percent": {"type": "number", "format": "float"},
+                "queued_tasks": {"type": "integer"},
+                "severity": {"type": "string"},
+                "recommendation": {"type": "string"}
+              }
+            }
+          },
+          "load_distribution": {
+            "type": "object",
+            "properties": {
+              "balanced": {"type": "boolean"},
+              "variance": {"type": "number", "format": "float"},
+              "overloaded_agents": {"type": "integer"},
+              "underutilized_agents": {"type": "integer"}
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Agent Monitoring",
+      "description": "Monitor agent status, workload, and availability"
+    },
+    {
+      "name": "Agent Management",
+      "description": "Agent heartbeat and status updates"
+    },
+    {
+      "name": "Agent Analytics",
+      "description": "System-wide capacity and performance analytics"
+    }
+  ]
+}

@@ -1,0 +1,605 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Travel Time Calculator",
+    "description": "Calculates estimated travel time for crews from current location to incident site using real-time GPS data, traffic conditions, route optimization, and historical travel patterns. Integrates with mapping services (Google Maps API, HERE Maps), fleet tracking systems, and traffic APIs. Considers route distance, current traffic, weather conditions, vehicle type, and time of day. Provides optimized routes with turn-by-turn directions, alternative routes, and real-time ETA updates. Used by AEGIS-9 Scheduler agent for accurate crew arrival time prediction.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/travel/calculate-time": {
+      "post": {
+        "summary": "Calculate travel time to incident site",
+        "description": "Calculates estimated travel time from crew location to incident site. Considers real-time traffic, weather, route optimization, and vehicle characteristics. Returns travel time estimates with route details and ETA.",
+        "operationId": "calculate_travel_time",
+        "tags": ["Travel Time Calculation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TravelTimeRequest"
+              },
+              "examples": {
+                "crew_to_substation": {
+                  "summary": "Calculate travel time from crew location to substation",
+                  "value": {
+                    "calculation_id": "TRAVEL-CALC-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "origin": {
+                      "location_type": "crew_current_location",
+                      "location_name": "District Office North",
+                      "address": "4567 Industrial Parkway, North District",
+                      "coordinates": {
+                        "latitude": 40.7829,
+                        "longitude": -73.9654
+                      },
+                      "gps_source": "fleet_tracking_system",
+                      "gps_timestamp": "2025-10-29T13:40:00Z"
+                    },
+                    "destination": {
+                      "location_type": "incident_site",
+                      "location_name": "Downtown Substation Alpha",
+                      "address": "1234 Main Street, Downtown",
+                      "coordinates": {
+                        "latitude": 40.7589,
+                        "longitude": -73.9851
+                      }
+                    },
+                    "travel_parameters": {
+                      "vehicle_type": "utility_truck",
+                      "vehicle_id": "TRUCK-A-12",
+                      "crew_size": 6,
+                      "equipment_load": "heavy",
+                      "emergency_response": true,
+                      "departure_time": "2025-10-29T14:00:00Z"
+                    },
+                    "calculation_options": {
+                      "consider_traffic": true,
+                      "consider_weather": true,
+                      "include_alternative_routes": true,
+                      "optimize_for": "fastest",
+                      "avoid_tolls": false,
+                      "avoid_highways": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Travel time calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravelTimeResponse"
+                },
+                "examples": {
+                  "travel_time_result": {
+                    "summary": "Travel time with optimal route",
+                    "value": {
+                      "calculation_id": "TRAVEL-CALC-2025-10-29-0047",
+                      "calculated_at": "2025-10-29T13:44:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "travel_summary": {
+                        "estimated_travel_time_minutes": 25,
+                        "estimated_travel_time_formatted": "25 minutes",
+                        "distance_miles": 18.3,
+                        "distance_kilometers": 29.5,
+                        "departure_time": "2025-10-29T14:00:00Z",
+                        "estimated_arrival_time": "2025-10-29T14:25:00Z",
+                        "route_type": "optimal",
+                        "traffic_conditions": "moderate",
+                        "confidence_level": 0.87
+                      },
+                      "optimal_route": {
+                        "route_id": "ROUTE-001",
+                        "route_name": "Via I-95 South and Downtown Expressway",
+                        "route_description": "Fastest route using highways",
+                        "distance_miles": 18.3,
+                        "distance_kilometers": 29.5,
+                        "estimated_time_minutes": 25,
+                        "estimated_time_range": {
+                          "minimum_minutes": 22,
+                          "maximum_minutes": 30,
+                          "typical_minutes": 25
+                        },
+                        "traffic_delay_minutes": 7,
+                        "base_travel_time_minutes": 18,
+                        "traffic_adjusted_time_minutes": 25,
+                        "route_segments": [
+                          {
+                            "segment_number": 1,
+                            "instruction": "Head south on Industrial Parkway",
+                            "distance_miles": 0.8,
+                            "estimated_time_minutes": 2,
+                            "road_name": "Industrial Parkway",
+                            "road_type": "local_road"
+                          },
+                          {
+                            "segment_number": 2,
+                            "instruction": "Turn right onto I-95 South ramp",
+                            "distance_miles": 0.3,
+                            "estimated_time_minutes": 1,
+                            "road_type": "ramp"
+                          },
+                          {
+                            "segment_number": 3,
+                            "instruction": "Merge onto I-95 South",
+                            "distance_miles": 12.7,
+                            "estimated_time_minutes": 14,
+                            "road_name": "Interstate 95 South",
+                            "road_type": "highway",
+                            "speed_limit_mph": 65,
+                            "current_speed_mph": 52,
+                            "traffic_condition": "moderate",
+                            "traffic_delay_minutes": 4
+                          },
+                          {
+                            "segment_number": 4,
+                            "instruction": "Take exit 14 toward Downtown Expressway",
+                            "distance_miles": 0.5,
+                            "estimated_time_minutes": 1,
+                            "road_type": "exit_ramp"
+                          },
+                          {
+                            "segment_number": 5,
+                            "instruction": "Continue on Downtown Expressway",
+                            "distance_miles": 3.2,
+                            "estimated_time_minutes": 5,
+                            "road_name": "Downtown Expressway",
+                            "road_type": "expressway",
+                            "speed_limit_mph": 45,
+                            "current_speed_mph": 38,
+                            "traffic_condition": "moderate",
+                            "traffic_delay_minutes": 2
+                          },
+                          {
+                            "segment_number": 6,
+                            "instruction": "Turn left onto Main Street",
+                            "distance_miles": 0.6,
+                            "estimated_time_minutes": 2,
+                            "road_name": "Main Street",
+                            "road_type": "urban_street",
+                            "speed_limit_mph": 25,
+                            "traffic_condition": "light",
+                            "traffic_delay_minutes": 1
+                          },
+                          {
+                            "segment_number": 7,
+                            "instruction": "Destination on right: Downtown Substation Alpha",
+                            "distance_miles": 0.2,
+                            "estimated_time_minutes": 1
+                          }
+                        ],
+                        "traffic_analysis": {
+                          "overall_traffic_level": "moderate",
+                          "congestion_points": [
+                            {
+                              "location": "I-95 South near Exit 16",
+                              "congestion_level": "moderate",
+                              "delay_minutes": 3,
+                              "reason": "Afternoon traffic volume",
+                              "coordinates": {
+                                "latitude": 40.7701,
+                                "longitude": -73.9745
+                              }
+                            },
+                            {
+                              "location": "Downtown Expressway Exit 2",
+                              "congestion_level": "light",
+                              "delay_minutes": 2,
+                              "reason": "Exit ramp merge",
+                              "coordinates": {
+                                "latitude": 40.7623,
+                                "longitude": -73.9823
+                              }
+                            }
+                          ],
+                          "traffic_incidents": [],
+                          "road_closures": [],
+                          "construction_zones": []
+                        },
+                        "weather_impact": {
+                          "current_weather": "clear",
+                          "temperature_fahrenheit": 65,
+                          "precipitation": "none",
+                          "visibility_miles": 10,
+                          "weather_delay_minutes": 0,
+                          "weather_advisory": null
+                        },
+                        "route_characteristics": {
+                          "highway_percentage": 69,
+                          "urban_streets_percentage": 31,
+                          "tolls_required": false,
+                          "toll_cost_usd": 0,
+                          "difficult_turns": 0,
+                          "accessibility": "good",
+                          "truck_restrictions": "none"
+                        }
+                      },
+                      "alternative_routes": [
+                        {
+                          "route_id": "ROUTE-002",
+                          "route_name": "Via Route 1 and Local Roads",
+                          "route_description": "Alternative route avoiding highways",
+                          "distance_miles": 21.5,
+                          "estimated_time_minutes": 38,
+                          "time_difference_minutes": 13,
+                          "traffic_delay_minutes": 12,
+                          "pros": [
+                            "Avoids highway congestion",
+                            "More direct in case of highway closure"
+                          ],
+                          "cons": [
+                            "13 minutes slower",
+                            "3.2 miles longer",
+                            "Multiple traffic lights"
+                          ],
+                          "recommendation": "Use only if I-95 has major incident"
+                        },
+                        {
+                          "route_id": "ROUTE-003",
+                          "route_name": "Via Waterfront Drive",
+                          "route_description": "Scenic route along waterfront",
+                          "distance_miles": 20.1,
+                          "estimated_time_minutes": 35,
+                          "time_difference_minutes": 10,
+                          "traffic_delay_minutes": 8,
+                          "pros": [
+                            "Scenic route with good visibility",
+                            "Less congested than Route 1"
+                          ],
+                          "cons": [
+                            "10 minutes slower",
+                            "Limited truck access in some sections"
+                          ],
+                          "recommendation": "Backup option if primary routes blocked"
+                        }
+                      ],
+                      "historical_analysis": {
+                        "similar_trips_analyzed": 147,
+                        "average_historical_time_minutes": 23,
+                        "median_historical_time_minutes": 24,
+                        "fastest_recorded_time_minutes": 18,
+                        "slowest_recorded_time_minutes": 42,
+                        "time_of_day_analysis": {
+                          "current_time_of_day": "early_afternoon",
+                          "typical_time_for_period": "24 minutes",
+                          "comparison": "Current estimate (25 min) is typical for 2:00 PM departures"
+                        },
+                        "day_of_week_analysis": {
+                          "current_day": "Wednesday",
+                          "typical_time_for_day": "23 minutes",
+                          "comparison": "Wednesdays typically 2 minutes faster than current estimate"
+                        }
+                      },
+                      "real_time_factors": {
+                        "traffic_data_source": "Google Maps Traffic API",
+                        "traffic_data_timestamp": "2025-10-29T13:44:00Z",
+                        "traffic_data_age_seconds": 15,
+                        "weather_data_source": "NOAA Weather Service",
+                        "weather_data_timestamp": "2025-10-29T13:30:00Z",
+                        "gps_data_source": "Geotab Fleet Tracking",
+                        "gps_data_timestamp": "2025-10-29T13:40:00Z",
+                        "factors_considered": [
+                          "Real-time traffic speeds on I-95",
+                          "Traffic volume on Downtown Expressway",
+                          "Current weather conditions (clear, no delays)",
+                          "Time of day (early afternoon, moderate traffic)",
+                          "Day of week (Wednesday, typical patterns)",
+                          "Vehicle type (utility truck, restricted speeds)",
+                          "Emergency response (may use emergency lights if needed)"
+                        ]
+                      },
+                      "eta_updates": {
+                        "eta_confidence": "high",
+                        "eta_confidence_percentage": 87,
+                        "factors_reducing_confidence": [
+                          "Moderate traffic on I-95 may fluctuate"
+                        ],
+                        "update_frequency": "Updates available every 5 minutes during travel",
+                        "recommended_check_time": "2025-10-29T14:10:00Z (10 minutes after departure)",
+                        "eta_tracking_url": "https://tracking.aegis9.example.com/travel/TRAVEL-CALC-2025-10-29-0047"
+                      },
+                      "crew_instructions": {
+                        "departure_instructions": [
+                          "Depart District Office North at 2:00 PM sharp",
+                          "Vehicle: TRUCK-A-12 (utility truck loaded with equipment)",
+                          "Follow GPS navigation to Downtown Substation Alpha",
+                          "Primary route: I-95 South to Downtown Expressway",
+                          "Estimated arrival: 2:25 PM (25 minutes)"
+                        ],
+                        "navigation_notes": [
+                          "I-95 South experiencing moderate traffic - expect 52 mph average speed",
+                          "Allow extra time near Exit 16 (slight congestion)",
+                          "Exit 14 leads directly to Downtown Expressway",
+                          "Final approach on Main Street - watch for pedestrians"
+                        ],
+                        "emergency_options": [
+                          "Emergency lights authorized if life-safety critical",
+                          "Alternative Route 002 available if I-95 blocked (adds 13 minutes)",
+                          "Contact dispatch if delays exceed 10 minutes"
+                        ],
+                        "parking_access": {
+                          "parking_location": "Substation north parking lot",
+                          "access_instructions": "Enter through service gate on Main Street, use access code 4782",
+                          "parking_notes": "Large vehicle parking available for utility truck"
+                        }
+                      },
+                      "calculation_metadata": {
+                        "calculation_method": "Google Maps Distance Matrix API + Historical Analysis",
+                        "calculation_time_ms": 487,
+                        "data_sources": [
+                          "Google Maps Traffic API",
+                          "Geotab GPS Fleet Tracking",
+                          "NOAA Weather Service",
+                          "Historical trip database (147 similar trips)"
+                        ],
+                        "api_calls_made": 3,
+                        "data_freshness": "Real-time (15 seconds old)",
+                        "calculation_accuracy": "±3 minutes (typical variance)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid locations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_destination": {
+                    "summary": "Missing destination coordinates",
+                    "value": {
+                      "error": "InvalidTravelCalculationRequestError",
+                      "message": "Invalid travel time calculation request",
+                      "details": "Missing required field: destination.coordinates. Cannot calculate travel time without destination location.",
+                      "timestamp": "2025-10-29T13:44:20Z",
+                      "request_id": "req_err_travel_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable - external API failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "mapping_api_down": {
+                    "summary": "Mapping API unavailable",
+                    "value": {
+                      "error": "ExternalServiceUnavailableError",
+                      "message": "Mapping service temporarily unavailable",
+                      "details": "Google Maps API is currently unavailable. Using fallback historical estimates. Travel time estimate: 23 minutes (historical average for this route).",
+                      "timestamp": "2025-10-29T13:44:25Z",
+                      "request_id": "req_503_travel_001",
+                      "fallback_estimate": {
+                        "estimated_time_minutes": 23,
+                        "basis": "Historical average of 147 similar trips",
+                        "confidence": "moderate"
+                      },
+                      "retry_after_seconds": 60
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TravelTimeRequest": {
+        "type": "object",
+        "required": ["calculation_id", "origin", "destination"],
+        "properties": {
+          "calculation_id": {
+            "type": "string",
+            "example": "TRAVEL-CALC-2025-10-29-0047"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-2025-10-29-0047"
+          },
+          "origin": {
+            "type": "object",
+            "required": ["coordinates"],
+            "properties": {
+              "location_type": {"type": "string"},
+              "location_name": {"type": "string"},
+              "address": {"type": "string"},
+              "coordinates": {
+                "type": "object",
+                "required": ["latitude", "longitude"],
+                "properties": {
+                  "latitude": {"type": "number", "format": "double"},
+                  "longitude": {"type": "number", "format": "double"}
+                }
+              },
+              "gps_source": {"type": "string"},
+              "gps_timestamp": {"type": "string", "format": "date-time"}
+            }
+          },
+          "destination": {
+            "type": "object",
+            "required": ["coordinates"],
+            "properties": {
+              "location_type": {"type": "string"},
+              "location_name": {"type": "string"},
+              "address": {"type": "string"},
+              "coordinates": {
+                "type": "object",
+                "required": ["latitude", "longitude"],
+                "properties": {
+                  "latitude": {"type": "number", "format": "double"},
+                  "longitude": {"type": "number", "format": "double"}
+                }
+              }
+            }
+          },
+          "travel_parameters": {
+            "type": "object",
+            "properties": {
+              "vehicle_type": {"type": "string"},
+              "vehicle_id": {"type": "string"},
+              "crew_size": {"type": "integer"},
+              "equipment_load": {"type": "string"},
+              "emergency_response": {"type": "boolean"},
+              "departure_time": {"type": "string", "format": "date-time"}
+            }
+          },
+          "calculation_options": {
+            "type": "object",
+            "properties": {
+              "consider_traffic": {"type": "boolean", "default": true},
+              "consider_weather": {"type": "boolean", "default": true},
+              "include_alternative_routes": {"type": "boolean", "default": true},
+              "optimize_for": {"type": "string", "enum": ["fastest", "shortest", "avoid_traffic"], "default": "fastest"},
+              "avoid_tolls": {"type": "boolean", "default": false},
+              "avoid_highways": {"type": "boolean", "default": false}
+            }
+          }
+        }
+      },
+      "TravelTimeResponse": {
+        "type": "object",
+        "required": ["calculation_id", "calculated_at", "travel_summary"],
+        "properties": {
+          "calculation_id": {"type": "string"},
+          "calculated_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "travel_summary": {
+            "type": "object",
+            "properties": {
+              "estimated_travel_time_minutes": {"type": "integer"},
+              "estimated_travel_time_formatted": {"type": "string"},
+              "distance_miles": {"type": "number"},
+              "distance_kilometers": {"type": "number"},
+              "departure_time": {"type": "string", "format": "date-time"},
+              "estimated_arrival_time": {"type": "string", "format": "date-time"},
+              "route_type": {"type": "string"},
+              "traffic_conditions": {"type": "string"},
+              "confidence_level": {"type": "number", "format": "float"}
+            }
+          },
+          "optimal_route": {
+            "type": "object",
+            "properties": {
+              "route_id": {"type": "string"},
+              "route_name": {"type": "string"},
+              "distance_miles": {"type": "number"},
+              "estimated_time_minutes": {"type": "integer"},
+              "estimated_time_range": {"type": "object"},
+              "traffic_delay_minutes": {"type": "integer"},
+              "route_segments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "segment_number": {"type": "integer"},
+                    "instruction": {"type": "string"},
+                    "distance_miles": {"type": "number"},
+                    "estimated_time_minutes": {"type": "integer"},
+                    "road_name": {"type": "string"},
+                    "traffic_condition": {"type": "string"}
+                  }
+                }
+              },
+              "traffic_analysis": {"type": "object"},
+              "weather_impact": {"type": "object"}
+            }
+          },
+          "alternative_routes": {
+            "type": "array",
+            "items": {"type": "object"}
+          },
+          "historical_analysis": {"type": "object"},
+          "real_time_factors": {"type": "object"},
+          "eta_updates": {"type": "object"},
+          "crew_instructions": {"type": "object"},
+          "calculation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "fallback_estimate": {"type": "object"},
+          "retry_after_seconds": {"type": "integer"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Travel Time Calculation",
+      "description": "Calculate travel time and routes for crew dispatch"
+    }
+  ]
+}

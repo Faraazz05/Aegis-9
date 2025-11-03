@@ -1,0 +1,1415 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Incident Context Retriever",
+    "description": "Retrieves complete incident details including history, timeline, previous actions, current status, and contextual information. Essential for all AEGIS-9 agents to maintain full situational awareness and make informed decisions based on comprehensive incident context.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/incident/{incident_id}": {
+      "get": {
+        "summary": "Retrieve complete incident details by ID",
+        "description": "Fetches comprehensive incident information including initial report, current status, timeline of actions, assigned resources, work orders, and all historical context. Returns complete incident object with nested relationships.",
+        "operationId": "get_incident_by_id",
+        "tags": ["Incident Retrieval"],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "description": "Unique identifier of the incident",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^INC-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$",
+              "example": "INC-2025-10-28-001"
+            }
+          },
+          {
+            "name": "include_timeline",
+            "in": "query",
+            "description": "Include complete timeline of all actions and events",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "include_work_orders",
+            "in": "query",
+            "description": "Include all associated work orders",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "include_resources",
+            "in": "query",
+            "description": "Include assigned resources (crews, equipment, materials)",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "include_related_incidents",
+            "in": "query",
+            "description": "Include related or cascading incidents",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incident retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentDetail"
+                },
+                "examples": {
+                  "transformer_failure_incident": {
+                    "summary": "Complete transformer failure incident with timeline",
+                    "value": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "incident_number": "2025-001247",
+                      "title": "Transformer Failure - Downtown Substation Alpha",
+                      "description": "Primary transformer failure at downtown substation resulting in power outage affecting approximately 8,500 customers in commercial district",
+                      "status": "in_progress",
+                      "priority": "critical",
+                      "severity": "high",
+                      "incident_type": "equipment_failure",
+                      "hazard_category": "electrical",
+                      "reported_at": "2025-10-28T14:32:15Z",
+                      "detected_by": "SCADA System - Automated Alert",
+                      "reported_by": {
+                        "name": "Control Center Operator - Sarah Chen",
+                        "id": "OPS-2847",
+                        "contact": "+1-555-0123"
+                      },
+                      "location": {
+                        "site_id": "SUB-ALPHA-DT-01",
+                        "site_name": "Downtown Substation Alpha",
+                        "address": "1425 Industrial Parkway, Downtown District",
+                        "coordinates": {
+                          "latitude": 40.7589,
+                          "longitude": -73.9851
+                        },
+                        "jurisdiction": "Metropolitan Area - Zone 3",
+                        "facility_type": "electrical_substation"
+                      },
+                      "current_status": {
+                        "status_code": "RESP_ACTIVE",
+                        "status_description": "Emergency response team on-site, damage assessment in progress",
+                        "updated_at": "2025-10-28T15:47:32Z",
+                        "updated_by": "orchestrator_001",
+                        "estimated_restoration": "2025-10-28T22:00:00Z",
+                        "percent_complete": 35,
+                        "active_agents": ["orchestrator_001", "sentinel_002", "planner_003", "scheduler_004"]
+                      },
+                      "impact_assessment": {
+                        "customers_affected": 8547,
+                        "critical_facilities_impacted": [
+                          "Memorial Hospital - Emergency Power Active",
+                          "City Data Center - UPS Systems Engaged"
+                        ],
+                        "estimated_outage_duration_minutes": 450,
+                        "economic_impact_estimate_usd": 450000,
+                        "safety_concerns": [
+                          "Oil leakage contained - no fire risk",
+                          "Safety perimeter established (75m radius)",
+                          "Public access restricted"
+                        ],
+                        "environmental_impact": "Minor - transformer oil containment measures active"
+                      },
+                      "timeline": [
+                        {
+                          "timestamp": "2025-10-28T14:32:15Z",
+                          "event_type": "incident_detected",
+                          "actor": "SCADA System",
+                          "action": "Transformer failure detected via thermal and electrical monitoring",
+                          "details": "Abnormal temperature spike (95°C) and voltage drop detected on Primary Transformer Unit 2",
+                          "status_after": "detected"
+                        },
+                        {
+                          "timestamp": "2025-10-28T14:32:47Z",
+                          "event_type": "incident_reported",
+                          "actor": "OPS-2847 (Sarah Chen)",
+                          "action": "Incident formally logged and escalated to emergency response",
+                          "details": "Visual confirmation via security camera - visible oil leakage",
+                          "status_after": "reported"
+                        },
+                        {
+                          "timestamp": "2025-10-28T14:33:12Z",
+                          "event_type": "agent_assigned",
+                          "actor": "System Auto-Assignment",
+                          "action": "Orchestrator agent activated for incident coordination",
+                          "details": "orchestrator_001 assigned as primary coordinator",
+                          "status_after": "assigned"
+                        },
+                        {
+                          "timestamp": "2025-10-28T14:35:28Z",
+                          "event_type": "emergency_isolation",
+                          "actor": "orchestrator_001",
+                          "action": "Remote isolation of affected transformer completed",
+                          "details": "Breakers opened on primary and secondary sides. Load transferred to backup circuits.",
+                          "status_after": "isolated"
+                        },
+                        {
+                          "timestamp": "2025-10-28T14:38:45Z",
+                          "event_type": "agent_handoff",
+                          "actor": "orchestrator_001",
+                          "action": "Sentinel agent dispatched for damage assessment",
+                          "details": "sentinel_002 assigned with emergency response crew ERC-14",
+                          "status_after": "assessment_initiated"
+                        },
+                        {
+                          "timestamp": "2025-10-28T14:52:00Z",
+                          "event_type": "crew_arrived",
+                          "actor": "ERC-14",
+                          "action": "Emergency response crew arrived on-site",
+                          "details": "4-person crew with specialized equipment for transformer incidents",
+                          "status_after": "crew_on_site"
+                        },
+                        {
+                          "timestamp": "2025-10-28T15:18:33Z",
+                          "event_type": "assessment_completed",
+                          "actor": "sentinel_002",
+                          "action": "Initial damage assessment completed",
+                          "details": "Primary winding failure confirmed. Transformer replacement required. Oil containment successful.",
+                          "status_after": "assessed"
+                        },
+                        {
+                          "timestamp": "2025-10-28T15:24:15Z",
+                          "event_type": "agent_handoff",
+                          "actor": "sentinel_002",
+                          "action": "Planner agent activated for restoration planning",
+                          "details": "planner_003 assigned to develop transformer replacement work plan",
+                          "status_after": "planning_initiated"
+                        },
+                        {
+                          "timestamp": "2025-10-28T15:47:32Z",
+                          "event_type": "work_orders_generated",
+                          "actor": "planner_003",
+                          "action": "3 work orders created for restoration sequence",
+                          "details": "WO-2025-1247-A (Transformer Removal), WO-2025-1247-B (Replacement Installation), WO-2025-1247-C (Testing & Commissioning)",
+                          "status_after": "in_progress"
+                        }
+                      ],
+                      "work_orders": [
+                        {
+                          "work_order_id": "WO-2025-1247-A",
+                          "title": "Transformer Removal and Disposal",
+                          "status": "scheduled",
+                          "priority": "high",
+                          "assigned_crew": "CREW-TRANS-07",
+                          "scheduled_start": "2025-10-28T16:30:00Z",
+                          "estimated_duration_hours": 3.5,
+                          "dependencies": []
+                        },
+                        {
+                          "work_order_id": "WO-2025-1247-B",
+                          "title": "Replacement Transformer Installation",
+                          "status": "pending",
+                          "priority": "critical",
+                          "assigned_crew": "CREW-TRANS-07",
+                          "scheduled_start": "2025-10-28T20:00:00Z",
+                          "estimated_duration_hours": 4.0,
+                          "dependencies": ["WO-2025-1247-A"]
+                        },
+                        {
+                          "work_order_id": "WO-2025-1247-C",
+                          "title": "Testing and Commissioning",
+                          "status": "pending",
+                          "priority": "high",
+                          "assigned_crew": "CREW-TEST-03",
+                          "scheduled_start": "2025-10-29T00:00:00Z",
+                          "estimated_duration_hours": 2.0,
+                          "dependencies": ["WO-2025-1247-B"]
+                        }
+                      ],
+                      "assigned_resources": {
+                        "crews": [
+                          {
+                            "crew_id": "ERC-14",
+                            "crew_name": "Emergency Response Crew 14",
+                            "crew_type": "emergency_response",
+                            "personnel_count": 4,
+                            "assigned_at": "2025-10-28T14:38:45Z",
+                            "status": "on_site"
+                          },
+                          {
+                            "crew_id": "CREW-TRANS-07",
+                            "crew_name": "Transformer Specialists Team 7",
+                            "crew_type": "specialized_equipment",
+                            "personnel_count": 6,
+                            "assigned_at": "2025-10-28T15:47:32Z",
+                            "status": "dispatched"
+                          }
+                        ],
+                        "equipment": [
+                          {
+                            "equipment_id": "EQ-CRANE-23",
+                            "equipment_name": "Heavy Lift Mobile Crane",
+                            "equipment_type": "crane",
+                            "status": "reserved",
+                            "scheduled_arrival": "2025-10-28T16:15:00Z"
+                          },
+                          {
+                            "equipment_id": "EQ-TRUCK-15",
+                            "equipment_name": "Transformer Transport Vehicle",
+                            "equipment_type": "transport",
+                            "status": "en_route",
+                            "scheduled_arrival": "2025-10-28T19:45:00Z"
+                          }
+                        ],
+                        "materials": [
+                          {
+                            "material_id": "MAT-TRANS-500KVA-02",
+                            "material_name": "500 kVA Distribution Transformer",
+                            "quantity": 1,
+                            "unit": "unit",
+                            "status": "allocated",
+                            "warehouse_location": "Central Warehouse - Bay 7"
+                          },
+                          {
+                            "material_id": "MAT-OIL-MINERAL-55GAL",
+                            "material_name": "Mineral Insulating Oil",
+                            "quantity": 220,
+                            "unit": "gallons",
+                            "status": "allocated",
+                            "warehouse_location": "Central Warehouse - Hazmat Storage"
+                          }
+                        ]
+                      },
+                      "sops_referenced": [
+                        {
+                          "sop_id": "SOP-TR-001",
+                          "title": "Transformer Failure Emergency Response Protocol",
+                          "applied_at": "2025-10-28T14:35:28Z",
+                          "applied_by": "orchestrator_001"
+                        },
+                        {
+                          "sop_id": "SOP-EL-045",
+                          "title": "High-Voltage Equipment Failure Response",
+                          "applied_at": "2025-10-28T14:52:00Z",
+                          "applied_by": "sentinel_002"
+                        }
+                      ],
+                      "communications": [
+                        {
+                          "timestamp": "2025-10-28T14:45:00Z",
+                          "type": "public_notification",
+                          "recipient": "Affected Customers",
+                          "message": "Unplanned power outage due to equipment failure. Crews working to restore service. Estimated restoration: 10:00 PM.",
+                          "channel": "SMS/Email Alert"
+                        },
+                        {
+                          "timestamp": "2025-10-28T15:00:00Z",
+                          "type": "stakeholder_update",
+                          "recipient": "City Emergency Management",
+                          "message": "Critical facility backup power confirmed operational. No immediate public safety concerns.",
+                          "channel": "Direct Communication"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "attachment_id": "ATT-IMG-001",
+                          "type": "image",
+                          "name": "Transformer Damage Assessment Photo 1",
+                          "url": "/incidents/INC-2025-10-28-001/attachments/damage-photo-1.jpg",
+                          "uploaded_at": "2025-10-28T15:18:33Z",
+                          "uploaded_by": "sentinel_002"
+                        },
+                        {
+                          "attachment_id": "ATT-RPT-001",
+                          "type": "report",
+                          "name": "Initial Damage Assessment Report",
+                          "url": "/incidents/INC-2025-10-28-001/attachments/assessment-report.pdf",
+                          "uploaded_at": "2025-10-28T15:18:33Z",
+                          "uploaded_by": "sentinel_002"
+                        }
+                      ],
+                      "metadata": {
+                        "created_at": "2025-10-28T14:32:47Z",
+                        "created_by": "OPS-2847",
+                        "last_updated": "2025-10-28T15:47:32Z",
+                        "last_updated_by": "planner_003",
+                        "version": 7,
+                        "tags": ["transformer", "power_outage", "equipment_failure", "downtown", "critical"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid incident ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_format": {
+                    "summary": "Invalid incident ID format",
+                    "value": {
+                      "error": "ValidationError",
+                      "message": "Invalid incident ID format",
+                      "details": "Incident ID must match pattern: INC-YYYY-MM-DD-NNN",
+                      "timestamp": "2025-10-29T00:11:00Z",
+                      "request_id": "req_err_inc_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Incident not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "Incident does not exist",
+                    "value": {
+                      "error": "NotFoundError",
+                      "message": "Incident not found: INC-2025-10-28-999",
+                      "details": "The specified incident ID does not exist in the system",
+                      "timestamp": "2025-10-29T00:11:05Z",
+                      "request_id": "req_404_inc_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incident/search": {
+      "post": {
+        "summary": "Search incidents by criteria",
+        "description": "Search and filter incidents by multiple criteria including status, priority, date range, location, incident type, and assigned agents. Returns list of matching incidents with summary information.",
+        "operationId": "search_incidents",
+        "tags": ["Incident Search"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentSearchRequest"
+              },
+              "examples": {
+                "active_critical_incidents": {
+                  "summary": "Search for active critical incidents",
+                  "value": {
+                    "filters": {
+                      "status": ["reported", "in_progress", "assessment_initiated"],
+                      "priority": ["critical", "high"],
+                      "incident_types": ["equipment_failure", "power_outage"],
+                      "date_range": {
+                        "from": "2025-10-28T00:00:00Z",
+                        "to": "2025-10-29T23:59:59Z"
+                      }
+                    },
+                    "sort_by": "reported_at",
+                    "sort_order": "desc",
+                    "page": 1,
+                    "page_size": 20,
+                    "include_summary_stats": true
+                  }
+                },
+                "location_based_search": {
+                  "summary": "Search incidents by location",
+                  "value": {
+                    "filters": {
+                      "location": {
+                        "jurisdiction": "Metropolitan Area - Zone 3",
+                        "facility_types": ["electrical_substation", "distribution_hub"]
+                      },
+                      "status": ["in_progress"]
+                    },
+                    "sort_by": "priority",
+                    "sort_order": "desc",
+                    "page": 1,
+                    "page_size": 10
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Incident search completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentSearchResponse"
+                },
+                "examples": {
+                  "search_results": {
+                    "summary": "List of matching incidents",
+                    "value": {
+                      "search_id": "search_5e9f2c1a-8b3d-4f7e-9a2c-1d6e4b8f3a7c",
+                      "total_results": 3,
+                      "page": 1,
+                      "page_size": 20,
+                      "total_pages": 1,
+                      "incidents": [
+                        {
+                          "incident_id": "INC-2025-10-28-001",
+                          "incident_number": "2025-001247",
+                          "title": "Transformer Failure - Downtown Substation Alpha",
+                          "status": "in_progress",
+                          "priority": "critical",
+                          "severity": "high",
+                          "incident_type": "equipment_failure",
+                          "reported_at": "2025-10-28T14:32:15Z",
+                          "location": {
+                            "site_name": "Downtown Substation Alpha",
+                            "jurisdiction": "Metropolitan Area - Zone 3"
+                          },
+                          "customers_affected": 8547,
+                          "assigned_agents": ["orchestrator_001", "sentinel_002", "planner_003"]
+                        },
+                        {
+                          "incident_id": "INC-2025-10-28-002",
+                          "incident_number": "2025-001248",
+                          "title": "Storm Damage - Multiple Distribution Lines",
+                          "status": "in_progress",
+                          "priority": "high",
+                          "severity": "medium",
+                          "incident_type": "storm_damage",
+                          "reported_at": "2025-10-28T16:15:42Z",
+                          "location": {
+                            "site_name": "North Distribution Network",
+                            "jurisdiction": "Metropolitan Area - Zone 5"
+                          },
+                          "customers_affected": 3421,
+                          "assigned_agents": ["orchestrator_002", "planner_004"]
+                        }
+                      ],
+                      "summary_stats": {
+                        "total_incidents": 3,
+                        "by_status": {
+                          "in_progress": 3
+                        },
+                        "by_priority": {
+                          "critical": 1,
+                          "high": 2
+                        },
+                        "total_customers_affected": 12968,
+                        "avg_response_time_minutes": 18.5
+                      },
+                      "timestamp": "2025-10-29T00:11:10Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid search parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incident/{incident_id}/timeline": {
+      "get": {
+        "summary": "Get incident timeline with detailed event history",
+        "description": "Retrieves chronological timeline of all events, actions, agent activities, and status changes for a specific incident. Supports filtering by event type and time range.",
+        "operationId": "get_incident_timeline",
+        "tags": ["Incident Retrieval"],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "description": "Unique identifier of the incident",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^INC-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$",
+              "example": "INC-2025-10-28-001"
+            }
+          },
+          {
+            "name": "event_types",
+            "in": "query",
+            "description": "Filter timeline by event types (comma-separated)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "agent_handoff,work_orders_generated"
+            }
+          },
+          {
+            "name": "from_timestamp",
+            "in": "query",
+            "description": "Start of time range (ISO 8601)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2025-10-28T14:00:00Z"
+            }
+          },
+          {
+            "name": "to_timestamp",
+            "in": "query",
+            "description": "End of time range (ISO 8601)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2025-10-28T18:00:00Z"
+            }
+          },
+          {
+            "name": "include_agent_details",
+            "in": "query",
+            "description": "Include detailed agent information in timeline",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Timeline retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentTimeline"
+                },
+                "examples": {
+                  "timeline": {
+                    "summary": "Detailed incident timeline",
+                    "value": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "timeline_start": "2025-10-28T14:32:15Z",
+                      "timeline_end": "2025-10-28T15:47:32Z",
+                      "total_events": 9,
+                      "duration_minutes": 75.28,
+                      "events": [
+                        {
+                          "event_id": "evt_1",
+                          "timestamp": "2025-10-28T14:32:15Z",
+                          "event_type": "incident_detected",
+                          "actor": "SCADA System",
+                          "actor_type": "automated_system",
+                          "action": "Transformer failure detected via thermal and electrical monitoring",
+                          "details": "Abnormal temperature spike (95°C) and voltage drop detected on Primary Transformer Unit 2",
+                          "status_before": null,
+                          "status_after": "detected",
+                          "metadata": {
+                            "temperature_celsius": 95,
+                            "voltage_drop_percent": 37,
+                            "alarm_codes": ["TEMP_HIGH", "VOLT_ANOM"]
+                          }
+                        },
+                        {
+                          "event_id": "evt_2",
+                          "timestamp": "2025-10-28T14:32:47Z",
+                          "event_type": "incident_reported",
+                          "actor": "OPS-2847 (Sarah Chen)",
+                          "actor_type": "human_operator",
+                          "action": "Incident formally logged and escalated to emergency response",
+                          "details": "Visual confirmation via security camera - visible oil leakage",
+                          "status_before": "detected",
+                          "status_after": "reported",
+                          "metadata": {
+                            "operator_id": "OPS-2847",
+                            "visual_confirmation": true
+                          }
+                        },
+                        {
+                          "event_id": "evt_3",
+                          "timestamp": "2025-10-28T14:33:12Z",
+                          "event_type": "agent_assigned",
+                          "actor": "System Auto-Assignment",
+                          "actor_type": "automated_system",
+                          "action": "Orchestrator agent activated for incident coordination",
+                          "details": "orchestrator_001 assigned as primary coordinator",
+                          "status_before": "reported",
+                          "status_after": "assigned",
+                          "metadata": {
+                            "agent_id": "orchestrator_001",
+                            "assignment_reason": "Critical priority electrical incident"
+                          }
+                        }
+                      ],
+                      "timestamp": "2025-10-29T00:11:15Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Incident not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incident/{incident_id}/status": {
+      "patch": {
+        "summary": "Update incident status",
+        "description": "Updates the current status of an incident. Creates timeline entry and notifies relevant agents. Used for status transitions during incident lifecycle.",
+        "operationId": "update_incident_status",
+        "tags": ["Incident Management"],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "description": "Unique identifier of the incident",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^INC-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$",
+              "example": "INC-2025-10-28-001"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentStatusUpdate"
+              },
+              "examples": {
+                "status_update": {
+                  "summary": "Update incident to resolved status",
+                  "value": {
+                    "status": "resolved",
+                    "status_description": "All work orders completed. Service fully restored. Post-incident review scheduled.",
+                    "updated_by": "orchestrator_001",
+                    "percent_complete": 100,
+                    "resolution_notes": "Transformer replaced successfully. All testing passed. Service restored at 22:15 hours.",
+                    "notify_agents": ["sentinel_002", "planner_003", "auditor_001"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Incident status updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentStatusUpdateResponse"
+                },
+                "examples": {
+                  "update_success": {
+                    "summary": "Status update confirmation",
+                    "value": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "previous_status": "in_progress",
+                      "new_status": "resolved",
+                      "updated_at": "2025-10-28T22:15:45Z",
+                      "updated_by": "orchestrator_001",
+                      "timeline_event_id": "evt_24",
+                      "notifications_sent": 3,
+                      "notified_agents": ["sentinel_002", "planner_003", "auditor_001"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid status or transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_transition": {
+                    "summary": "Invalid status transition",
+                    "value": {
+                      "error": "InvalidTransitionError",
+                      "message": "Cannot transition from 'detected' to 'resolved'",
+                      "details": "Incident must progress through intermediate states: reported -> assigned -> in_progress -> resolved",
+                      "timestamp": "2025-10-29T00:11:20Z",
+                      "request_id": "req_err_inc_002"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Incident not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "IncidentDetail": {
+        "type": "object",
+        "required": ["incident_id", "title", "status", "priority", "incident_type", "reported_at", "location"],
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "pattern": "^INC-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$",
+            "description": "Unique incident identifier",
+            "example": "INC-2025-10-28-001"
+          },
+          "incident_number": {
+            "type": "string",
+            "description": "Sequential incident number",
+            "example": "2025-001247"
+          },
+          "title": {
+            "type": "string",
+            "description": "Brief incident title",
+            "example": "Transformer Failure - Downtown Substation Alpha"
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed incident description",
+            "example": "Primary transformer failure at downtown substation..."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["detected", "reported", "assigned", "assessment_initiated", "assessed", "planning_initiated", "in_progress", "resolved", "closed"],
+            "description": "Current incident status",
+            "example": "in_progress"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"],
+            "description": "Incident priority level",
+            "example": "critical"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"],
+            "description": "Incident severity assessment",
+            "example": "high"
+          },
+          "incident_type": {
+            "type": "string",
+            "description": "Type/category of incident",
+            "example": "equipment_failure"
+          },
+          "hazard_category": {
+            "type": "string",
+            "description": "Primary hazard category",
+            "example": "electrical"
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When incident was reported",
+            "example": "2025-10-28T14:32:15Z"
+          },
+          "detected_by": {
+            "type": "string",
+            "description": "How/who detected the incident",
+            "example": "SCADA System - Automated Alert"
+          },
+          "reported_by": {
+            "type": "object",
+            "description": "Person who reported the incident",
+            "properties": {
+              "name": {"type": "string"},
+              "id": {"type": "string"},
+              "contact": {"type": "string"}
+            }
+          },
+          "location": {
+            "type": "object",
+            "description": "Incident location details",
+            "required": ["site_id", "site_name"],
+            "properties": {
+              "site_id": {"type": "string"},
+              "site_name": {"type": "string"},
+              "address": {"type": "string"},
+              "coordinates": {
+                "type": "object",
+                "properties": {
+                  "latitude": {"type": "number", "format": "float"},
+                  "longitude": {"type": "number", "format": "float"}
+                }
+              },
+              "jurisdiction": {"type": "string"},
+              "facility_type": {"type": "string"}
+            }
+          },
+          "current_status": {
+            "type": "object",
+            "description": "Detailed current status information",
+            "properties": {
+              "status_code": {"type": "string"},
+              "status_description": {"type": "string"},
+              "updated_at": {"type": "string", "format": "date-time"},
+              "updated_by": {"type": "string"},
+              "estimated_restoration": {"type": "string", "format": "date-time"},
+              "percent_complete": {"type": "integer", "minimum": 0, "maximum": 100},
+              "active_agents": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "impact_assessment": {
+            "type": "object",
+            "description": "Incident impact details",
+            "properties": {
+              "customers_affected": {"type": "integer"},
+              "critical_facilities_impacted": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "estimated_outage_duration_minutes": {"type": "integer"},
+              "economic_impact_estimate_usd": {"type": "number"},
+              "safety_concerns": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "environmental_impact": {"type": "string"}
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "description": "Chronological event timeline",
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            }
+          },
+          "work_orders": {
+            "type": "array",
+            "description": "Associated work orders",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_order_id": {"type": "string"},
+                "title": {"type": "string"},
+                "status": {"type": "string"},
+                "priority": {"type": "string"},
+                "assigned_crew": {"type": "string"},
+                "scheduled_start": {"type": "string", "format": "date-time"},
+                "estimated_duration_hours": {"type": "number", "format": "float"},
+                "dependencies": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "assigned_resources": {
+            "type": "object",
+            "description": "All assigned resources",
+            "properties": {
+              "crews": {"type": "array", "items": {"type": "object"}},
+              "equipment": {"type": "array", "items": {"type": "object"}},
+              "materials": {"type": "array", "items": {"type": "object"}}
+            }
+          },
+          "sops_referenced": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sop_id": {"type": "string"},
+                "title": {"type": "string"},
+                "applied_at": {"type": "string", "format": "date-time"},
+                "applied_by": {"type": "string"}
+              }
+            }
+          },
+          "communications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "timestamp": {"type": "string", "format": "date-time"},
+                "type": {"type": "string"},
+                "recipient": {"type": "string"},
+                "message": {"type": "string"},
+                "channel": {"type": "string"}
+              }
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attachment_id": {"type": "string"},
+                "type": {"type": "string"},
+                "name": {"type": "string"},
+                "url": {"type": "string"},
+                "uploaded_at": {"type": "string", "format": "date-time"},
+                "uploaded_by": {"type": "string"}
+              }
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "created_at": {"type": "string", "format": "date-time"},
+              "created_by": {"type": "string"},
+              "last_updated": {"type": "string", "format": "date-time"},
+              "last_updated_by": {"type": "string"},
+              "version": {"type": "integer"},
+              "tags": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          }
+        }
+      },
+      "TimelineEvent": {
+        "type": "object",
+        "required": ["timestamp", "event_type", "actor", "action"],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "description": "Unique event identifier",
+            "example": "evt_1"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When event occurred",
+            "example": "2025-10-28T14:32:15Z"
+          },
+          "event_type": {
+            "type": "string",
+            "description": "Type of event",
+            "enum": ["incident_detected", "incident_reported", "agent_assigned", "agent_handoff", "emergency_isolation", "crew_arrived", "assessment_completed", "work_orders_generated", "status_changed", "resource_assigned"],
+            "example": "incident_detected"
+          },
+          "actor": {
+            "type": "string",
+            "description": "Who/what performed the action",
+            "example": "SCADA System"
+          },
+          "actor_type": {
+            "type": "string",
+            "enum": ["automated_system", "agent", "human_operator", "external_system"],
+            "example": "automated_system"
+          },
+          "action": {
+            "type": "string",
+            "description": "Description of action taken",
+            "example": "Transformer failure detected via thermal and electrical monitoring"
+          },
+          "details": {
+            "type": "string",
+            "description": "Additional event details",
+            "example": "Abnormal temperature spike (95°C) and voltage drop detected"
+          },
+          "status_before": {
+            "type": "string",
+            "description": "Incident status before this event",
+            "example": "detected"
+          },
+          "status_after": {
+            "type": "string",
+            "description": "Incident status after this event",
+            "example": "reported"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Additional structured metadata",
+            "additionalProperties": true
+          }
+        }
+      },
+      "IncidentSearchRequest": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["detected", "reported", "assigned", "assessment_initiated", "assessed", "planning_initiated", "in_progress", "resolved", "closed"]
+                }
+              },
+              "priority": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["critical", "high", "medium", "low"]
+                }
+              },
+              "incident_types": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "date_range": {
+                "type": "object",
+                "properties": {
+                  "from": {"type": "string", "format": "date-time"},
+                  "to": {"type": "string", "format": "date-time"}
+                }
+              },
+              "location": {
+                "type": "object",
+                "properties": {
+                  "jurisdiction": {"type": "string"},
+                  "facility_types": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  }
+                }
+              },
+              "assigned_agents": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["reported_at", "priority", "status", "customers_affected"],
+            "default": "reported_at"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "desc"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "include_summary_stats": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "IncidentSearchResponse": {
+        "type": "object",
+        "required": ["search_id", "total_results", "incidents", "timestamp"],
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "total_results": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "page": {"type": "integer"},
+          "page_size": {"type": "integer"},
+          "total_pages": {"type": "integer"},
+          "incidents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "incident_id": {"type": "string"},
+                "incident_number": {"type": "string"},
+                "title": {"type": "string"},
+                "status": {"type": "string"},
+                "priority": {"type": "string"},
+                "severity": {"type": "string"},
+                "incident_type": {"type": "string"},
+                "reported_at": {"type": "string", "format": "date-time"},
+                "location": {"type": "object"},
+                "customers_affected": {"type": "integer"},
+                "assigned_agents": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "summary_stats": {
+            "type": "object",
+            "properties": {
+              "total_incidents": {"type": "integer"},
+              "by_status": {"type": "object"},
+              "by_priority": {"type": "object"},
+              "total_customers_affected": {"type": "integer"},
+              "avg_response_time_minutes": {"type": "number", "format": "float"}
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "IncidentTimeline": {
+        "type": "object",
+        "required": ["incident_id", "total_events", "events", "timestamp"],
+        "properties": {
+          "incident_id": {"type": "string"},
+          "timeline_start": {"type": "string", "format": "date-time"},
+          "timeline_end": {"type": "string", "format": "date-time"},
+          "total_events": {"type": "integer"},
+          "duration_minutes": {"type": "number", "format": "float"},
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            }
+          },
+          "timestamp": {"type": "string", "format": "date-time"}
+        }
+      },
+      "IncidentStatusUpdate": {
+        "type": "object",
+        "required": ["status", "updated_by"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["detected", "reported", "assigned", "assessment_initiated", "assessed", "planning_initiated", "in_progress", "resolved", "closed"],
+            "example": "resolved"
+          },
+          "status_description": {
+            "type": "string",
+            "example": "All work orders completed. Service fully restored."
+          },
+          "updated_by": {
+            "type": "string",
+            "pattern": "^[a-z_]+_[0-9]{3}$",
+            "example": "orchestrator_001"
+          },
+          "percent_complete": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 100
+          },
+          "estimated_restoration": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolution_notes": {
+            "type": "string",
+            "example": "Transformer replaced successfully. All testing passed."
+          },
+          "notify_agents": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      },
+      "IncidentStatusUpdateResponse": {
+        "type": "object",
+        "required": ["incident_id", "previous_status", "new_status", "updated_at", "updated_by"],
+        "properties": {
+          "incident_id": {"type": "string"},
+          "previous_status": {"type": "string"},
+          "new_status": {"type": "string"},
+          "updated_at": {"type": "string", "format": "date-time"},
+          "updated_by": {"type": "string"},
+          "timeline_event_id": {"type": "string"},
+          "notifications_sent": {"type": "integer"},
+          "notified_agents": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type or code",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Invalid incident ID format"
+          },
+          "details": {
+            "type": "string",
+            "description": "Additional error details",
+            "example": "Incident ID must match pattern: INC-YYYY-MM-DD-NNN"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the error occurred",
+            "example": "2025-10-29T00:11:00Z"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Unique identifier for the failed request",
+            "example": "req_err_inc_001"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Incident Retrieval",
+      "description": "Retrieve complete incident details, timeline, and contextual information"
+    },
+    {
+      "name": "Incident Search",
+      "description": "Search and filter incidents by various criteria"
+    },
+    {
+      "name": "Incident Management",
+      "description": "Update incident status and manage incident lifecycle"
+    }
+  ]
+}

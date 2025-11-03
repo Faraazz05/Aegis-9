@@ -1,0 +1,1357 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Aegis-9 Historical Incident Database",
+    "description": "Comprehensive archive of past infrastructure incidents for pattern recognition, risk assessment, and XAI-based decision justification. Used by Sentinel Agent for triage optimization and Governor Agent for precedent-based approvals.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Aegis-9 Analytics Division",
+      "email": "analytics@aegis9.org"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Local Flask backend API server"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "HistoricalIncident": {
+        "type": "object",
+        "required": [
+          "incident_id",
+          "incident_type",
+          "severity",
+          "date_occurred",
+          "infrastructure_sector",
+          "location",
+          "impact_metrics",
+          "response_summary",
+          "outcome"
+        ],
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Unique historical incident identifier",
+            "pattern": "^HIST-[0-9]{4}-[0-9]{4}$",
+            "example": "HIST-2024-0047"
+          },
+          "incident_type": {
+            "type": "string",
+            "description": "Classification of incident hazard type",
+            "enum": [
+              "EquipmentFailure",
+              "PowerOutage",
+              "TransformerFailure",
+              "SubstationDamage",
+              "TransmissionLineFailure",
+              "WeatherEvent",
+              "CyberIncident",
+              "CascadingFailure",
+              "HumanError",
+              "SupplyChainDisruption",
+              "NaturalDisaster"
+            ],
+            "example": "TransformerFailure"
+          },
+          "incident_subtype": {
+            "type": "string",
+            "description": "More specific incident classification",
+            "example": "Thermal Overload"
+          },
+          "severity": {
+            "type": "string",
+            "description": "WHO ERF-aligned severity classification",
+            "enum": ["IMMEDIATE", "PRIORITY", "ROUTINE"],
+            "example": "PRIORITY"
+          },
+          "risk_score": {
+            "type": "number",
+            "description": "Composite risk score (0-100) calculated at time of incident",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 78.5
+          },
+          "date_occurred": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when incident was first detected",
+            "example": "2024-08-15T14:32:00Z"
+          },
+          "date_resolved": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when incident was fully resolved",
+            "example": "2024-08-15T18:45:00Z"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "Total incident duration from detection to resolution",
+            "minimum": 0,
+            "example": 253
+          },
+          "infrastructure_sector": {
+            "type": "string",
+            "description": "Primary infrastructure domain affected",
+            "enum": [
+              "ElectricalPower",
+              "WaterWastewater",
+              "Transportation",
+              "Healthcare",
+              "Telecommunications",
+              "NaturalGas",
+              "MultiDomain"
+            ],
+            "example": "ElectricalPower"
+          },
+          "affected_infrastructure": {
+            "type": "array",
+            "description": "Specific assets or facilities impacted",
+            "items": {
+              "type": "string"
+            },
+            "example": ["Substation C", "Transformer T-305", "Distribution Line D-42"]
+          },
+          "location": {
+            "$ref": "#/components/schemas/IncidentLocation"
+          },
+          "weather_conditions": {
+            "type": "object",
+            "description": "Environmental factors at time of incident",
+            "properties": {
+              "temperature_celsius": {
+                "type": "number",
+                "example": 38.5
+              },
+              "humidity_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "example": 72
+              },
+              "wind_speed_kmh": {
+                "type": "number",
+                "example": 15
+              },
+              "precipitation": {
+                "type": "string",
+                "enum": ["None", "Light", "Moderate", "Heavy"],
+                "example": "None"
+              },
+              "extreme_event": {
+                "type": "string",
+                "example": "Heat Wave"
+              }
+            }
+          },
+          "impact_metrics": {
+            "$ref": "#/components/schemas/ImpactMetrics"
+          },
+          "root_cause": {
+            "type": "object",
+            "properties": {
+              "primary_cause": {
+                "type": "string",
+                "example": "Insulation degradation due to thermal stress"
+              },
+              "contributing_factors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": ["Extended heat wave", "Deferred maintenance", "Age of equipment (15+ years)"]
+              },
+              "failure_mode": {
+                "type": "string",
+                "example": "Dielectric breakdown"
+              }
+            }
+          },
+          "early_warning_indicators": {
+            "type": "array",
+            "description": "Observable signals detected before failure",
+            "items": {
+              "type": "object",
+              "properties": {
+                "indicator": {
+                  "type": "string",
+                  "example": "Temperature elevation"
+                },
+                "first_detected": {
+                  "type": "string",
+                  "format": "date-time",
+                  "example": "2024-08-15T12:15:00Z"
+                },
+                "threshold_exceeded": {
+                  "type": "boolean",
+                  "example": true
+                }
+              }
+            }
+          },
+          "response_summary": {
+            "$ref": "#/components/schemas/ResponseSummary"
+          },
+          "sop_applied": {
+            "type": "array",
+            "description": "Standard operating procedures referenced during response",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sop_name": {
+                  "type": "string",
+                  "example": "MA-101 Power Restoration Protocol"
+                },
+                "section": {
+                  "type": "string",
+                  "example": "Section 3.4 - Transformer Isolation"
+                },
+                "compliance_status": {
+                  "type": "string",
+                  "enum": ["FullyCompliant", "PartiallyCompliant", "Deviation"],
+                  "example": "FullyCompliant"
+                }
+              }
+            }
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/IncidentOutcome"
+          },
+          "lessons_learned": {
+            "type": "array",
+            "description": "Post-incident analysis findings",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Thermal imaging should be conducted during peak load periods",
+              "Predictive maintenance intervals reduced from 24 to 18 months",
+              "Enhanced training on early warning recognition"
+            ]
+          },
+          "similar_incident_references": {
+            "type": "array",
+            "description": "IDs of related historical incidents for pattern analysis",
+            "items": {
+              "type": "string"
+            },
+            "example": ["HIST-2023-0142", "HIST-2024-0021"]
+          },
+          "tags": {
+            "type": "array",
+            "description": "Searchable keywords for pattern matching",
+            "items": {
+              "type": "string"
+            },
+            "example": ["heat-related", "preventable", "aging-infrastructure", "high-load"]
+          },
+          "regulatory_reporting": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "type": "boolean",
+                "example": true
+              },
+              "agencies_notified": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": ["State Public Utilities Commission", "NERC"]
+              },
+              "report_submitted_date": {
+                "type": "string",
+                "format": "date",
+                "example": "2024-08-17"
+              }
+            }
+          },
+          "cost_analysis": {
+            "type": "object",
+            "properties": {
+              "direct_costs_usd": {
+                "type": "number",
+                "description": "Equipment, labor, materials",
+                "example": 45000
+              },
+              "indirect_costs_usd": {
+                "type": "number",
+                "description": "Lost revenue, penalties, reputation",
+                "example": 12000
+              },
+              "total_cost_usd": {
+                "type": "number",
+                "example": 57000
+              }
+            }
+          },
+          "media_coverage": {
+            "type": "boolean",
+            "description": "Whether incident received public media attention",
+            "example": false
+          },
+          "created_by": {
+            "type": "string",
+            "description": "User or system that logged the incident",
+            "example": "system-auto-archive"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-08-20T10:00:00Z"
+          }
+        }
+      },
+      "IncidentLocation": {
+        "type": "object",
+        "required": ["district", "coordinates"],
+        "properties": {
+          "district": {
+            "type": "string",
+            "example": "District 7"
+          },
+          "facility_name": {
+            "type": "string",
+            "example": "Substation C"
+          },
+          "address": {
+            "type": "string",
+            "example": "782 Commerce Blvd, District 7"
+          },
+          "coordinates": {
+            "type": "object",
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "example": 40.7580
+              },
+              "longitude": {
+                "type": "number",
+                "example": -73.9855
+              }
+            }
+          },
+          "grid_reference": {
+            "type": "string",
+            "example": "G7-E18"
+          },
+          "service_area_affected": {
+            "type": "string",
+            "example": "Residential areas R-701 through R-715"
+          }
+        }
+      },
+      "ImpactMetrics": {
+        "type": "object",
+        "properties": {
+          "customers_affected": {
+            "type": "integer",
+            "description": "Number of service customers impacted",
+            "example": 1850
+          },
+          "population_affected": {
+            "type": "integer",
+            "description": "Estimated total population impacted",
+            "example": 4200
+          },
+          "critical_facilities_affected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["Community Hospital", "Water Pumping Station 4"]
+          },
+          "service_interruption_duration_minutes": {
+            "type": "integer",
+            "description": "Average service downtime per customer",
+            "example": 185
+          },
+          "peak_demand_lost_mw": {
+            "type": "number",
+            "description": "Maximum power capacity lost (if power incident)",
+            "example": 12.5
+          },
+          "equipment_damage_severity": {
+            "type": "string",
+            "enum": ["None", "Minor", "Moderate", "Major", "Total Loss"],
+            "example": "Major"
+          },
+          "environmental_impact": {
+            "type": "string",
+            "example": "Mineral oil leak contained - 15 gallons"
+          },
+          "casualties": {
+            "type": "object",
+            "properties": {
+              "fatalities": {
+                "type": "integer",
+                "example": 0
+              },
+              "injuries": {
+                "type": "integer",
+                "example": 0
+              }
+            }
+          }
+        }
+      },
+      "ResponseSummary": {
+        "type": "object",
+        "properties": {
+          "time_to_first_response_minutes": {
+            "type": "integer",
+            "description": "Time from detection to first crew dispatch",
+            "example": 8
+          },
+          "time_to_on_site_minutes": {
+            "type": "integer",
+            "description": "Time from detection to crew arrival on site",
+            "example": 23
+          },
+          "crews_deployed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["TEAM-BETA", "TEAM-DELTA"]
+          },
+          "work_orders_generated": {
+            "type": "integer",
+            "example": 4
+          },
+          "resources_utilized": {
+            "type": "array",
+            "description": "Key equipment and materials used",
+            "items": {
+              "type": "string"
+            },
+            "example": ["Replacement Transformer (25kVA)", "Crane Truck", "Thermal Camera", "LOTO Kit"]
+          },
+          "response_strategy": {
+            "type": "string",
+            "description": "High-level approach taken",
+            "example": "Emergency shutdown, load transfer to Substation D, transformer replacement, re-energization"
+          },
+          "challenges_encountered": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["Limited crane access due to construction", "Replacement transformer required sourcing from vendor"]
+          },
+          "sla_compliance": {
+            "type": "boolean",
+            "description": "Whether response met service level agreement targets",
+            "example": true
+          },
+          "mutual_aid_activated": {
+            "type": "boolean",
+            "description": "Whether external support was requested",
+            "example": false
+          }
+        }
+      },
+      "IncidentOutcome": {
+        "type": "object",
+        "properties": {
+          "resolution_status": {
+            "type": "string",
+            "enum": ["FullyResolved", "PartiallyResolved", "Ongoing", "Escalated"],
+            "example": "FullyResolved"
+          },
+          "service_restored_date": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-08-15T17:45:00Z"
+          },
+          "permanent_fix_completed": {
+            "type": "boolean",
+            "description": "Whether permanent (vs. temporary) solution was implemented",
+            "example": true
+          },
+          "follow_up_actions_required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["Schedule inspection of all transformers >10 years old", "Update thermal monitoring protocols"]
+          },
+          "effectiveness_rating": {
+            "type": "integer",
+            "description": "Post-incident evaluation score (1-10)",
+            "minimum": 1,
+            "maximum": 10,
+            "example": 9
+          },
+          "stakeholder_satisfaction": {
+            "type": "string",
+            "enum": ["Excellent", "Good", "Fair", "Poor"],
+            "example": "Good"
+          },
+          "recurrence_risk": {
+            "type": "string",
+            "enum": ["Low", "Medium", "High"],
+            "description": "Likelihood of similar incident recurring",
+            "example": "Low"
+          }
+        }
+      }
+    }
+  },
+  "incidents": [
+    {
+      "incident_id": "HIST-2024-0047",
+      "incident_type": "TransformerFailure",
+      "incident_subtype": "Thermal Overload",
+      "severity": "PRIORITY",
+      "risk_score": 78.5,
+      "date_occurred": "2024-08-15T14:32:00Z",
+      "date_resolved": "2024-08-15T18:45:00Z",
+      "duration_minutes": 253,
+      "infrastructure_sector": "ElectricalPower",
+      "affected_infrastructure": ["Substation C", "Transformer T-305", "Distribution Line D-42"],
+      "location": {
+        "district": "District 7",
+        "facility_name": "Substation C",
+        "address": "782 Commerce Blvd, District 7",
+        "coordinates": {
+          "latitude": 40.7580,
+          "longitude": -73.9855
+        },
+        "grid_reference": "G7-E18",
+        "service_area_affected": "Residential areas R-701 through R-715"
+      },
+      "weather_conditions": {
+        "temperature_celsius": 38.5,
+        "humidity_percent": 72,
+        "wind_speed_kmh": 15,
+        "precipitation": "None",
+        "extreme_event": "Heat Wave (Day 8 of 10-day event)"
+      },
+      "impact_metrics": {
+        "customers_affected": 1850,
+        "population_affected": 4200,
+        "critical_facilities_affected": ["Community Hospital (backup generator activated)", "Water Pumping Station 4"],
+        "service_interruption_duration_minutes": 185,
+        "peak_demand_lost_mw": 12.5,
+        "equipment_damage_severity": "Major",
+        "environmental_impact": "Mineral oil leak contained - 15 gallons",
+        "casualties": {
+          "fatalities": 0,
+          "injuries": 0
+        }
+      },
+      "root_cause": {
+        "primary_cause": "Insulation degradation due to prolonged thermal stress exceeding IEEE C57.91 safe operating limits",
+        "contributing_factors": [
+          "Extended heat wave (8 consecutive days >35°C)",
+          "Deferred maintenance window due to budget constraints",
+          "Transformer age (17 years - approaching end of typical 20-25 year lifespan)",
+          "Peak load demand 18% higher than historical average"
+        ],
+        "failure_mode": "Dielectric breakdown leading to internal short circuit"
+      },
+      "early_warning_indicators": [
+        {
+          "indicator": "Temperature elevation (92°C detected)",
+          "first_detected": "2024-08-15T12:15:00Z",
+          "threshold_exceeded": true
+        },
+        {
+          "indicator": "Dissolved Gas Analysis (DGA) abnormal readings 3 weeks prior",
+          "first_detected": "2024-07-25T09:00:00Z",
+          "threshold_exceeded": true
+        },
+        {
+          "indicator": "Audible humming noise reported by substation operator",
+          "first_detected": "2024-08-15T13:45:00Z",
+          "threshold_exceeded": false
+        }
+      ],
+      "response_summary": {
+        "time_to_first_response_minutes": 8,
+        "time_to_on_site_minutes": 23,
+        "crews_deployed": ["TEAM-BETA", "TEAM-DELTA"],
+        "work_orders_generated": 4,
+        "resources_utilized": [
+          "Replacement Transformer (25kVA)",
+          "Heavy Duty Crane Truck",
+          "Thermal Imaging Camera",
+          "LOTO Kit",
+          "Mineral oil containment equipment"
+        ],
+        "response_strategy": "Emergency shutdown per MA-101 Section 3.4, load transfer to Substation D and Substation A (split), transformer replacement, system re-energization, verification testing",
+        "challenges_encountered": [
+          "Limited crane access due to nearby construction project - required street closure coordination",
+          "Replacement transformer required emergency sourcing from vendor 45 miles away - 90 min delay",
+          "Hospital backup generator coordination required to ensure uninterrupted service during transfer"
+        ],
+        "sla_compliance": true,
+        "mutual_aid_activated": false
+      },
+      "sop_applied": [
+        {
+          "sop_name": "MA-101 Electric Power Industry Response and Restoration Process",
+          "section": "Section 3.4 - Substation Equipment Isolation",
+          "compliance_status": "FullyCompliant"
+        },
+        {
+          "sop_name": "APPA Restoration Best Practices",
+          "section": "Chapter 5 - Emergency Response Procedures",
+          "compliance_status": "FullyCompliant"
+        },
+        {
+          "sop_name": "IEEE C57.91 - Transformer Loading Guide",
+          "section": "Section 7.3 - Emergency Overload Limits",
+          "compliance_status": "FullyCompliant"
+        }
+      ],
+      "outcome": {
+        "resolution_status": "FullyResolved",
+        "service_restored_date": "2024-08-15T17:45:00Z",
+        "permanent_fix_completed": true,
+        "follow_up_actions_required": [
+          "Schedule comprehensive inspection of all transformers >15 years old within 30 days",
+          "Update thermal monitoring protocols to trigger alerts at 88°C (reduced from 92°C)",
+          "Implement quarterly DGA testing for critical substations",
+          "Procure backup transformer for District 7 to reduce future response times"
+        ],
+        "effectiveness_rating": 9,
+        "stakeholder_satisfaction": "Good",
+        "recurrence_risk": "Low"
+      },
+      "lessons_learned": [
+        "Thermal imaging during peak load periods provides critical early warning - recommend daily scans during heat waves",
+        "DGA abnormalities 3 weeks prior were dismissed as non-critical - need enhanced triage protocols for aging equipment",
+        "Load transfer capacity to alternate substations proved adequate but required real-time coordination - system worked as designed",
+        "Vendor relationship for emergency equipment sourcing saved 2+ hours compared to mutual aid request"
+      ],
+      "similar_incident_references": ["HIST-2023-0142", "HIST-2024-0021", "HIST-2023-0089"],
+      "tags": ["heat-related", "preventable-with-predictive-maintenance", "aging-infrastructure", "high-load", "thermal-failure", "DGA-warning-signs"],
+      "regulatory_reporting": {
+        "required": true,
+        "agencies_notified": ["State Public Utilities Commission", "NERC (North American Electric Reliability Corporation)"],
+        "report_submitted_date": "2024-08-17"
+      },
+      "cost_analysis": {
+        "direct_costs_usd": 45000,
+        "indirect_costs_usd": 12000,
+        "total_cost_usd": 57000
+      },
+      "media_coverage": false,
+      "created_by": "system-auto-archive",
+      "last_updated": "2024-08-20T10:00:00Z"
+    },
+    {
+      "incident_id": "HIST-2024-0021",
+      "incident_type": "PowerOutage",
+      "incident_subtype": "Circuit Breaker Malfunction",
+      "severity": "ROUTINE",
+      "risk_score": 42.0,
+      "date_occurred": "2024-04-12T09:15:00Z",
+      "date_resolved": "2024-04-12T11:30:00Z",
+      "duration_minutes": 135,
+      "infrastructure_sector": "ElectricalPower",
+      "affected_infrastructure": ["Substation A", "Circuit Breaker CB-102"],
+      "location": {
+        "district": "District 2",
+        "facility_name": "Substation A",
+        "address": "125 Grid Street, District 2",
+        "coordinates": {
+          "latitude": 40.7456,
+          "longitude": -73.9912
+        },
+        "grid_reference": "G2-A07",
+        "service_area_affected": "Commercial area C-201 through C-208"
+      },
+      "weather_conditions": {
+        "temperature_celsius": 18.0,
+        "humidity_percent": 55,
+        "wind_speed_kmh": 12,
+        "precipitation": "Light",
+        "extreme_event": null
+      },
+      "impact_metrics": {
+        "customers_affected": 320,
+        "population_affected": 850,
+        "critical_facilities_affected": [],
+        "service_interruption_duration_minutes": 95,
+        "peak_demand_lost_mw": 3.2,
+        "equipment_damage_severity": "Minor",
+        "environmental_impact": "None",
+        "casualties": {
+          "fatalities": 0,
+          "injuries": 0
+        }
+      },
+      "root_cause": {
+        "primary_cause": "Circuit breaker control circuit relay failure due to contact oxidation",
+        "contributing_factors": [
+          "Relay age (12 years)",
+          "Insufficient contact maintenance",
+          "Humidity exposure in control cabinet"
+        ],
+        "failure_mode": "Relay contacts failed to close on command"
+      },
+      "early_warning_indicators": [
+        {
+          "indicator": "Intermittent control circuit alarms 2 days prior",
+          "first_detected": "2024-04-10T14:20:00Z",
+          "threshold_exceeded": false
+        }
+      ],
+      "response_summary": {
+        "time_to_first_response_minutes": 6,
+        "time_to_on_site_minutes": 18,
+        "crews_deployed": ["TEAM-ALPHA"],
+        "work_orders_generated": 2,
+        "resources_utilized": ["Replacement relay assembly", "Contact cleaner", "Testing equipment"],
+        "response_strategy": "Isolate faulty breaker, verify secondary protection, replace relay, test operation, restore service",
+        "challenges_encountered": ["Required secondary protective device coordination analysis before re-energization"],
+        "sla_compliance": true,
+        "mutual_aid_activated": false
+      },
+      "sop_applied": [
+        {
+          "sop_name": "MA-101 Electric Power Industry Response and Restoration Process",
+          "section": "Section 2.1 - Distribution System Restoration",
+          "compliance_status": "FullyCompliant"
+        }
+      ],
+      "outcome": {
+        "resolution_status": "FullyResolved",
+        "service_restored_date": "2024-04-12T10:50:00Z",
+        "permanent_fix_completed": true,
+        "follow_up_actions_required": [
+          "Inspect all similar relay models district-wide within 60 days"
+        ],
+        "effectiveness_rating": 8,
+        "stakeholder_satisfaction": "Good",
+        "recurrence_risk": "Low"
+      },
+      "lessons_learned": [
+        "Intermittent alarms should trigger immediate inspection rather than scheduled maintenance",
+        "Humidity control in outdoor control cabinets needs improvement"
+      ],
+      "similar_incident_references": ["HIST-2023-0198", "HIST-2024-0003"],
+      "tags": ["relay-failure", "maintenance-related", "weather-exposure", "preventable"],
+      "regulatory_reporting": {
+        "required": false,
+        "agencies_notified": [],
+        "report_submitted_date": null
+      },
+      "cost_analysis": {
+        "direct_costs_usd": 3200,
+        "indirect_costs_usd": 800,
+        "total_cost_usd": 4000
+      },
+      "media_coverage": false,
+      "created_by": "user-ops-manager-07",
+      "last_updated": "2024-04-15T08:00:00Z"
+    },
+    {
+      "incident_id": "HIST-2023-0142",
+      "incident_type": "TransformerFailure",
+      "incident_subtype": "Thermal Overload",
+      "severity": "IMMEDIATE",
+      "risk_score": 89.0,
+      "date_occurred": "2023-07-22T16:45:00Z",
+      "date_resolved": "2023-07-23T02:30:00Z",
+      "duration_minutes": 585,
+      "infrastructure_sector": "ElectricalPower",
+      "affected_infrastructure": ["Substation B", "Transformer T-201", "Transmission Line T-7"],
+      "location": {
+        "district": "District 5",
+        "facility_name": "Substation B",
+        "address": "450 Industrial Pkwy, District 5",
+        "coordinates": {
+          "latitude": 40.7128,
+          "longitude": -74.0060
+        },
+        "grid_reference": "G5-N42",
+        "service_area_affected": "Industrial zone I-501 through I-520, partial residential R-502"
+      },
+      "weather_conditions": {
+        "temperature_celsius": 41.0,
+        "humidity_percent": 78,
+        "wind_speed_kmh": 8,
+        "precipitation": "None",
+        "extreme_event": "Record-breaking heat wave (Day 12 of 14-day event)"
+      },
+      "impact_metrics": {
+        "customers_affected": 3850,
+        "population_affected": 8900,
+        "critical_facilities_affected": [
+          "Regional Data Center (UPS engaged)",
+          "Pharmaceutical Manufacturing Facility",
+          "Senior Care Center"
+        ],
+        "service_interruption_duration_minutes": 420,
+        "peak_demand_lost_mw": 28.5,
+        "equipment_damage_severity": "Total Loss",
+        "environmental_impact": "Transformer oil fire - contained by substation fire suppression system, no environmental release",
+        "casualties": {
+          "fatalities": 0,
+          "injuries": 1
+        }
+      },
+      "root_cause": {
+        "primary_cause": "Catastrophic insulation failure due to extreme thermal stress combined with aging dielectric materials",
+        "contributing_factors": [
+          "Unprecedented 14-day heat wave with temperatures >38°C",
+          "Transformer age (22 years - beyond recommended service life)",
+          "Peak industrial demand 25% above design capacity",
+          "Cooling system degradation not detected during last inspection",
+          "Load shedding protocols not activated in time"
+        ],
+        "failure_mode": "Internal arc fault leading to thermal runaway and oil ignition"
+      },
+      "early_warning_indicators": [
+        {
+          "indicator": "Temperature reading 96°C (critical threshold 95°C)",
+          "first_detected": "2023-07-22T15:30:00Z",
+          "threshold_exceeded": true
+        },
+        {
+          "indicator": "Cooling fan vibration anomaly detected 1 week prior",
+          "first_detected": "2023-07-15T11:00:00Z",
+          "threshold_exceeded": false
+        },
+        {
+          "indicator": "DGA hydrogen concentration elevated 6 weeks prior",
+          "first_detected": "2023-06-10T14:00:00Z",
+          "threshold_exceeded": true
+        },
+        {
+          "indicator": "Load factor exceeding 110% of nameplate rating",
+          "first_detected": "2023-07-22T14:00:00Z",
+          "threshold_exceeded": true
+        }
+      ],
+      "response_summary": {
+        "time_to_first_response_minutes": 4,
+        "time_to_on_site_minutes": 15,
+        "crews_deployed": ["TEAM-DELTA", "TEAM-THETA", "TEAM-ZETA", "Fire Suppression Team"],
+        "work_orders_generated": 9,
+        "resources_utilized": [
+          "Mobile substation unit (temporary capacity)",
+          "Replacement transformer (50MVA) - mutual aid from neighboring utility",
+          "Heavy crane equipment",
+          "Fire suppression equipment",
+          "Environmental containment gear",
+          "Specialized testing equipment"
+        ],
+        "response_strategy": "Emergency fire suppression, system isolation, temporary mobile substation deployment for critical loads, permanent transformer replacement via mutual aid, phased service restoration",
+        "challenges_encountered": [
+          "Fire required 45-minute suppression effort before crews could safely approach",
+          "Mobile substation deployment delayed 90 minutes due to transportation logistics",
+          "Replacement transformer required mutual aid from utility 200 miles away - 6-hour transit",
+          "Environmental assessment required before permanent restoration",
+          "One crew member sustained minor burns during initial response - treated on site"
+        ],
+        "sla_compliance": false,
+        "mutual_aid_activated": true
+      },
+      "sop_applied": [
+        {
+          "sop_name": "MA-101 Electric Power Industry Response and Restoration Process",
+          "section": "Section 4.2 - Major Equipment Failure Response",
+          "compliance_status": "FullyCompliant"
+        },
+        {
+          "sop_name": "APPA Restoration Best Practices",
+          "section": "Chapter 8 - Mutual Aid Coordination",
+          "compliance_status": "FullyCompliant"
+        },
+        {
+          "sop_name": "NFPA 850 - Fire Protection for Electric Generating Plants",
+          "section": "Section 6 - Transformer Fire Response",
+          "compliance_status": "FullyCompliant"
+        }
+      ],
+      "outcome": {
+        "resolution_status": "FullyResolved",
+        "service_restored_date": "2023-07-23T01:15:00Z",
+        "permanent_fix_completed": true,
+        "follow_up_actions_required": [
+          "Replace all transformers >20 years old within 18 months (capital project approved)",
+          "Implement real-time thermal monitoring with automated load shedding",
+          "Enhance DGA testing frequency to monthly for all critical transformers",
+          "Update emergency response protocols to include faster mutual aid activation",
+          "Conduct fire response training drill for all field crews",
+          "Environmental impact assessment and soil testing (completed - no contamination found)"
+        ],
+        "effectiveness_rating": 7,
+        "stakeholder_satisfaction": "Fair",
+        "recurrence_risk": "Low"
+      },
+      "lessons_learned": [
+        "DGA hydrogen elevation 6 weeks prior was a critical missed warning - should have triggered immediate load reduction or transformer replacement",
+        "Cooling fan vibration should be treated as high-priority maintenance item, not routine observation",
+        "Mobile substation pre-positioning during extreme weather events would reduce restoration time by 60-90 minutes",
+        "Load shedding protocols need to be automated based on real-time thermal monitoring rather than manual operator decision",
+        "Mutual aid activation timeline was slower than optimal - recommend pre-positioning agreements during known high-risk periods",
+        "Fire suppression system performed as designed and prevented environmental contamination - validate all systems operational"
+      ],
+      "similar_incident_references": ["HIST-2022-0087", "HIST-2023-0089", "HIST-2024-0047"],
+      "tags": ["catastrophic-failure", "heat-related", "aging-infrastructure", "fire-event", "mutual-aid", "preventable-with-action", "load-management-failure"],
+      "regulatory_reporting": {
+        "required": true,
+        "agencies_notified": [
+          "State Public Utilities Commission",
+          "NERC",
+          "OSHA (due to crew injury)",
+          "EPA (transformer oil fire)"
+        ],
+        "report_submitted_date": "2023-07-25"
+      },
+      "cost_analysis": {
+        "direct_costs_usd": 425000,
+        "indirect_costs_usd": 185000,
+        "total_cost_usd": 610000
+      },
+      "media_coverage": true,
+      "created_by": "system-auto-archive",
+      "last_updated": "2023-08-15T10:00:00Z"
+    },
+    {
+      "incident_id": "HIST-2024-0089",
+      "incident_type": "WeatherEvent",
+      "incident_subtype": "Lightning Strike",
+      "severity": "PRIORITY",
+      "risk_score": 71.0,
+      "date_occurred": "2024-06-08T19:42:00Z",
+      "date_resolved": "2024-06-09T06:30:00Z",
+      "duration_minutes": 648,
+      "infrastructure_sector": "ElectricalPower",
+      "affected_infrastructure": ["Transmission Line T-12", "Distribution Substation D", "Surge Arresters SA-401, SA-402"],
+      "location": {
+        "district": "District 3",
+        "facility_name": "Substation D",
+        "address": "615 Grid Avenue, District 3",
+        "coordinates": {
+          "latitude": 40.7345,
+          "longitude": -73.9923
+        },
+        "grid_reference": "G3-D09",
+        "service_area_affected": "Rural areas R-301 through R-318"
+      },
+      "weather_conditions": {
+        "temperature_celsius": 24.0,
+        "humidity_percent": 88,
+        "wind_speed_kmh": 45,
+        "precipitation": "Heavy",
+        "extreme_event": "Severe thunderstorm with frequent cloud-to-ground lightning (12 strikes per minute recorded)"
+      },
+      "impact_metrics": {
+        "customers_affected": 2100,
+        "population_affected": 5200,
+        "critical_facilities_affected": ["Water Treatment Plant 3", "Fire Station 7"],
+        "service_interruption_duration_minutes": 375,
+        "peak_demand_lost_mw": 8.5,
+        "equipment_damage_severity": "Moderate",
+        "environmental_impact": "None",
+        "casualties": {
+          "fatalities": 0,
+          "injuries": 0
+        }
+      },
+      "root_cause": {
+        "primary_cause": "Direct lightning strike to transmission line caused surge arrester failure and protective relay activation",
+        "contributing_factors": [
+          "Severe thunderstorm with unusually high lightning density",
+          "Surge arrester age (9 years) within service life but nearing replacement cycle",
+          "Transmission line route passes through elevated terrain increasing strike probability"
+        ],
+        "failure_mode": "Surge arrester thermal overload from multiple successive strikes, protective relay correctly isolated damaged section"
+      },
+      "early_warning_indicators": [
+        {
+          "indicator": "Severe weather alert issued by National Weather Service 3 hours prior",
+          "first_detected": "2024-06-08T16:30:00Z",
+          "threshold_exceeded": true
+        },
+        {
+          "indicator": "Lightning detection system registered 47 nearby strikes in 10-minute period",
+          "first_detected": "2024-06-08T19:35:00Z",
+          "threshold_exceeded": true
+        }
+      ],
+      "response_summary": {
+        "time_to_first_response_minutes": 12,
+        "time_to_on_site_minutes": 45,
+        "crews_deployed": ["TEAM-THETA", "TEAM-GAMMA"],
+        "work_orders_generated": 5,
+        "resources_utilized": [
+          "Replacement surge arresters (2 units)",
+          "Aerial inspection drone",
+          "Lightning damage assessment equipment",
+          "Insulation testing equipment",
+          "Bucket truck"
+        ],
+        "response_strategy": "Wait for storm to pass, aerial inspection via drone to locate damage, replace failed surge arresters, test insulation integrity, verify protective relay settings, restore service in phases",
+        "challenges_encountered": [
+          "Storm conditions prevented crew deployment for 2.5 hours due to safety protocols",
+          "Nighttime conditions required additional lighting equipment for repair work",
+          "Flooded access road delayed arrival by 15 minutes",
+          "Drone inspection revealed additional minor insulator damage requiring attention"
+        ],
+        "sla_compliance": true,
+        "mutual_aid_activated": false
+      },
+      "sop_applied": [
+        {
+          "sop_name": "MA-101 Electric Power Industry Response and Restoration Process",
+          "section": "Section 2.3 - Transmission Line Restoration",
+          "compliance_status": "FullyCompliant"
+        },
+        {
+          "sop_name": "APPA Restoration Best Practices",
+          "section": "Chapter 6 - Storm Response Procedures",
+          "compliance_status": "FullyCompliant"
+        },
+        {
+          "sop_name": "NESC Rule 441 - Lightning Protection",
+          "section": "Inspection and Testing Requirements",
+          "compliance_status": "FullyCompliant"
+        }
+      ],
+      "outcome": {
+        "resolution_status": "FullyResolved",
+        "service_restored_date": "2024-06-09T04:15:00Z",
+        "permanent_fix_completed": true,
+        "follow_up_actions_required": [
+          "Replace all surge arresters >8 years old on elevated terrain lines within 6 months",
+          "Install additional lightning detection sensors along T-12 corridor",
+          "Update storm response protocols to include pre-positioning crews during severe weather alerts"
+        ],
+        "effectiveness_rating": 8,
+        "stakeholder_satisfaction": "Good",
+        "recurrence_risk": "Medium"
+      },
+      "lessons_learned": [
+        "Drone inspection significantly reduced damage assessment time compared to traditional line patrol - expand drone fleet",
+        "Pre-positioning crews closer to high-risk transmission corridors during storm alerts could reduce response time by 20-30 minutes",
+        "Surge arrester replacement cycle should be accelerated for elevated terrain installations (8 years vs. 10 years standard)",
+        "Protective relay system performed correctly - no modifications needed",
+        "Customer communication during storm delays was effective - maintained trust despite extended outage"
+      ],
+      "similar_incident_references": ["HIST-2023-0156", "HIST-2024-0034", "HIST-2022-0178"],
+      "tags": ["weather-related", "lightning-strike", "transmission-line", "surge-protection", "storm-damage", "preventable-with-investment"],
+      "regulatory_reporting": {
+        "required": false,
+        "agencies_notified": [],
+        "report_submitted_date": null
+      },
+      "cost_analysis": {
+        "direct_costs_usd": 18500,
+        "indirect_costs_usd": 6200,
+        "total_cost_usd": 24700
+      },
+      "media_coverage": false,
+      "created_by": "system-auto-archive",
+      "last_updated": "2024-06-12T09:00:00Z"
+    },
+    {
+      "incident_id": "HIST-2024-0112",
+      "incident_type": "CascadingFailure",
+      "incident_subtype": "Multi-Domain Infrastructure Impact",
+      "severity": "IMMEDIATE",
+      "risk_score": 92.0,
+      "date_occurred": "2024-09-14T06:18:00Z",
+      "date_resolved": "2024-09-14T14:45:00Z",
+      "duration_minutes": 507,
+      "infrastructure_sector": "MultiDomain",
+      "affected_infrastructure": [
+        "Substation A Primary Feeder",
+        "Water Pumping Station 2",
+        "Traffic Signal Network Zone 4",
+        "Hospital Backup Power System"
+      ],
+      "location": {
+        "district": "District 2",
+        "facility_name": "Substation A",
+        "address": "125 Grid Street, District 2",
+        "coordinates": {
+          "latitude": 40.7456,
+          "longitude": -73.9912
+        },
+        "grid_reference": "G2-A07",
+        "service_area_affected": "Commercial and mixed-use area spanning 4 districts"
+      },
+      "weather_conditions": {
+        "temperature_celsius": 22.0,
+        "humidity_percent": 65,
+        "wind_speed_kmh": 18,
+        "precipitation": "None",
+        "extreme_event": null
+      },
+      "impact_metrics": {
+        "customers_affected": 8900,
+        "population_affected": 22000,
+        "critical_facilities_affected": [
+          "Regional Hospital (backup generator partially failed)",
+          "Water Pumping Station 2 (service interrupted)",
+          "Traffic Management Center",
+          "Emergency Communications Tower"
+        ],
+        "service_interruption_duration_minutes": 285,
+        "peak_demand_lost_mw": 42.0,
+        "equipment_damage_severity": "Moderate",
+        "environmental_impact": "None",
+        "casualties": {
+          "fatalities": 0,
+          "injuries": 2
+        }
+      },
+      "root_cause": {
+        "primary_cause": "Primary feeder underground cable fault caused by construction excavation damage (third-party), leading to cascading failures in water and traffic systems",
+        "contributing_factors": [
+          "Construction contractor failed to call 811 before digging",
+          "Cable location markers not visible due to recent repaving",
+          "Hospital backup generator maintenance window coincided with primary power failure",
+          "Water pumping station lacked adequate backup power redundancy",
+          "Traffic signal battery backup systems had expired batteries (undetected during routine checks)"
+        ],
+        "failure_mode": "Underground cable insulation breach from excavation equipment, leading to ground fault and protective device activation"
+      },
+      "early_warning_indicators": [
+        {
+          "indicator": "Construction permit issued for excavation work in vicinity 2 weeks prior",
+          "first_detected": "2024-09-01T08:00:00Z",
+          "threshold_exceeded": false
+        },
+        {
+          "indicator": "No 811 call registered for excavation site",
+          "first_detected": "2024-09-14T06:18:00Z",
+          "threshold_exceeded": true
+        }
+      ],
+      "response_summary": {
+        "time_to_first_response_minutes": 5,
+        "time_to_on_site_minutes": 14,
+        "crews_deployed": ["TEAM-ALPHA", "TEAM-BETA", "TEAM-DELTA", "TEAM-KAPPA", "Water Department Crew", "Traffic Management Crew"],
+        "work_orders_generated": 12,
+        "resources_utilized": [
+          "Cable fault locating equipment",
+          "Cable splicing kit",
+          "Mobile generator (for water pumping station)",
+          "Traffic signal repair equipment",
+          "Hospital emergency power support unit",
+          "Excavation repair materials"
+        ],
+        "response_strategy": "Multi-agency coordinated response: isolate cable fault, deploy temporary power to critical facilities (hospital, water pumping), repair primary cable, restore traffic signals with mobile generators, coordinate with hospital on generator repair, phased service restoration",
+        "challenges_encountered": [
+          "Hospital generator failure compounded primary power loss - required immediate temporary power deployment",
+          "Water pressure dropped in 3 neighborhoods affecting fire suppression capability",
+          "Traffic signal outages caused congestion delaying emergency vehicle response times by estimated 8-12 minutes",
+          "Cable fault location took 90 minutes due to complex underground network",
+          "Coordination with 4 separate agencies (utility, water, traffic, hospital) required enhanced communication protocols",
+          "Two minor traffic accidents attributed to signal outages (no serious injuries)"
+        ],
+        "sla_compliance": false,
+        "mutual_aid_activated": true
+      },
+      "sop_applied": [
+        {
+          "sop_name": "MA-101 Electric Power Industry Response and Restoration Process",
+          "section": "Section 3.1 - Underground Cable Fault Response",
+          "compliance_status": "FullyCompliant"
+        },
+        {
+          "sop_name": "OSOCC Multi-Organizational Coordination Guidelines",
+          "section": "Chapter 4 - Cluster Coordination",
+          "compliance_status": "PartiallyCompliant"
+        },
+        {
+          "sop_name": "Water Infrastructure EPA Power Resilience Guide",
+          "section": "Section 5 - Emergency Power Procedures",
+          "compliance_status": "FullyCompliant"
+        }
+      ],
+      "outcome": {
+        "resolution_status": "FullyResolved",
+        "service_restored_date": "2024-09-14T12:30:00Z",
+        "permanent_fix_completed": true,
+        "follow_up_actions_required": [
+          "Pursue legal action against contractor for failure to call 811 - estimated damages $125,000",
+          "Audit all traffic signal battery backup systems district-wide (completed within 5 days - 18% failure rate discovered)",
+          "Update hospital backup generator maintenance scheduling to avoid single-point-of-failure scenarios",
+          "Install secondary power feed to Water Pumping Station 2 (capital project approved)",
+          "Conduct multi-agency coordination drill simulating similar cascading failure within 60 days",
+          "Enhance underground utility mapping with GPS-tagged markers visible via mobile app"
+        ],
+        "effectiveness_rating": 6,
+        "stakeholder_satisfaction": "Fair",
+        "recurrence_risk": "Medium"
+      },
+      "lessons_learned": [
+        "Third-party excavation damage remains highest risk factor for underground infrastructure - need enhanced enforcement of 811 requirements",
+        "Hospital generator maintenance schedules must be coordinated with utility to avoid coincidental outages",
+        "Water system backup power proved inadequate - all critical pumping stations need redundant power sources",
+        "Traffic signal battery systems had systemic failure undetected by routine inspections - testing protocols need enhancement",
+        "Multi-agency coordination worked but revealed gaps in communication protocols - OSOCC cluster system should be formally adopted",
+        "Mobile generator pre-positioning for critical facilities during major outages saved estimated 45-60 minutes",
+        "Public communication about cascading impacts was delayed - need unified incident command communication strategy"
+      ],
+      "similar_incident_references": ["HIST-2022-0234", "HIST-2023-0178"],
+      "tags": ["cascading-failure", "third-party-damage", "multi-domain", "excavation-damage", "coordination-challenge", "critical-facilities", "preventable"],
+      "regulatory_reporting": {
+        "required": true,
+        "agencies_notified": [
+          "State Public Utilities Commission",
+          "State Department of Health (hospital impact)",
+          "EPA (water system impact)",
+          "OSHA (traffic accidents)"
+        ],
+        "report_submitted_date": "2024-09-16"
+      },
+      "cost_analysis": {
+        "direct_costs_usd": 78000,
+        "indirect_costs_usd": 47000,
+        "total_cost_usd": 125000
+      },
+      "media_coverage": true,
+      "created_by": "system-auto-archive",
+      "last_updated": "2024-09-20T10:00:00Z"
+    },
+    {
+      "incident_id": "HIST-2024-0156",
+      "incident_type": "EquipmentFailure",
+      "incident_subtype": "SCADA System Malfunction",
+      "severity": "PRIORITY",
+      "risk_score": 68.0,
+      "date_occurred": "2024-10-05T02:14:00Z",
+      "date_resolved": "2024-10-05T09:30:00Z",
+      "duration_minutes": 436,
+      "infrastructure_sector": "ElectricalPower",
+      "affected_infrastructure": ["SCADA Control Center", "Remote Terminal Units (RTUs) District 1-9", "Communication Network"],
+      "location": {
+        "district": "Central Operations",
+        "facility_name": "Primary SCADA Control Center",
+        "address": "500 Command Plaza, District 1",
+        "coordinates": {
+          "latitude": 40.7831,
+          "longitude": -73.9712
+        },
+        "grid_reference": "G1-A01",
+        "service_area_affected": "System-wide monitoring and control capability"
+      },
+      "weather_conditions": {
+        "temperature_celsius": 16.0,
+        "humidity_percent": 58,
+        "wind_speed_kmh": 10,
+        "precipitation": "None",
+        "extreme_event": null
+      },
+      "impact_metrics": {
+        "customers_affected": 0,
+        "population_affected": 0,
+        "critical_facilities_affected": ["Operations Control Center (loss of real-time monitoring)"],
+        "service_interruption_duration_minutes": 0,
+        "peak_demand_lost_mw": 0.0,
+        "equipment_damage_severity": "Minor",
+        "environmental_impact": "None",
+        "casualties": {
+          "fatalities": 0,
+          "injuries": 0
+        }
+      },
+      "root_cause": {
+        "primary_cause": "SCADA server database corruption following failed software update, causing loss of real-time monitoring and remote control capability",
+        "contributing_factors": [
+          "Software update deployed during overnight window without adequate pre-production testing",
+          "Database backup process failed silently 3 days prior (monitoring alert not configured)",
+          "Redundant SCADA server offline for scheduled maintenance - single point of failure",
+          "Rollback procedure documentation outdated"
+        ],
+        "failure_mode": "Database transaction log corruption preventing SCADA server initialization"
+      },
+      "early_warning_indicators": [
+        {
+          "indicator": "Database backup process failure 3 days prior",
+          "first_detected": "2024-10-02T01:30:00Z",
+          "threshold_exceeded": true
+        },
+        {
+          "indicator": "Software update change control approval 5 days prior",
+          "first_detected": "2024-09-30T10:00:00Z",
+          "threshold_exceeded": false
+        }
+      ],
+      "response_summary": {
+        "time_to_first_response_minutes": 2,
+        "time_to_on_site_minutes": 8,
+        "crews_deployed": ["IT Systems Team", "SCADA Engineering Team"],
+        "work_orders_generated": 3,
+        "resources_utilized": [
+          "Database recovery tools",
+          "Server backup hardware",
+          "Communication network diagnostics equipment",
+          "Vendor technical support (remote)"
+        ],
+        "response_strategy": "Activate backup control protocols (manual field operations), diagnose database corruption, restore from backup (48 hours old), replay transaction logs, verify data integrity, restore SCADA functionality, retest all RTU communications",
+        "challenges_encountered": [
+          "Most recent backup was 48 hours old due to undetected backup failure",
+          "Manual field operation protocols required dispatching crews to 15 substations",
+          "Vendor technical support delayed due to time zone differences (3-hour wait)",
+          "Data reconciliation between 48-hour backup and current field status required 2 hours of manual verification"
+        ],
+        "sla_compliance": true,
+        "mutual_aid_activated": false
+      },
+      "sop_applied": [
+        {
+          "sop_name": "NIST Cybersecurity Framework",
+          "section": "PR.IP-4 - Backups are conducted and tested",
+          "compliance_status": "Deviation"
+        },
+        {
+          "sop_name": "IT Disaster Recovery Plan",
+          "section": "Section 7 - SCADA System Recovery",
+          "compliance_status": "PartiallyCompliant"
+        }
+      ],
+      "outcome": {
+        "resolution_status": "FullyResolved",
+        "service_restored_date": "2024-10-05T08:15:00Z",
+        "permanent_fix_completed": true,
+        "follow_up_actions_required": [
+          "Implement automated backup verification with alert escalation (completed within 24 hours)",
+          "Update software deployment procedures to require redundant SCADA server operational during updates",
+          "Conduct full backup/restore drill quarterly (policy updated)",
+          "Enhance pre-production testing environment to mirror production configuration",
+          "Update vendor support contract to include 24/7 coverage",
+          "Conduct post-incident review with all stakeholders within 14 days"
+        ],
+        "effectiveness_rating": 7,
+        "stakeholder_satisfaction": "Good",
+        "recurrence_risk": "Low"
+      },
+      "lessons_learned": [
+        "Backup monitoring is as critical as the backup itself - silent failures unacceptable",
+        "Software updates should NEVER be deployed when redundant systems offline - policy violation occurred",
+        "Manual field operation protocols worked effectively but revealed need for enhanced training",
+        "Vendor support time zone issue caused avoidable delay - need 24/7 coverage or multi-vendor strategy",
+        "48-hour data gap required extensive manual reconciliation - daily backups minimum requirement",
+        "Operations staff adapted well to manual procedures demonstrating training effectiveness"
+      ],
+      "similar_incident_references": ["HIST-2023-0089", "HIST-2024-0034"],
+      "tags": ["SCADA-failure", "software-update", "backup-failure", "single-point-failure", "preventable", "cybersecurity-related"],
+      "regulatory_reporting": {
+        "required": true,
+        "agencies_notified": ["NERC CIP Compliance (cybersecurity incident reporting)"],
+        "report_submitted_date": "2024-10-07"
+      },
+      "cost_analysis": {
+        "direct_costs_usd": 12000,
+        "indirect_costs_usd": 5000,
+        "total_cost_usd": 17000
+      },
+      "media_coverage": false,
+      "created_by": "system-auto-archive",
+      "last_updated": "2024-10-10T10:00:00Z"
+    }
+  ]
+}

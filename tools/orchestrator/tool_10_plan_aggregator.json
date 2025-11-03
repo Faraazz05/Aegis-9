@@ -1,0 +1,1136 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Plan Aggregator",
+    "description": "Combines recommendations and outputs from multiple AEGIS-9 agents into a unified, coherent action plan. Merges agent responses, resolves conflicts, identifies dependencies, sequences tasks, and formats comprehensive presentation. Enables Orchestrator to present coordinated multi-agent plan with timeline, resource allocation, and decision rationale to users and stakeholders.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/plan/aggregate": {
+      "post": {
+        "summary": "Aggregate agent responses into unified plan",
+        "description": "Combines multiple agent recommendations, work orders, assessments, and resource allocations into a comprehensive unified action plan. Performs conflict resolution, dependency analysis, timeline generation, and formatting for presentation. Returns structured plan with executive summary, phased timeline, resource requirements, and decision explanations.",
+        "operationId": "aggregate_plan",
+        "tags": ["Plan Aggregation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanAggregationRequest"
+              },
+              "examples": {
+                "transformer_failure_plan": {
+                  "summary": "Aggregate plan for transformer failure incident",
+                  "value": {
+                    "incident_id": "INC-2025-10-29-0047",
+                    "aggregation_context": {
+                      "incident_title": "Transformer Failure - Downtown Substation Alpha",
+                      "priority": "critical",
+                      "response_mode": "emergency",
+                      "stakeholders": ["Operations Manager", "Emergency Response Team", "City Officials"]
+                    },
+                    "agent_responses": [
+                      {
+                        "agent_id": "sentinel_002",
+                        "agent_type": "sentinel",
+                        "response_type": "damage_assessment",
+                        "timestamp": "2025-10-29T00:58:33Z",
+                        "data": {
+                          "assessment_summary": "Complete transformer failure confirmed. Primary winding damage with oil leakage. Replacement required.",
+                          "recommendations": [
+                            "Immediate transformer replacement",
+                            "Oil containment and cleanup",
+                            "Safety perimeter maintenance"
+                          ],
+                          "safety_status": "Contained - no immediate public hazard",
+                          "estimated_repair_duration_hours": 8,
+                          "required_resources": ["Replacement transformer (500 kVA)", "Heavy crane", "Environmental cleanup crew"]
+                        }
+                      },
+                      {
+                        "agent_id": "governor_001",
+                        "agent_type": "governor",
+                        "response_type": "compliance_check",
+                        "timestamp": "2025-10-29T01:02:15Z",
+                        "data": {
+                          "compliance_status": "Approved - all requirements met",
+                          "sops_referenced": ["SOP-TR-001", "SOP-EL-045", "SOP-ENV-012"],
+                          "regulatory_notifications": [
+                            {
+                              "entity": "State PUC",
+                              "required": true,
+                              "deadline": "2025-10-29T02:32:15Z"
+                            },
+                            {
+                              "entity": "NERC",
+                              "required": true,
+                              "deadline": "2025-10-29T08:32:15Z"
+                            }
+                          ],
+                          "recommendations": [
+                            "Document all actions for regulatory compliance",
+                            "Ensure environmental cleanup meets EPA standards",
+                            "Submit incident report within 24 hours"
+                          ]
+                        }
+                      },
+                      {
+                        "agent_id": "planner_003",
+                        "agent_type": "planner",
+                        "response_type": "work_order_plan",
+                        "timestamp": "2025-10-29T01:05:47Z",
+                        "data": {
+                          "work_orders": [
+                            {
+                              "work_order_id": "WO-2025-1247-A",
+                              "title": "Transformer Removal and Disposal",
+                              "priority": "high",
+                              "estimated_duration_hours": 3.5,
+                              "dependencies": []
+                            },
+                            {
+                              "work_order_id": "WO-2025-1247-B",
+                              "title": "Replacement Transformer Installation",
+                              "priority": "critical",
+                              "estimated_duration_hours": 4.0,
+                              "dependencies": ["WO-2025-1247-A"]
+                            },
+                            {
+                              "work_order_id": "WO-2025-1247-C",
+                              "title": "Testing and Commissioning",
+                              "priority": "high",
+                              "estimated_duration_hours": 2.0,
+                              "dependencies": ["WO-2025-1247-B"]
+                            }
+                          ],
+                          "total_estimated_duration_hours": 9.5,
+                          "critical_path": ["WO-2025-1247-A", "WO-2025-1247-B", "WO-2025-1247-C"]
+                        }
+                      },
+                      {
+                        "agent_id": "scheduler_004",
+                        "agent_type": "scheduler",
+                        "response_type": "resource_schedule",
+                        "timestamp": "2025-10-29T01:08:22Z",
+                        "data": {
+                          "crew_assignments": [
+                            {
+                              "crew_id": "CREW-TRANS-07",
+                              "crew_name": "Transformer Specialists Team 7",
+                              "assigned_work_orders": ["WO-2025-1247-A", "WO-2025-1247-B"],
+                              "scheduled_start": "2025-10-29T02:30:00Z",
+                              "estimated_completion": "2025-10-29T10:00:00Z"
+                            },
+                            {
+                              "crew_id": "CREW-TEST-03",
+                              "crew_name": "Testing and Commissioning Team 3",
+                              "assigned_work_orders": ["WO-2025-1247-C"],
+                              "scheduled_start": "2025-10-29T10:00:00Z",
+                              "estimated_completion": "2025-10-29T12:00:00Z"
+                            }
+                          ],
+                          "equipment_reservations": [
+                            {
+                              "equipment_id": "EQ-CRANE-23",
+                              "equipment_name": "Heavy Lift Mobile Crane",
+                              "reserved_from": "2025-10-29T02:15:00Z",
+                              "reserved_until": "2025-10-29T10:30:00Z"
+                            }
+                          ],
+                          "timeline_conflicts": [],
+                          "schedule_feasibility": "Confirmed - all resources available"
+                        }
+                      },
+                      {
+                        "agent_id": "supply_005",
+                        "agent_type": "supply",
+                        "response_type": "material_allocation",
+                        "timestamp": "2025-10-29T01:09:15Z",
+                        "data": {
+                          "materials_allocated": [
+                            {
+                              "material_id": "MAT-TRANS-500KVA-02",
+                              "material_name": "500 kVA Distribution Transformer",
+                              "quantity": 1,
+                              "location": "Central Warehouse - Bay 7",
+                              "availability_status": "Available",
+                              "delivery_time": "2025-10-29T02:00:00Z"
+                            },
+                            {
+                              "material_id": "MAT-OIL-MINERAL-55GAL",
+                              "material_name": "Mineral Insulating Oil",
+                              "quantity": 220,
+                              "unit": "gallons",
+                              "location": "Central Warehouse - Hazmat Storage",
+                              "availability_status": "Available"
+                            }
+                          ],
+                          "procurement_required": [],
+                          "estimated_material_cost_usd": 85000,
+                          "material_readiness": "100% - all materials available"
+                        }
+                      }
+                    ],
+                    "aggregation_options": {
+                      "conflict_resolution_strategy": "priority_based",
+                      "include_timeline": true,
+                      "include_gantt_data": true,
+                      "include_resource_summary": true,
+                      "include_cost_estimate": true,
+                      "include_risk_assessment": true,
+                      "presentation_format": "executive_summary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plan aggregated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanAggregationResponse"
+                },
+                "examples": {
+                  "unified_plan": {
+                    "summary": "Unified action plan for transformer failure",
+                    "value": {
+                      "plan_id": "PLAN-2025-10-29-0047",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "generated_at": "2025-10-29T01:11:15.234Z",
+                      "generated_by": "orchestrator_001",
+                      "plan_status": "approved",
+                      "executive_summary": {
+                        "incident_overview": "Critical transformer failure at Downtown Substation Alpha affecting 8,547 customers. Complete equipment failure requiring immediate replacement.",
+                        "response_strategy": "Emergency response with three-phase restoration: removal, installation, testing. All resources confirmed available. Estimated restoration: 12:00 PM today.",
+                        "key_decisions": [
+                          "Immediate transformer replacement (vs. repair attempt) - justified by complete winding failure",
+                          "Emergency procurement approved - transformer available from inventory",
+                          "Sequential work phases with specialized crews - optimal for safety and efficiency"
+                        ],
+                        "overall_timeline": "9.5 hours total - Start: 2:30 AM, Completion: 12:00 PM",
+                        "resource_commitment": "2 specialized crews, 1 heavy crane, replacement transformer ($85K materials)",
+                        "success_probability": 0.94,
+                        "risk_level": "medium"
+                      },
+                      "phased_plan": {
+                        "phases": [
+                          {
+                            "phase_number": 1,
+                            "phase_name": "Emergency Isolation & Assessment",
+                            "status": "completed",
+                            "start_time": "2025-10-29T00:35:00Z",
+                            "end_time": "2025-10-29T00:58:00Z",
+                            "duration_minutes": 23,
+                            "activities": [
+                              {
+                                "activity": "Transformer isolation",
+                                "responsible_agent": "orchestrator_001",
+                                "status": "completed",
+                                "completion_time": "2025-10-29T00:35:28Z"
+                              },
+                              {
+                                "activity": "Load transfer to backup circuits",
+                                "responsible_agent": "orchestrator_001",
+                                "status": "completed",
+                                "completion_time": "2025-10-29T00:36:15Z"
+                              },
+                              {
+                                "activity": "On-site damage assessment",
+                                "responsible_agent": "sentinel_002",
+                                "status": "completed",
+                                "completion_time": "2025-10-29T00:58:33Z"
+                              }
+                            ],
+                            "deliverables": ["Damage Assessment Report", "Safety Clearance"],
+                            "phase_outcome": "Complete failure confirmed. Safety perimeter established. Ready for replacement."
+                          },
+                          {
+                            "phase_number": 2,
+                            "phase_name": "Planning & Resource Mobilization",
+                            "status": "completed",
+                            "start_time": "2025-10-29T00:58:00Z",
+                            "end_time": "2025-10-29T02:30:00Z",
+                            "duration_minutes": 92,
+                            "activities": [
+                              {
+                                "activity": "Work order generation",
+                                "responsible_agent": "planner_003",
+                                "status": "completed",
+                                "completion_time": "2025-10-29T01:05:47Z"
+                              },
+                              {
+                                "activity": "Compliance review",
+                                "responsible_agent": "governor_001",
+                                "status": "completed",
+                                "completion_time": "2025-10-29T01:02:15Z"
+                              },
+                              {
+                                "activity": "Crew and equipment scheduling",
+                                "responsible_agent": "scheduler_004",
+                                "status": "completed",
+                                "completion_time": "2025-10-29T01:08:22Z"
+                              },
+                              {
+                                "activity": "Material allocation",
+                                "responsible_agent": "supply_005",
+                                "status": "completed",
+                                "completion_time": "2025-10-29T01:09:15Z"
+                              },
+                              {
+                                "activity": "Crew mobilization",
+                                "responsible_agent": "scheduler_004",
+                                "status": "in_progress",
+                                "estimated_completion": "2025-10-29T02:30:00Z"
+                              }
+                            ],
+                            "deliverables": ["Work Orders (3)", "Resource Schedule", "Material Allocation", "Compliance Approval"],
+                            "phase_outcome": "All resources confirmed. Crews en route. Ready to begin Phase 3 at 2:30 AM."
+                          },
+                          {
+                            "phase_number": 3,
+                            "phase_name": "Transformer Removal",
+                            "status": "scheduled",
+                            "start_time": "2025-10-29T02:30:00Z",
+                            "end_time": "2025-10-29T06:00:00Z",
+                            "duration_minutes": 210,
+                            "activities": [
+                              {
+                                "activity": "Site preparation and safety verification",
+                                "responsible_agent": "scheduler_004",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 30
+                              },
+                              {
+                                "activity": "Oil drainage and containment",
+                                "responsible_agent": "scheduler_004",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 60
+                              },
+                              {
+                                "activity": "Electrical disconnection",
+                                "responsible_agent": "scheduler_004",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 45
+                              },
+                              {
+                                "activity": "Crane removal to transport",
+                                "responsible_agent": "scheduler_004",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 75
+                              }
+                            ],
+                            "deliverables": ["Failed transformer removed", "Site prepared for installation"],
+                            "assigned_resources": {
+                              "crews": ["CREW-TRANS-07"],
+                              "equipment": ["EQ-CRANE-23"],
+                              "work_orders": ["WO-2025-1247-A"]
+                            },
+                            "critical_path": true
+                          },
+                          {
+                            "phase_number": 4,
+                            "phase_name": "Replacement Installation",
+                            "status": "scheduled",
+                            "start_time": "2025-10-29T06:00:00Z",
+                            "end_time": "2025-10-29T10:00:00Z",
+                            "duration_minutes": 240,
+                            "activities": [
+                              {
+                                "activity": "Position replacement transformer",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 60
+                              },
+                              {
+                                "activity": "Electrical connections",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 90
+                              },
+                              {
+                                "activity": "Oil filling and pressurization",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 60
+                              },
+                              {
+                                "activity": "Initial power-up checks",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 30
+                              }
+                            ],
+                            "deliverables": ["Replacement transformer installed", "Pre-test verification complete"],
+                            "assigned_resources": {
+                              "crews": ["CREW-TRANS-07"],
+                              "equipment": ["EQ-CRANE-23"],
+                              "work_orders": ["WO-2025-1247-B"],
+                              "materials": ["MAT-TRANS-500KVA-02", "MAT-OIL-MINERAL-55GAL"]
+                            },
+                            "dependencies": ["Phase 3 completion"],
+                            "critical_path": true
+                          },
+                          {
+                            "phase_number": 5,
+                            "phase_name": "Testing & Commissioning",
+                            "status": "scheduled",
+                            "start_time": "2025-10-29T10:00:00Z",
+                            "end_time": "2025-10-29T12:00:00Z",
+                            "duration_minutes": 120,
+                            "activities": [
+                              {
+                                "activity": "Insulation resistance testing",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 30
+                              },
+                              {
+                                "activity": "Voltage ratio verification",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 20
+                              },
+                              {
+                                "activity": "Load testing under supervision",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 40
+                              },
+                              {
+                                "activity": "Full service restoration",
+                                "status": "scheduled",
+                                "estimated_duration_minutes": 30
+                              }
+                            ],
+                            "deliverables": ["Test results", "Service restoration confirmation", "Customer notifications"],
+                            "assigned_resources": {
+                              "crews": ["CREW-TEST-03"],
+                              "work_orders": ["WO-2025-1247-C"]
+                            },
+                            "dependencies": ["Phase 4 completion"],
+                            "critical_path": true
+                          }
+                        ],
+                        "total_phases": 5,
+                        "phases_completed": 2,
+                        "phases_in_progress": 0,
+                        "phases_scheduled": 3,
+                        "overall_progress_percent": 40
+                      },
+                      "timeline": {
+                        "overall_start": "2025-10-29T00:35:00Z",
+                        "overall_end": "2025-10-29T12:00:00Z",
+                        "total_duration_hours": 11.42,
+                        "elapsed_time_hours": 0.60,
+                        "remaining_time_hours": 10.82,
+                        "estimated_completion": "2025-10-29T12:00:00Z",
+                        "critical_path_duration_hours": 9.5,
+                        "schedule_buffer_hours": 1.92,
+                        "milestones": [
+                          {
+                            "milestone": "Damage Assessment Complete",
+                            "timestamp": "2025-10-29T00:58:33Z",
+                            "status": "achieved"
+                          },
+                          {
+                            "milestone": "All Resources Confirmed",
+                            "timestamp": "2025-10-29T01:09:15Z",
+                            "status": "achieved"
+                          },
+                          {
+                            "milestone": "Removal Phase Start",
+                            "timestamp": "2025-10-29T02:30:00Z",
+                            "status": "scheduled"
+                          },
+                          {
+                            "milestone": "Installation Phase Start",
+                            "timestamp": "2025-10-29T06:00:00Z",
+                            "status": "scheduled"
+                          },
+                          {
+                            "milestone": "Testing Phase Start",
+                            "timestamp": "2025-10-29T10:00:00Z",
+                            "status": "scheduled"
+                          },
+                          {
+                            "milestone": "Service Restoration",
+                            "timestamp": "2025-10-29T12:00:00Z",
+                            "status": "scheduled"
+                          }
+                        ]
+                      },
+                      "resource_summary": {
+                        "personnel": {
+                          "total_crew_count": 2,
+                          "total_personnel": 10,
+                          "crews": [
+                            {
+                              "crew_id": "CREW-TRANS-07",
+                              "crew_name": "Transformer Specialists Team 7",
+                              "personnel_count": 6,
+                              "hours_allocated": 7.5
+                            },
+                            {
+                              "crew_id": "CREW-TEST-03",
+                              "crew_name": "Testing and Commissioning Team 3",
+                              "personnel_count": 4,
+                              "hours_allocated": 2
+                            }
+                          ]
+                        },
+                        "equipment": {
+                          "major_equipment_count": 1,
+                          "equipment": [
+                            {
+                              "equipment_id": "EQ-CRANE-23",
+                              "equipment_name": "Heavy Lift Mobile Crane",
+                              "hours_allocated": 8.25,
+                              "utilization_percent": 87
+                            }
+                          ]
+                        },
+                        "materials": {
+                          "total_materials": 2,
+                          "total_cost_usd": 85000,
+                          "critical_items": [
+                            {
+                              "material_name": "500 kVA Distribution Transformer",
+                              "quantity": 1,
+                              "cost_usd": 82000,
+                              "availability": "confirmed"
+                            }
+                          ]
+                        }
+                      },
+                      "cost_estimate": {
+                        "materials_usd": 85000,
+                        "labor_usd": 12800,
+                        "equipment_usd": 3500,
+                        "indirect_costs_usd": 2700,
+                        "total_cost_usd": 104000,
+                        "cost_breakdown_by_phase": [
+                          {"phase": 1, "cost_usd": 3200},
+                          {"phase": 2, "cost_usd": 1800},
+                          {"phase": 3, "cost_usd": 32000},
+                          {"phase": 4, "cost_usd": 62000},
+                          {"phase": 5, "cost_usd": 5000}
+                        ]
+                      },
+                      "conflict_resolution": {
+                        "conflicts_detected": 0,
+                        "conflicts_resolved": 0,
+                        "resolution_details": []
+                      },
+                      "risk_assessment": {
+                        "overall_risk_level": "medium",
+                        "key_risks": [
+                          {
+                            "risk": "Weather delays during outdoor work",
+                            "probability": "low",
+                            "impact": "medium",
+                            "mitigation": "Weather monitoring active. Covered work area prepared."
+                          },
+                          {
+                            "risk": "Hidden damage discovered during removal",
+                            "probability": "low",
+                            "impact": "high",
+                            "mitigation": "Thorough assessment completed. Contingency materials staged."
+                          },
+                          {
+                            "risk": "Testing failures requiring adjustments",
+                            "probability": "low",
+                            "impact": "low",
+                            "mitigation": "Experienced testing crew assigned. Extended testing time allocated."
+                          }
+                        ],
+                        "contingency_plans": [
+                          "Alternative crane available if EQ-CRANE-23 fails",
+                          "Backup crew on standby for extended operations",
+                          "Additional materials in inventory if needed"
+                        ]
+                      },
+                      "compliance_notes": {
+                        "regulatory_requirements_met": true,
+                        "sops_followed": ["SOP-TR-001", "SOP-EL-045", "SOP-ENV-012"],
+                        "required_notifications": [
+                          {
+                            "entity": "State PUC",
+                            "status": "pending",
+                            "deadline": "2025-10-29T02:32:15Z"
+                          },
+                          {
+                            "entity": "NERC",
+                            "status": "pending",
+                            "deadline": "2025-10-29T08:32:15Z"
+                          }
+                        ],
+                        "documentation_requirements": [
+                          "Complete incident timeline",
+                          "Work order completion records",
+                          "Testing results and certifications",
+                          "Environmental compliance documentation"
+                        ]
+                      },
+                      "agent_contributions": [
+                        {
+                          "agent_id": "sentinel_002",
+                          "contribution": "Damage assessment and safety verification",
+                          "key_outputs": ["Assessment report", "Safety clearance"]
+                        },
+                        {
+                          "agent_id": "governor_001",
+                          "contribution": "Compliance review and regulatory guidance",
+                          "key_outputs": ["Compliance approval", "Notification requirements"]
+                        },
+                        {
+                          "agent_id": "planner_003",
+                          "contribution": "Work order generation and sequencing",
+                          "key_outputs": ["3 work orders", "Critical path analysis"]
+                        },
+                        {
+                          "agent_id": "scheduler_004",
+                          "contribution": "Resource scheduling and timeline coordination",
+                          "key_outputs": ["Crew schedule", "Equipment reservations"]
+                        },
+                        {
+                          "agent_id": "supply_005",
+                          "contribution": "Material allocation and availability confirmation",
+                          "key_outputs": ["Material allocation", "Cost estimate"]
+                        }
+                      ],
+                      "presentation_ready": true,
+                      "approval_status": "pending_stakeholder_review",
+                      "next_actions": [
+                        "Present plan to Operations Manager for approval",
+                        "Confirm crew mobilization at 2:30 AM",
+                        "Submit regulatory notifications",
+                        "Initiate Phase 3 execution"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient or invalid agent responses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "insufficient_data": {
+                    "summary": "Insufficient agent responses",
+                    "value": {
+                      "error": "InsufficientDataError",
+                      "message": "Insufficient agent responses for plan aggregation",
+                      "details": "Minimum required: Planner response with work orders. Received: 1 response (Sentinel assessment only).",
+                      "timestamp": "2025-10-29T01:11:20Z",
+                      "request_id": "req_err_plan_001",
+                      "suggestions": [
+                        "Ensure Planner agent has generated work orders",
+                        "Wait for all critical agent responses before aggregation"
+                      ]
+                    }
+                  },
+                  "unresolvable_conflicts": {
+                    "summary": "Conflicting agent recommendations",
+                    "value": {
+                      "error": "ConflictResolutionError",
+                      "message": "Unable to resolve conflicts between agent responses",
+                      "details": "Planner suggests 8-hour timeline but Scheduler indicates resource conflicts requiring 12+ hours. Manual review required.",
+                      "timestamp": "2025-10-29T01:11:25Z",
+                      "request_id": "req_err_plan_002"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plan/{plan_id}": {
+      "get": {
+        "summary": "Retrieve aggregated plan",
+        "description": "Retrieves a previously generated aggregated plan by ID. Returns complete plan details including all phases, timeline, resources, and metadata.",
+        "operationId": "get_plan",
+        "tags": ["Plan Retrieval"],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "description": "Unique plan identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^PLAN-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$",
+              "example": "PLAN-2025-10-29-0047"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plan retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanAggregationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid plan ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plan not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plan/{plan_id}/export": {
+      "get": {
+        "summary": "Export plan in formatted document",
+        "description": "Exports aggregated plan as formatted document (PDF, JSON, Markdown). Suitable for stakeholder presentation, regulatory submission, or archival.",
+        "operationId": "export_plan",
+        "tags": ["Plan Export"],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "description": "Unique plan identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "PLAN-2025-10-29-0047"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "Export format",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["pdf", "json", "markdown"],
+              "default": "pdf"
+            }
+          },
+          {
+            "name": "include_gantt",
+            "in": "query",
+            "description": "Include Gantt chart visualization",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plan exported successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan_id": {"type": "string"},
+                    "export_format": {"type": "string"},
+                    "export_url": {"type": "string"},
+                    "file_size_kb": {"type": "number"},
+                    "generated_at": {"type": "string", "format": "date-time"}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plan not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PlanAggregationRequest": {
+        "type": "object",
+        "required": ["incident_id", "agent_responses"],
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Incident identifier",
+            "example": "INC-2025-10-29-0047"
+          },
+          "aggregation_context": {
+            "type": "object",
+            "properties": {
+              "incident_title": {"type": "string"},
+              "priority": {"type": "string"},
+              "response_mode": {"type": "string"},
+              "stakeholders": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "agent_responses": {
+            "type": "array",
+            "description": "Responses from multiple agents",
+            "items": {
+              "type": "object",
+              "required": ["agent_id", "agent_type", "response_type", "data"],
+              "properties": {
+                "agent_id": {"type": "string"},
+                "agent_type": {"type": "string"},
+                "response_type": {"type": "string"},
+                "timestamp": {"type": "string", "format": "date-time"},
+                "data": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "aggregation_options": {
+            "type": "object",
+            "properties": {
+              "conflict_resolution_strategy": {
+                "type": "string",
+                "enum": ["priority_based", "consensus", "manual_review"],
+                "default": "priority_based"
+              },
+              "include_timeline": {"type": "boolean", "default": true},
+              "include_gantt_data": {"type": "boolean", "default": true},
+              "include_resource_summary": {"type": "boolean", "default": true},
+              "include_cost_estimate": {"type": "boolean", "default": true},
+              "include_risk_assessment": {"type": "boolean", "default": true},
+              "presentation_format": {
+                "type": "string",
+                "enum": ["executive_summary", "detailed_technical", "regulatory_compliance"],
+                "default": "executive_summary"
+              }
+            }
+          }
+        }
+      },
+      "PlanAggregationResponse": {
+        "type": "object",
+        "required": ["plan_id", "incident_id", "generated_at", "phased_plan", "timeline"],
+        "properties": {
+          "plan_id": {"type": "string"},
+          "incident_id": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "generated_by": {"type": "string"},
+          "plan_status": {"type": "string"},
+          "executive_summary": {
+            "type": "object",
+            "properties": {
+              "incident_overview": {"type": "string"},
+              "response_strategy": {"type": "string"},
+              "key_decisions": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "overall_timeline": {"type": "string"},
+              "resource_commitment": {"type": "string"},
+              "success_probability": {"type": "number", "format": "float"},
+              "risk_level": {"type": "string"}
+            }
+          },
+          "phased_plan": {
+            "type": "object",
+            "properties": {
+              "phases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "phase_number": {"type": "integer"},
+                    "phase_name": {"type": "string"},
+                    "status": {"type": "string"},
+                    "start_time": {"type": "string", "format": "date-time"},
+                    "end_time": {"type": "string", "format": "date-time"},
+                    "duration_minutes": {"type": "integer"},
+                    "activities": {
+                      "type": "array",
+                      "items": {"type": "object"}
+                    },
+                    "deliverables": {
+                      "type": "array",
+                      "items": {"type": "string"}
+                    },
+                    "phase_outcome": {"type": "string"},
+                    "assigned_resources": {"type": "object"},
+                    "dependencies": {
+                      "type": "array",
+                      "items": {"type": "string"}
+                    },
+                    "critical_path": {"type": "boolean"}
+                  }
+                }
+              },
+              "total_phases": {"type": "integer"},
+              "phases_completed": {"type": "integer"},
+              "phases_in_progress": {"type": "integer"},
+              "phases_scheduled": {"type": "integer"},
+              "overall_progress_percent": {"type": "integer"}
+            }
+          },
+          "timeline": {
+            "type": "object",
+            "properties": {
+              "overall_start": {"type": "string", "format": "date-time"},
+              "overall_end": {"type": "string", "format": "date-time"},
+              "total_duration_hours": {"type": "number", "format": "float"},
+              "elapsed_time_hours": {"type": "number", "format": "float"},
+              "remaining_time_hours": {"type": "number", "format": "float"},
+              "estimated_completion": {"type": "string", "format": "date-time"},
+              "critical_path_duration_hours": {"type": "number", "format": "float"},
+              "schedule_buffer_hours": {"type": "number", "format": "float"},
+              "milestones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "milestone": {"type": "string"},
+                    "timestamp": {"type": "string", "format": "date-time"},
+                    "status": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "resource_summary": {
+            "type": "object",
+            "properties": {
+              "personnel": {"type": "object"},
+              "equipment": {"type": "object"},
+              "materials": {"type": "object"}
+            }
+          },
+          "cost_estimate": {
+            "type": "object",
+            "properties": {
+              "materials_usd": {"type": "number"},
+              "labor_usd": {"type": "number"},
+              "equipment_usd": {"type": "number"},
+              "indirect_costs_usd": {"type": "number"},
+              "total_cost_usd": {"type": "number"},
+              "cost_breakdown_by_phase": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "conflict_resolution": {
+            "type": "object",
+            "properties": {
+              "conflicts_detected": {"type": "integer"},
+              "conflicts_resolved": {"type": "integer"},
+              "resolution_details": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "risk_assessment": {
+            "type": "object",
+            "properties": {
+              "overall_risk_level": {"type": "string"},
+              "key_risks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "risk": {"type": "string"},
+                    "probability": {"type": "string"},
+                    "impact": {"type": "string"},
+                    "mitigation": {"type": "string"}
+                  }
+                }
+              },
+              "contingency_plans": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "compliance_notes": {
+            "type": "object",
+            "properties": {
+              "regulatory_requirements_met": {"type": "boolean"},
+              "sops_followed": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "required_notifications": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "documentation_requirements": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "agent_contributions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "agent_id": {"type": "string"},
+                "contribution": {"type": "string"},
+                "key_outputs": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "presentation_ready": {"type": "boolean"},
+          "approval_status": {"type": "string"},
+          "next_actions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Plan Aggregation",
+      "description": "Aggregate multi-agent responses into unified plans"
+    },
+    {
+      "name": "Plan Retrieval",
+      "description": "Retrieve and query aggregated plans"
+    },
+    {
+      "name": "Plan Export",
+      "description": "Export plans in various formats"
+    }
+  ]
+}

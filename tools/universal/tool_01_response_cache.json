@@ -1,0 +1,1010 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Response Caching & Speed Optimizer",
+    "description": "Reduces latency and prevents agent timeouts by caching common queries, pre-loading SOPs, and optimizing LLM calls. This tool is critical for maintaining fast response times across all agents in the AEGIS-9 multi-agent system.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/cache/query": {
+      "post": {
+        "summary": "Execute cached or optimized query",
+        "description": "Executes a query with automatic caching. If the query exists in cache and is valid, returns cached response. Otherwise, executes query, caches result, and returns response.",
+        "operationId": "execute_cached_query",
+        "tags": ["Cache Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CacheQueryRequest"
+              },
+              "examples": {
+                "sop_query": {
+                  "summary": "SOP query example",
+                  "value": {
+                    "query_text": "transformer failure restoration protocol",
+                    "query_type": "sop_search",
+                    "agent_id": "orchestrator_001",
+                    "cache_ttl": 3600,
+                    "force_refresh": false,
+                    "context": {
+                      "incident_id": "INC-2025-10-28-001",
+                      "priority": "high"
+                    }
+                  }
+                },
+                "llm_query": {
+                  "summary": "LLM optimization query",
+                  "value": {
+                    "query_text": "Generate safety checklist for electrical equipment inspection",
+                    "query_type": "llm_generation",
+                    "agent_id": "planner_003",
+                    "cache_ttl": 7200,
+                    "force_refresh": false,
+                    "context": {
+                      "work_order_id": "WO-2025-456",
+                      "hazard_type": "electrical"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Query executed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CacheQueryResponse"
+                },
+                "examples": {
+                  "cache_hit": {
+                    "summary": "Successful cache hit",
+                    "value": {
+                      "query_id": "q_8f3d4e2a-1b5c-4d7e-9a3f-2c8b6e4d1a9f",
+                      "cache_hit": true,
+                      "cache_age_seconds": 245,
+                      "response_time_ms": 12,
+                      "result": {
+                        "data": [
+                          {
+                            "sop_id": "SOP-TR-001",
+                            "title": "Transformer Failure Emergency Response",
+                            "relevance_score": 0.96,
+                            "excerpt": "Immediate isolation of transformer, assessment of oil leakage..."
+                          }
+                        ],
+                        "count": 1
+                      },
+                      "timestamp": "2025-10-28T22:45:15Z",
+                      "metadata": {
+                        "optimized": true,
+                        "compression_ratio": 0.68
+                      }
+                    }
+                  },
+                  "cache_miss": {
+                    "summary": "Cache miss with fresh execution",
+                    "value": {
+                      "query_id": "q_7c2b9e1f-3a4d-5e8c-1b9a-4f6d2c8e3a7b",
+                      "cache_hit": false,
+                      "cache_age_seconds": 0,
+                      "response_time_ms": 487,
+                      "result": {
+                        "data": {
+                          "checklist": [
+                            "Verify all PPE is worn correctly",
+                            "Ensure lockout/tagout procedures completed",
+                            "Test voltage levels before contact"
+                          ]
+                        }
+                      },
+                      "timestamp": "2025-10-28T22:45:18Z",
+                      "metadata": {
+                        "optimized": true,
+                        "cached_for_future": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_query": {
+                    "summary": "Missing required fields",
+                    "value": {
+                      "error": "ValidationError",
+                      "message": "Missing required field: query_text",
+                      "details": "The query_text field is required for all cache query operations",
+                      "timestamp": "2025-10-28T22:45:20Z",
+                      "request_id": "req_bad_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "cache_service_error": {
+                    "summary": "Cache service unavailable",
+                    "value": {
+                      "error": "CacheServiceError",
+                      "message": "Unable to connect to Redis cache cluster",
+                      "details": "Connection timeout after 5000ms",
+                      "timestamp": "2025-10-28T22:45:25Z",
+                      "request_id": "req_err_005"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cache/preload": {
+      "post": {
+        "summary": "Preload frequently accessed data into cache",
+        "description": "Preloads specified SOPs, common queries, or agent-specific data into cache to reduce future latency. Useful for warming cache before high-activity periods.",
+        "operationId": "preload_cache",
+        "tags": ["Cache Operations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreloadRequest"
+              },
+              "examples": {
+                "sop_preload": {
+                  "summary": "Preload critical SOPs",
+                  "value": {
+                    "preload_type": "sop_documents",
+                    "resource_ids": [
+                      "SOP-TR-001",
+                      "SOP-EL-045",
+                      "SOP-GEN-023"
+                    ],
+                    "priority": "high",
+                    "agent_filter": ["orchestrator", "sentinel", "planner"],
+                    "ttl_override": 7200
+                  }
+                },
+                "query_patterns": {
+                  "summary": "Preload common query patterns",
+                  "value": {
+                    "preload_type": "query_patterns",
+                    "resource_ids": [
+                      "transformer failure",
+                      "power restoration sequence",
+                      "emergency equipment checklist"
+                    ],
+                    "priority": "medium",
+                    "agent_filter": ["planner", "scheduler"],
+                    "ttl_override": 3600
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cache preload initiated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreloadResponse"
+                },
+                "examples": {
+                  "preload_success": {
+                    "summary": "Successful preload operation",
+                    "value": {
+                      "preload_id": "pl_9d2e4f1a-3c5b-6e8d-2a4f-1c9e7b3d5a8c",
+                      "status": "completed",
+                      "items_loaded": 3,
+                      "items_failed": 0,
+                      "total_size_mb": 12.4,
+                      "load_time_ms": 1850,
+                      "cache_keys_created": [
+                        "sop:SOP-TR-001:v2",
+                        "sop:SOP-EL-045:v1",
+                        "sop:SOP-GEN-023:v3"
+                      ],
+                      "timestamp": "2025-10-28T22:46:00Z",
+                      "expiry_time": "2025-10-28T24:46:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid preload parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cache/invalidate": {
+      "delete": {
+        "summary": "Invalidate cached entries",
+        "description": "Removes specified entries from cache or clears cache by pattern. Used when data is updated and cached versions need to be purged.",
+        "operationId": "invalidate_cache",
+        "tags": ["Cache Management"],
+        "parameters": [
+          {
+            "name": "cache_key",
+            "in": "query",
+            "description": "Specific cache key to invalidate",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "sop:SOP-TR-001:v2"
+            }
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "Pattern to match multiple cache keys (supports wildcards)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "sop:*:v2"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "query",
+            "description": "Invalidate all cache entries for specific agent",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "orchestrator_001"
+            }
+          },
+          {
+            "name": "invalidate_all",
+            "in": "query",
+            "description": "Invalidate entire cache (use with caution)",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cache invalidation completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidateResponse"
+                },
+                "examples": {
+                  "pattern_invalidation": {
+                    "summary": "Invalidate by pattern",
+                    "value": {
+                      "invalidation_id": "inv_4f8e2c1a-9b3d-5e7f-2a6c-1d9e8b4f3a7c",
+                      "keys_invalidated": 12,
+                      "patterns_matched": ["sop:*:v2"],
+                      "cache_freed_mb": 8.3,
+                      "timestamp": "2025-10-28T22:47:00Z",
+                      "status": "completed"
+                    }
+                  },
+                  "single_key_invalidation": {
+                    "summary": "Invalidate single key",
+                    "value": {
+                      "invalidation_id": "inv_7c3e9f2b-1a5d-6e8c-3b7f-2d9e1c4f8a6b",
+                      "keys_invalidated": 1,
+                      "patterns_matched": ["sop:SOP-TR-001:v2"],
+                      "cache_freed_mb": 0.7,
+                      "timestamp": "2025-10-28T22:47:05Z",
+                      "status": "completed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid invalidation parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cache key not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "key_not_found": {
+                    "summary": "Specified cache key does not exist",
+                    "value": {
+                      "error": "NotFoundError",
+                      "message": "Cache key not found: sop:SOP-INVALID-999",
+                      "details": "The specified cache key does not exist in the cache store",
+                      "timestamp": "2025-10-28T22:47:10Z",
+                      "request_id": "req_404_002"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cache/stats": {
+      "get": {
+        "summary": "Get cache performance statistics",
+        "description": "Retrieves cache hit/miss rates, memory usage, and performance metrics. Used for monitoring and optimization.",
+        "operationId": "get_cache_stats",
+        "tags": ["Cache Management"],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "query",
+            "description": "Filter statistics by specific agent",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "orchestrator_001"
+            }
+          },
+          {
+            "name": "time_range",
+            "in": "query",
+            "description": "Time range for statistics (in seconds)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 3600,
+              "example": 86400
+            }
+          },
+          {
+            "name": "include_keys",
+            "in": "query",
+            "description": "Include list of cached keys in response",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cache statistics retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CacheStatsResponse"
+                },
+                "examples": {
+                  "overall_stats": {
+                    "summary": "Overall cache performance",
+                    "value": {
+                      "timestamp": "2025-10-28T22:48:00Z",
+                      "time_range_seconds": 3600,
+                      "hit_rate": 0.847,
+                      "miss_rate": 0.153,
+                      "total_requests": 3842,
+                      "cache_hits": 3254,
+                      "cache_misses": 588,
+                      "avg_response_time_ms": {
+                        "cache_hit": 14.2,
+                        "cache_miss": 412.7
+                      },
+                      "memory_usage": {
+                        "total_mb": 2048,
+                        "used_mb": 876.3,
+                        "available_mb": 1171.7,
+                        "usage_percent": 42.8
+                      },
+                      "top_queries": [
+                        {
+                          "query_pattern": "transformer failure*",
+                          "hit_count": 287,
+                          "avg_response_ms": 11.4
+                        },
+                        {
+                          "query_pattern": "power restoration*",
+                          "hit_count": 194,
+                          "avg_response_ms": 13.8
+                        }
+                      ],
+                      "by_agent": [
+                        {
+                          "agent_id": "orchestrator_001",
+                          "requests": 1247,
+                          "hit_rate": 0.891
+                        },
+                        {
+                          "agent_id": "planner_003",
+                          "requests": 982,
+                          "hit_rate": 0.824
+                        }
+                      ],
+                      "optimization_recommendations": [
+                        "Consider increasing TTL for SOP documents",
+                        "High miss rate for agent scheduler_002 - preload common patterns"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CacheQueryRequest": {
+        "type": "object",
+        "required": ["query_text", "query_type", "agent_id"],
+        "properties": {
+          "query_text": {
+            "type": "string",
+            "description": "The query text to execute or retrieve from cache",
+            "minLength": 1,
+            "maxLength": 5000,
+            "example": "transformer failure restoration protocol"
+          },
+          "query_type": {
+            "type": "string",
+            "description": "Type of query being executed",
+            "enum": ["sop_search", "llm_generation", "data_retrieval", "agent_handoff", "document_generation"],
+            "example": "sop_search"
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "Unique identifier of the requesting agent",
+            "pattern": "^[a-z_]+_[0-9]{3}$",
+            "example": "orchestrator_001"
+          },
+          "cache_ttl": {
+            "type": "integer",
+            "description": "Time-to-live for cache entry in seconds",
+            "minimum": 60,
+            "maximum": 86400,
+            "default": 3600,
+            "example": 3600
+          },
+          "force_refresh": {
+            "type": "boolean",
+            "description": "Force refresh cache even if valid entry exists",
+            "default": false
+          },
+          "context": {
+            "type": "object",
+            "description": "Additional context for query execution",
+            "additionalProperties": true,
+            "example": {
+              "incident_id": "INC-2025-10-28-001",
+              "priority": "high"
+            }
+          }
+        }
+      },
+      "CacheQueryResponse": {
+        "type": "object",
+        "required": ["query_id", "cache_hit", "response_time_ms", "result", "timestamp"],
+        "properties": {
+          "query_id": {
+            "type": "string",
+            "description": "Unique identifier for this query execution",
+            "format": "uuid",
+            "example": "q_8f3d4e2a-1b5c-4d7e-9a3f-2c8b6e4d1a9f"
+          },
+          "cache_hit": {
+            "type": "boolean",
+            "description": "Whether result was retrieved from cache",
+            "example": true
+          },
+          "cache_age_seconds": {
+            "type": "integer",
+            "description": "Age of cached entry in seconds (0 if cache miss)",
+            "minimum": 0,
+            "example": 245
+          },
+          "response_time_ms": {
+            "type": "number",
+            "description": "Response time in milliseconds",
+            "format": "float",
+            "example": 12.4
+          },
+          "result": {
+            "type": "object",
+            "description": "The actual query result data",
+            "additionalProperties": true
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp of response",
+            "example": "2025-10-28T22:45:15Z"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Additional metadata about query execution",
+            "properties": {
+              "optimized": {
+                "type": "boolean",
+                "description": "Whether response was optimized"
+              },
+              "compression_ratio": {
+                "type": "number",
+                "format": "float",
+                "description": "Compression ratio applied to response"
+              },
+              "cached_for_future": {
+                "type": "boolean",
+                "description": "Whether this result was cached for future use"
+              }
+            }
+          }
+        }
+      },
+      "PreloadRequest": {
+        "type": "object",
+        "required": ["preload_type", "resource_ids"],
+        "properties": {
+          "preload_type": {
+            "type": "string",
+            "description": "Type of resources to preload",
+            "enum": ["sop_documents", "query_patterns", "agent_contexts", "work_order_templates"],
+            "example": "sop_documents"
+          },
+          "resource_ids": {
+            "type": "array",
+            "description": "List of resource identifiers to preload",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "example": ["SOP-TR-001", "SOP-EL-045"]
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority level for preload operation",
+            "enum": ["low", "medium", "high", "critical"],
+            "default": "medium",
+            "example": "high"
+          },
+          "agent_filter": {
+            "type": "array",
+            "description": "Limit preload to specific agents",
+            "items": {
+              "type": "string"
+            },
+            "example": ["orchestrator", "sentinel", "planner"]
+          },
+          "ttl_override": {
+            "type": "integer",
+            "description": "Override default TTL for preloaded items (seconds)",
+            "minimum": 300,
+            "maximum": 86400,
+            "example": 7200
+          }
+        }
+      },
+      "PreloadResponse": {
+        "type": "object",
+        "required": ["preload_id", "status", "items_loaded", "items_failed", "timestamp"],
+        "properties": {
+          "preload_id": {
+            "type": "string",
+            "description": "Unique identifier for preload operation",
+            "format": "uuid",
+            "example": "pl_9d2e4f1a-3c5b-6e8d-2a4f-1c9e7b3d5a8c"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of preload operation",
+            "enum": ["initiated", "in_progress", "completed", "partial_failure", "failed"],
+            "example": "completed"
+          },
+          "items_loaded": {
+            "type": "integer",
+            "description": "Number of items successfully loaded",
+            "minimum": 0,
+            "example": 3
+          },
+          "items_failed": {
+            "type": "integer",
+            "description": "Number of items that failed to load",
+            "minimum": 0,
+            "example": 0
+          },
+          "total_size_mb": {
+            "type": "number",
+            "format": "float",
+            "description": "Total size of preloaded data in megabytes",
+            "example": 12.4
+          },
+          "load_time_ms": {
+            "type": "integer",
+            "description": "Time taken to complete preload in milliseconds",
+            "example": 1850
+          },
+          "cache_keys_created": {
+            "type": "array",
+            "description": "List of cache keys created during preload",
+            "items": {
+              "type": "string"
+            },
+            "example": ["sop:SOP-TR-001:v2", "sop:SOP-EL-045:v1"]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when preload completed",
+            "example": "2025-10-28T22:46:00Z"
+          },
+          "expiry_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When preloaded items will expire",
+            "example": "2025-10-28T24:46:00Z"
+          }
+        }
+      },
+      "InvalidateResponse": {
+        "type": "object",
+        "required": ["invalidation_id", "keys_invalidated", "status", "timestamp"],
+        "properties": {
+          "invalidation_id": {
+            "type": "string",
+            "description": "Unique identifier for invalidation operation",
+            "format": "uuid",
+            "example": "inv_4f8e2c1a-9b3d-5e7f-2a6c-1d9e8b4f3a7c"
+          },
+          "keys_invalidated": {
+            "type": "integer",
+            "description": "Number of cache keys invalidated",
+            "minimum": 0,
+            "example": 12
+          },
+          "patterns_matched": {
+            "type": "array",
+            "description": "Patterns that matched for invalidation",
+            "items": {
+              "type": "string"
+            },
+            "example": ["sop:*:v2"]
+          },
+          "cache_freed_mb": {
+            "type": "number",
+            "format": "float",
+            "description": "Amount of cache memory freed in megabytes",
+            "example": 8.3
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When invalidation completed",
+            "example": "2025-10-28T22:47:00Z"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of invalidation operation",
+            "enum": ["completed", "partial", "failed"],
+            "example": "completed"
+          }
+        }
+      },
+      "CacheStatsResponse": {
+        "type": "object",
+        "required": ["timestamp", "time_range_seconds", "hit_rate", "miss_rate", "total_requests"],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When statistics were generated",
+            "example": "2025-10-28T22:48:00Z"
+          },
+          "time_range_seconds": {
+            "type": "integer",
+            "description": "Time range covered by statistics",
+            "example": 3600
+          },
+          "hit_rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Cache hit rate (0.0 to 1.0)",
+            "minimum": 0,
+            "maximum": 1,
+            "example": 0.847
+          },
+          "miss_rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Cache miss rate (0.0 to 1.0)",
+            "minimum": 0,
+            "maximum": 1,
+            "example": 0.153
+          },
+          "total_requests": {
+            "type": "integer",
+            "description": "Total number of cache requests",
+            "minimum": 0,
+            "example": 3842
+          },
+          "cache_hits": {
+            "type": "integer",
+            "description": "Number of cache hits",
+            "minimum": 0,
+            "example": 3254
+          },
+          "cache_misses": {
+            "type": "integer",
+            "description": "Number of cache misses",
+            "minimum": 0,
+            "example": 588
+          },
+          "avg_response_time_ms": {
+            "type": "object",
+            "description": "Average response times",
+            "properties": {
+              "cache_hit": {
+                "type": "number",
+                "format": "float",
+                "example": 14.2
+              },
+              "cache_miss": {
+                "type": "number",
+                "format": "float",
+                "example": 412.7
+              }
+            }
+          },
+          "memory_usage": {
+            "type": "object",
+            "description": "Cache memory usage statistics",
+            "properties": {
+              "total_mb": {
+                "type": "number",
+                "format": "float",
+                "example": 2048
+              },
+              "used_mb": {
+                "type": "number",
+                "format": "float",
+                "example": 876.3
+              },
+              "available_mb": {
+                "type": "number",
+                "format": "float",
+                "example": 1171.7
+              },
+              "usage_percent": {
+                "type": "number",
+                "format": "float",
+                "example": 42.8
+              }
+            }
+          },
+          "top_queries": {
+            "type": "array",
+            "description": "Most frequently cached queries",
+            "items": {
+              "type": "object",
+              "properties": {
+                "query_pattern": {
+                  "type": "string"
+                },
+                "hit_count": {
+                  "type": "integer"
+                },
+                "avg_response_ms": {
+                  "type": "number",
+                  "format": "float"
+                }
+              }
+            }
+          },
+          "by_agent": {
+            "type": "array",
+            "description": "Statistics broken down by agent",
+            "items": {
+              "type": "object",
+              "properties": {
+                "agent_id": {
+                  "type": "string"
+                },
+                "requests": {
+                  "type": "integer"
+                },
+                "hit_rate": {
+                  "type": "number",
+                  "format": "float"
+                }
+              }
+            }
+          },
+          "optimization_recommendations": {
+            "type": "array",
+            "description": "AI-generated optimization suggestions",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type or code",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Missing required field: query_text"
+          },
+          "details": {
+            "type": "string",
+            "description": "Additional error details",
+            "example": "The query_text field is required for all cache query operations"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the error occurred",
+            "example": "2025-10-28T22:45:20Z"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Unique identifier for the failed request",
+            "example": "req_bad_001"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Cache Operations",
+      "description": "Core caching operations for query execution and data retrieval"
+    },
+    {
+      "name": "Cache Management",
+      "description": "Cache administration, monitoring, and maintenance operations"
+    }
+  ]
+}

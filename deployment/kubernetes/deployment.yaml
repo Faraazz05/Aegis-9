@@ -1,0 +1,208 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aegis9
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis9-backend
+  namespace: aegis9
+  labels:
+    app: aegis9
+    component: backend
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: aegis9
+      component: backend
+  template:
+    metadata:
+      labels:
+        app: aegis9
+        component: backend
+    spec:
+      serviceAccountName: aegis9-backend
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+      - name: backend
+        image: aegis9/backend:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 5000
+        env:
+        - name: FLASK_ENV
+          value: "production"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: database-config
+              key: url
+        - name: WATSONX_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: watsonx-credentials
+              key: api-key
+        - name: WATSONX_PROJECT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: watsonx-config
+              key: project-id
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 2
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: backend-config
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis9-frontend
+  namespace: aegis9
+  labels:
+    app: aegis9
+    component: frontend
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: aegis9
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: aegis9
+        component: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: aegis9/frontend:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 3000
+        env:
+        - name: REACT_APP_API_URL
+          valueFrom:
+            configMapKeyRef:
+              name: frontend-config
+              key: api-url
+        - name: NODE_ENV
+          value: "production"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 5
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: aegis9-orchestrator
+  namespace: aegis9
+  labels:
+    app: aegis9
+    component: orchestrator
+spec:
+  serviceName: aegis9-orchestrator
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aegis9
+      component: orchestrator
+  template:
+    metadata:
+      labels:
+        app: aegis9
+        component: orchestrator
+    spec:
+      containers:
+      - name: orchestrator
+        image: ibm/watsonx-orchestrate:latest
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: WATSONX_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: watsonx-credentials
+              key: api-key
+        - name: WATSONX_PROJECT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: watsonx-config
+              key: project-id
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1024Mi"
+            cpu: "1000m"
+        volumeMounts:
+        - name: agent-config
+          mountPath: /config/agents
+          readOnly: true
+      volumes:
+      - name: agent-config
+        configMap:
+          name: agent-configuration

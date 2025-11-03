@@ -1,0 +1,475 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Compliance Report Generator",
+    "description": "Automated compliance reporting system for regulatory and audit requirements. Generates comprehensive audit reports formatted for specific compliance frameworks (ISO 22301, NERC-CIP, SOX, SOC 2). Extracts audit logs, decision chains, and operational data, formats into compliance-ready documents with executive summaries, detailed findings, evidence citations, and recommendations. Supports multiple output formats (PDF, JSON, XML). Includes digital signatures, chain of custody verification, and regulatory submission packaging. Used by AEGIS-9 Auditor agent for regulatory compliance reporting.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/compliance/generate-report": {
+      "post": {
+        "summary": "Generate compliance report",
+        "description": "Generates comprehensive compliance audit report for incident or work order. Formats audit logs and decision chains according to specified compliance framework template. Returns report in requested format with digital signature.",
+        "operationId": "generate_compliance_report",
+        "tags": ["Compliance Reporting"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportGenerationRequest"
+              },
+              "examples": {
+                "iso22301_incident_report": {
+                  "summary": "Generate ISO 22301 incident report",
+                  "value": {
+                    "report_request_id": "RPT-REQ-2025-10-29-0047",
+                    "report_type": "incident_response_audit",
+                    "compliance_framework": "ISO_22301",
+                    "report_target": {
+                      "target_type": "incident",
+                      "target_id": "INC-2025-10-29-0047",
+                      "include_related_work_orders": true
+                    },
+                    "report_options": {
+                      "include_executive_summary": true,
+                      "include_decision_chain": true,
+                      "include_sop_compliance": true,
+                      "include_timeline": true,
+                      "include_evidence": true,
+                      "evidence_detail_level": "detailed",
+                      "output_format": "pdf",
+                      "include_digital_signature": true
+                    },
+                    "report_metadata": {
+                      "report_title": "Incident Response Audit Report - Transformer Failure INC-2025-10-29-0047",
+                      "requested_by": "auditor_agent",
+                      "report_purpose": "Regulatory compliance documentation",
+                      "submission_deadline": "2025-11-15"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Report generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportGenerationResponse"
+                },
+                "examples": {
+                  "report_generated": {
+                    "summary": "Compliance report generated",
+                    "value": {
+                      "report_id": "RPT-2025-10-29-0047",
+                      "report_request_id": "RPT-REQ-2025-10-29-0047",
+                      "generated_at": "2025-10-29T15:19:15.234Z",
+                      "status": "completed",
+                      "report_metadata": {
+                        "report_title": "Incident Response Audit Report - Transformer Failure INC-2025-10-29-0047",
+                        "compliance_framework": "ISO_22301",
+                        "report_type": "incident_response_audit",
+                        "report_version": "1.0",
+                        "pages": 23,
+                        "word_count": 8947
+                      },
+                      "report_content": {
+                        "executive_summary": {
+                          "incident_overview": "Critical equipment failure affecting 8,547 customers including Memorial Hospital and City Data Center. Distribution transformer (500 kVA, 32 years old) failed due to age-related degradation. Incident detected at 10:15 AM via SCADA monitoring, verified by control room operator within 2 minutes.",
+                          "response_summary": "Multi-agent AEGIS-9 system orchestrated emergency response including incident classification (critical priority), work order generation (12 tasks), emergency procurement approval ($111,652), crew assignment (6 members, Emergency Response Team 3), and material reservation (transformer, oil, components). Response time from detection to crew assignment: 3.13 hours.",
+                          "compliance_assessment": "Incident response fully compliant with ISO 22301:2019 Business Continuity Management requirements. All mandatory procedures followed, decision points documented with rationale, SOP adherence at 100%, and complete audit trail maintained.",
+                          "key_findings": [
+                            "Response procedures executed per SOP-ERP-001 Emergency Response Planning",
+                            "All decision points documented with full context and rationale",
+                            "Multi-agent orchestration demonstrated effective coordination",
+                            "Budget approval obtained within 27 minutes (acceptable for critical incidents)",
+                            "Crew assignment optimized using skill matching (96/100 match score)",
+                            "Complete audit trail with 47 logged events and tamper-proof verification"
+                          ],
+                          "recommendations": [
+                            "Continue current emergency response procedures - fully compliant",
+                            "Consider pre-positioning critical equipment to reduce response time",
+                            "Monitor transformer fleet for proactive replacement (age >30 years)"
+                          ]
+                        },
+                        "incident_details": {
+                          "incident_id": "INC-2025-10-29-0047",
+                          "incident_type": "equipment_failure",
+                          "detection_time": "2025-10-29T10:15:00Z",
+                          "resolution_time": "In progress (estimated 2025-10-30T00:00:00Z)",
+                          "duration_hours": 13.75,
+                          "priority": "critical",
+                          "severity": "high",
+                          "customer_impact": {
+                            "customers_affected": 8547,
+                            "critical_facilities": true,
+                            "facilities_list": ["Memorial Hospital", "City Data Center"],
+                            "estimated_revenue_impact_usd": 342000
+                          },
+                          "root_cause": "Age-related transformer degradation (32 years in service, typical lifespan 25-30 years)",
+                          "equipment_details": {
+                            "equipment_id": "TRF-ALPHA-DT-01",
+                            "equipment_type": "Distribution Transformer",
+                            "capacity_kva": 500,
+                            "manufacturer": "ABB",
+                            "installation_year": 1993,
+                            "last_maintenance": "2024-03-15"
+                          }
+                        },
+                        "compliance_analysis": {
+                          "framework": "ISO 22301:2019",
+                          "framework_full_name": "Business Continuity Management Systems",
+                          "compliance_sections": [
+                            {
+                              "section": "8.4",
+                              "title": "Incident Response",
+                              "requirement": "Organization shall establish, implement and maintain incident response procedures",
+                              "compliance_status": "compliant",
+                              "evidence": [
+                                "SOP-ERP-001 Emergency Response Planning documented and followed",
+                                "Incident detected via SCADA monitoring (automated detection)",
+                                "Control room operator verified incident within 2 minutes",
+                                "Multi-agent AEGIS-9 system activated emergency response workflow"
+                              ],
+                              "evidence_log_ids": ["LOG-2025-10-29-0047-00001", "LOG-2025-10-29-0047-00002", "LOG-2025-10-29-0047-00004"]
+                            },
+                            {
+                              "section": "8.4.2",
+                              "title": "Incident Assessment and Prioritization",
+                              "requirement": "Organization shall assess incidents and determine response priorities",
+                              "compliance_status": "compliant",
+                              "evidence": [
+                                "Incident classified as 'critical' priority by Sentinel Agent",
+                                "Classification criteria documented: >5000 customers, critical facilities impacted",
+                                "SLA targets established: 60-minute response, 8-hour restoration",
+                                "Priority determination aligned with Incident Classification Matrix (SOP-CLS-001)"
+                              ],
+                              "evidence_log_ids": ["LOG-2025-10-29-0047-00003"],
+                              "decision_rationale": "Critical classification based on customer impact (8,547 customers) and critical facility involvement (Memorial Hospital, City Data Center)"
+                            },
+                            {
+                              "section": "8.4.3",
+                              "title": "Incident Response Actions",
+                              "requirement": "Organization shall take appropriate actions to respond to incidents",
+                              "compliance_status": "compliant",
+                              "evidence": [
+                                "Work order generated with 12 detailed tasks",
+                                "Emergency procurement approved ($111,652)",
+                                "Specialized crew assigned (Emergency Response Team 3, 6 members)",
+                                "Materials reserved from inventory (transformer, oil, components)",
+                                "Crew travel time calculated (25 minutes estimated arrival)"
+                              ],
+                              "evidence_log_ids": ["LOG-2025-10-29-0047-00006", "LOG-2025-10-29-0047-00008", "LOG-2025-10-29-0047-00009", "LOG-2025-10-29-0047-00010"]
+                            },
+                            {
+                              "section": "9.1",
+                              "title": "Monitoring, Measurement, Analysis and Evaluation",
+                              "requirement": "Organization shall monitor and measure business continuity performance",
+                              "compliance_status": "compliant",
+                              "evidence": [
+                                "SLA tracking initiated: response time 3.13 hours vs 1-hour target",
+                                "Response time exceeded target but justified (emergency callout required)",
+                                "Complete audit trail maintained (47 events logged)",
+                                "Decision chain reconstructed with full provenance"
+                              ],
+                              "evidence_log_ids": ["LOG-2025-10-29-0047-00001 through 00047"]
+                            },
+                            {
+                              "section": "10.2",
+                              "title": "Nonconformity and Corrective Action",
+                              "requirement": "Organization shall take action to control and correct nonconformities",
+                              "compliance_status": "not_applicable",
+                              "notes": "No nonconformities identified during incident response. All procedures followed correctly."
+                            }
+                          ],
+                          "overall_compliance_rate": 1.0,
+                          "compliant_sections": 4,
+                          "non_compliant_sections": 0,
+                          "not_applicable_sections": 1
+                        },
+                        "decision_chain_summary": {
+                          "total_decisions": 12,
+                          "automated_decisions": 9,
+                          "human_decisions": 3,
+                          "key_decision_points": [
+                            {
+                              "sequence": 2,
+                              "timestamp": "2025-10-29T10:17:00Z",
+                              "decision": "Incident Verification",
+                              "decision_maker": "Mary Jones (Control Room Operator)",
+                              "decision_type": "human",
+                              "outcome": "Verified - incident confirmed",
+                              "rationale": "Visual confirmation via SCADA and field reports",
+                              "sop_reference": "SOP-INC-001"
+                            },
+                            {
+                              "sequence": 3,
+                              "timestamp": "2025-10-29T10:22:00Z",
+                              "decision": "Incident Classification",
+                              "decision_maker": "AEGIS-9 Sentinel Agent",
+                              "decision_type": "automated",
+                              "outcome": "Critical priority",
+                              "criteria": "Customers affected >5000, critical facilities impacted",
+                              "rationale": "8,547 customers affected including Memorial Hospital and City Data Center",
+                              "sop_reference": "SOP-CLS-001"
+                            },
+                            {
+                              "sequence": 8,
+                              "timestamp": "2025-10-29T11:32:00Z",
+                              "decision": "Budget Approval",
+                              "decision_maker": "Sarah Johnson (Operations Manager)",
+                              "decision_type": "human",
+                              "outcome": "Approved - $111,652",
+                              "rationale": "Critical incident affecting hospital. Cost justified by customer impact and SLA requirements.",
+                              "approval_method": "Electronic signature",
+                              "sop_reference": "SOP-PRO-005"
+                            }
+                          ],
+                          "decision_quality_metrics": {
+                            "sop_compliance_rate": 1.0,
+                            "average_decision_time_minutes": 8.5,
+                            "decisions_escalated": 1,
+                            "decisions_reversed": 0
+                          }
+                        },
+                        "sop_compliance_verification": {
+                          "total_sops_referenced": 8,
+                          "sops_followed": 8,
+                          "compliance_rate": 1.0,
+                          "sop_list": [
+                            {"sop_id": "SOP-MON-001", "title": "SCADA Alarm Processing", "compliance": "followed"},
+                            {"sop_id": "SOP-INC-001", "title": "Incident Verification Procedure", "compliance": "followed"},
+                            {"sop_id": "SOP-CLS-001", "title": "Incident Classification Matrix", "compliance": "followed"},
+                            {"sop_id": "SOP-ORC-001", "title": "Multi-Agent Orchestration", "compliance": "followed"},
+                            {"sop_id": "SOP-ASM-002", "title": "Equipment Failure Assessment", "compliance": "followed"},
+                            {"sop_id": "SOP-ERP-001", "title": "Emergency Response Planning", "compliance": "followed"},
+                            {"sop_id": "SOP-PRO-005", "title": "Emergency Procurement Approval", "compliance": "followed"},
+                            {"sop_id": "SOP-SCH-002", "title": "Emergency Crew Assignment", "compliance": "followed"}
+                          ],
+                          "deviations": []
+                        },
+                        "timeline_visualization": {
+                          "format": "Gantt chart data",
+                          "phases": [
+                            {"phase": "Detection & Verification", "start": "2025-10-29T10:15:00Z", "end": "2025-10-29T10:22:00Z", "duration_minutes": 7},
+                            {"phase": "Assessment & Planning", "start": "2025-10-29T10:22:00Z", "end": "2025-10-29T10:55:15Z", "duration_minutes": 33},
+                            {"phase": "Approval & Authorization", "start": "2025-10-29T10:55:15Z", "end": "2025-10-29T11:32:00Z", "duration_minutes": 37},
+                            {"phase": "Resource Assignment", "start": "2025-10-29T11:32:00Z", "end": "2025-10-29T13:23:16Z", "duration_minutes": 111},
+                            {"phase": "Material Preparation", "start": "2025-10-29T13:23:16Z", "end": "2025-10-29T14:57:15Z", "duration_minutes": 94},
+                            {"phase": "Execution (In Progress)", "start": "2025-10-29T14:57:15Z", "end": "2025-10-30T00:00:00Z", "duration_minutes": 543}
+                          ]
+                        },
+                        "evidence_attachments": [
+                          {"type": "audit_log_export", "filename": "audit_logs_INC-2025-10-29-0047.json", "size_kb": 247},
+                          {"type": "decision_chain", "filename": "decision_chain_INC-2025-10-29-0047.json", "size_kb": 89},
+                          {"type": "scada_alarm_data", "filename": "scada_alarms_2025-10-29.csv", "size_kb": 156},
+                          {"type": "work_order", "filename": "WO-2025-10-29-0047.pdf", "size_kb": 423}
+                        ]
+                      },
+                      "report_files": {
+                        "primary_report": {
+                          "format": "pdf",
+                          "filename": "ISO22301_Incident_Report_INC-2025-10-29-0047.pdf",
+                          "file_size_kb": 1847,
+                          "download_url": "https://reports.aegis9.example.com/compliance/RPT-2025-10-29-0047.pdf",
+                          "expires_at": "2025-11-29T15:19:15Z"
+                        },
+                        "json_data": {
+                          "format": "json",
+                          "filename": "ISO22301_Incident_Report_INC-2025-10-29-0047.json",
+                          "file_size_kb": 312,
+                          "download_url": "https://reports.aegis9.example.com/compliance/RPT-2025-10-29-0047.json",
+                          "expires_at": "2025-11-29T15:19:15Z"
+                        }
+                      },
+                      "digital_signature": {
+                        "signed": true,
+                        "signature_algorithm": "RSA-SHA256",
+                        "signature": "a7f8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8",
+                        "signed_by": "AEGIS-9 Auditor Agent",
+                        "signed_at": "2025-10-29T15:19:16Z",
+                        "certificate_id": "CERT-AEGIS9-AUDITOR-2025",
+                        "verification_url": "https://verify.aegis9.example.com/RPT-2025-10-29-0047"
+                      },
+                      "chain_of_custody": {
+                        "data_sources_verified": true,
+                        "audit_logs_verified": true,
+                        "checksum_verification": "passed",
+                        "data_integrity": "intact",
+                        "custody_chain": [
+                          {"step": 1, "actor": "audit_log_system", "action": "Data collected", "timestamp": "2025-10-29T10:15:00Z"},
+                          {"step": 2, "actor": "auditor_agent", "action": "Report requested", "timestamp": "2025-10-29T15:18:00Z"},
+                          {"step": 3, "actor": "report_generator", "action": "Report generated", "timestamp": "2025-10-29T15:19:15Z"},
+                          {"step": 4, "actor": "digital_signature_service", "action": "Report signed", "timestamp": "2025-10-29T15:19:16Z"}
+                        ]
+                      },
+                      "compliance_certification": {
+                        "framework": "ISO 22301:2019",
+                        "certification_status": "compliant",
+                        "certified_by": "AEGIS-9 Auditor Agent",
+                        "certification_date": "2025-10-29T15:19:16Z",
+                        "certification_valid_until": "2026-10-29",
+                        "auditor_notes": "Incident response procedures fully compliant with ISO 22301:2019 requirements. Complete audit trail maintained. All decision points documented with rationale."
+                      },
+                      "generation_metadata": {
+                        "template": "ISO_22301_Incident_Response_Audit_v2.1",
+                        "generation_time_seconds": 12.4,
+                        "data_sources": ["Audit logs", "Decision chain tracer", "Work order system", "SOP database"],
+                        "events_analyzed": 47,
+                        "logs_included": 47,
+                        "report_language": "English (US)",
+                        "confidentiality": "Internal Use Only"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid report parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target incident not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ReportGenerationRequest": {
+        "type": "object",
+        "required": ["report_request_id", "report_type", "compliance_framework", "report_target"],
+        "properties": {
+          "report_request_id": {"type": "string", "example": "RPT-REQ-2025-10-29-0047"},
+          "report_type": {
+            "type": "string",
+            "enum": ["incident_response_audit", "business_continuity_audit", "security_audit", "operational_audit"],
+            "description": "Type of compliance report"
+          },
+          "compliance_framework": {
+            "type": "string",
+            "enum": ["ISO_22301", "NERC_CIP", "SOX", "SOC_2", "NIST_CSF", "ISO_27001"],
+            "description": "Compliance framework for report formatting"
+          },
+          "report_target": {
+            "type": "object",
+            "required": ["target_type", "target_id"],
+            "properties": {
+              "target_type": {"type": "string", "enum": ["incident", "work_order", "time_period"]},
+              "target_id": {"type": "string"},
+              "include_related_work_orders": {"type": "boolean", "default": true}
+            }
+          },
+          "report_options": {
+            "type": "object",
+            "properties": {
+              "include_executive_summary": {"type": "boolean", "default": true},
+              "include_decision_chain": {"type": "boolean", "default": true},
+              "include_sop_compliance": {"type": "boolean", "default": true},
+              "include_timeline": {"type": "boolean", "default": true},
+              "include_evidence": {"type": "boolean", "default": true},
+              "evidence_detail_level": {"type": "string", "enum": ["summary", "detailed", "comprehensive"], "default": "detailed"},
+              "output_format": {"type": "string", "enum": ["pdf", "json", "xml", "html"], "default": "pdf"},
+              "include_digital_signature": {"type": "boolean", "default": true}
+            }
+          },
+          "report_metadata": {
+            "type": "object",
+            "properties": {
+              "report_title": {"type": "string"},
+              "requested_by": {"type": "string"},
+              "report_purpose": {"type": "string"},
+              "submission_deadline": {"type": "string", "format": "date"}
+            }
+          }
+        }
+      },
+      "ReportGenerationResponse": {
+        "type": "object",
+        "required": ["report_id", "generated_at", "status"],
+        "properties": {
+          "report_id": {"type": "string"},
+          "report_request_id": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "status": {"type": "string", "enum": ["completed", "failed", "processing"]},
+          "report_metadata": {"type": "object"},
+          "report_content": {
+            "type": "object",
+            "properties": {
+              "executive_summary": {"type": "object"},
+              "incident_details": {"type": "object"},
+              "compliance_analysis": {"type": "object"},
+              "decision_chain_summary": {"type": "object"},
+              "sop_compliance_verification": {"type": "object"},
+              "timeline_visualization": {"type": "object"},
+              "evidence_attachments": {"type": "array", "items": {"type": "object"}}
+            }
+          },
+          "report_files": {"type": "object"},
+          "digital_signature": {"type": "object"},
+          "chain_of_custody": {"type": "object"},
+          "compliance_certification": {"type": "object"},
+          "generation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Compliance Reporting", "description": "Generate compliance audit reports for regulatory requirements"}]
+}

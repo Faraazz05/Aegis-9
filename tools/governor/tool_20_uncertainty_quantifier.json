@@ -1,0 +1,857 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Uncertainty Quantifier",
+    "description": "Calculates confidence intervals, uncertainty bounds, and error propagation for predictions, estimates, and decisions. Analyzes data quality, model uncertainty, measurement error, estimation variance, and assumption validity to quantify overall uncertainty. Provides transparent risk disclosure for XAI compliance by identifying and quantifying error sources. Returns uncertainty percentages, confidence intervals, contributing factors, and recommendations for uncertainty reduction. Used by AEGIS-9 Governor agent to ensure transparent communication of prediction reliability.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/uncertainty/quantify": {
+      "post": {
+        "summary": "Quantify prediction uncertainty",
+        "description": "Performs comprehensive uncertainty quantification for predictions, estimates, or model outputs. Analyzes data quality, model confidence, measurement errors, assumption validity, and environmental variability. Returns confidence intervals, uncertainty bounds, error source breakdown, and uncertainty mitigation recommendations.",
+        "operationId": "quantify_uncertainty",
+        "tags": ["Uncertainty Quantification"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UncertaintyRequest"
+              },
+              "examples": {
+                "restoration_time_uncertainty": {
+                  "summary": "Uncertainty quantification for restoration time estimate",
+                  "value": {
+                    "quantification_id": "UNC-2025-10-29-0047",
+                    "incident_id": "INC-2025-10-29-0047",
+                    "prediction_context": {
+                      "prediction_type": "restoration_time",
+                      "prediction_description": "Estimated time to complete transformer replacement and restore service",
+                      "point_estimate": 10.0,
+                      "estimate_units": "hours",
+                      "estimator": "planner_003",
+                      "estimation_method": "historical_analysis_with_adjustments",
+                      "timestamp": "2025-10-29T01:05:47Z"
+                    },
+                    "data_sources": [
+                      {
+                        "source_id": "SRC-001",
+                        "source_name": "Historical Incident Database",
+                        "source_type": "historical_data",
+                        "data_points": 147,
+                        "time_range": "5 years",
+                        "completeness": 0.96,
+                        "reliability": "high",
+                        "last_updated": "2025-10-29",
+                        "potential_biases": ["Historical data may not reflect current crew efficiency improvements"]
+                      },
+                      {
+                        "source_id": "SRC-002",
+                        "source_name": "Equipment Diagnostic Report",
+                        "source_type": "sensor_data",
+                        "data_completeness": 0.98,
+                        "measurement_accuracy": 0.95,
+                        "calibration_status": "current",
+                        "data_age_hours": 1
+                      },
+                      {
+                        "source_id": "SRC-003",
+                        "source_name": "Resource Availability Confirmation",
+                        "source_type": "real_time_verification",
+                        "data_completeness": 1.0,
+                        "reliability": "confirmed",
+                        "verification_timestamp": "2025-10-29T01:00:00Z"
+                      },
+                      {
+                        "source_id": "SRC-004",
+                        "source_name": "Weather Forecast",
+                        "source_type": "forecast_data",
+                        "forecast_horizon_hours": 12,
+                        "forecast_confidence": 0.85,
+                        "source_reliability": "moderate"
+                      }
+                    ],
+                    "model_predictions": [
+                      {
+                        "model_id": "MDL-001",
+                        "model_name": "Transformer Replacement Duration Model",
+                        "model_type": "regression",
+                        "model_version": "2.3",
+                        "training_data_size": 147,
+                        "model_accuracy": 0.87,
+                        "cross_validation_score": 0.84,
+                        "prediction": 9.8,
+                        "prediction_std_dev": 1.2,
+                        "confidence_interval_95": [7.4, 12.2],
+                        "model_uncertainty": "moderate",
+                        "last_retrained": "2024-11-15"
+                      }
+                    ],
+                    "estimation_components": [
+                      {
+                        "component": "Equipment Isolation and Assessment",
+                        "base_estimate_hours": 0.5,
+                        "uncertainty_range": [0.3, 0.8],
+                        "uncertainty_percentage": 40,
+                        "uncertainty_sources": ["Site complexity", "Damage extent verification"]
+                      },
+                      {
+                        "component": "Failed Transformer Removal",
+                        "base_estimate_hours": 3.5,
+                        "uncertainty_range": [3.0, 4.5],
+                        "uncertainty_percentage": 21,
+                        "uncertainty_sources": ["Crane positioning time", "Bolt degradation", "Oil drainage completeness"]
+                      },
+                      {
+                        "component": "Replacement Installation",
+                        "base_estimate_hours": 4.0,
+                        "uncertainty_range": [3.5, 5.0],
+                        "uncertainty_percentage": 19,
+                        "uncertainty_sources": ["Alignment precision", "Connection complexity", "Oil filling rate"]
+                      },
+                      {
+                        "component": "Testing and Commissioning",
+                        "base_estimate_hours": 2.0,
+                        "uncertainty_range": [1.5, 3.0],
+                        "uncertainty_percentage": 38,
+                        "uncertainty_sources": ["Test sequence completion", "Anomaly detection", "Load transfer coordination"]
+                      }
+                    ],
+                    "assumptions": [
+                      {
+                        "assumption": "Crane arrives on schedule (2:15 AM)",
+                        "validity": "high",
+                        "verification_status": "confirmed",
+                        "impact_if_violated": "1-2 hour delay",
+                        "probability_of_violation": 0.05
+                      },
+                      {
+                        "assumption": "Replacement transformer functional (not damaged in storage)",
+                        "validity": "high",
+                        "verification_status": "visual_inspection_passed",
+                        "impact_if_violated": "4-8 hour delay for alternate equipment",
+                        "probability_of_violation": 0.02
+                      },
+                      {
+                        "assumption": "Weather remains clear (no precipitation)",
+                        "validity": "moderate",
+                        "verification_status": "forecast_indicates_clear",
+                        "impact_if_violated": "2-4 hour delay or pause",
+                        "probability_of_violation": 0.15
+                      },
+                      {
+                        "assumption": "No additional damage discovered during removal",
+                        "validity": "moderate",
+                        "verification_status": "based_on_visual_assessment",
+                        "impact_if_violated": "Variable - could add 1-6 hours",
+                        "probability_of_violation": 0.10
+                      }
+                    ],
+                    "environmental_factors": [
+                      {
+                        "factor": "Weather conditions",
+                        "current_status": "Clear",
+                        "variability": "low",
+                        "impact_on_prediction": "minimal",
+                        "uncertainty_contribution": 0.08
+                      },
+                      {
+                        "factor": "Crew experience level",
+                        "current_status": "Experienced crew assigned",
+                        "variability": "low",
+                        "impact_on_prediction": "low",
+                        "uncertainty_contribution": 0.05
+                      },
+                      {
+                        "factor": "Site accessibility",
+                        "current_status": "Good access confirmed",
+                        "variability": "none",
+                        "impact_on_prediction": "none",
+                        "uncertainty_contribution": 0.02
+                      }
+                    ],
+                    "quantification_options": {
+                      "confidence_level": 0.95,
+                      "analysis_method": "monte_carlo",
+                      "simulation_iterations": 10000,
+                      "include_sensitivity_analysis": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Uncertainty quantified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UncertaintyResponse"
+                },
+                "examples": {
+                  "restoration_uncertainty_result": {
+                    "summary": "Comprehensive uncertainty analysis",
+                    "value": {
+                      "quantification_id": "UNC-2025-10-29-0047",
+                      "quantified_at": "2025-10-29T02:07:15.234Z",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "prediction_summary": {
+                        "prediction_type": "restoration_time",
+                        "point_estimate": 10.0,
+                        "units": "hours",
+                        "estimator": "planner_003"
+                      },
+                      "uncertainty_summary": {
+                        "overall_uncertainty_percentage": 18,
+                        "uncertainty_level": "moderate",
+                        "confidence_in_estimate": 0.82,
+                        "prediction_reliability": "good",
+                        "primary_uncertainty_source": "Testing and commissioning phase variability",
+                        "recommendation": "Estimate is reasonably reliable. Plan for 10-hour baseline with 2-hour contingency buffer."
+                      },
+                      "confidence_intervals": {
+                        "confidence_level_50": {
+                          "lower_bound": 9.2,
+                          "upper_bound": 10.8,
+                          "range": 1.6,
+                          "interpretation": "50% probability actual duration falls between 9.2 and 10.8 hours"
+                        },
+                        "confidence_level_68": {
+                          "lower_bound": 8.8,
+                          "upper_bound": 11.2,
+                          "range": 2.4,
+                          "interpretation": "68% probability (1 std dev) actual duration falls between 8.8 and 11.2 hours"
+                        },
+                        "confidence_level_95": {
+                          "lower_bound": 7.8,
+                          "upper_bound": 12.2,
+                          "range": 4.4,
+                          "interpretation": "95% probability (2 std dev) actual duration falls between 7.8 and 12.2 hours"
+                        },
+                        "confidence_level_99": {
+                          "lower_bound": 7.0,
+                          "upper_bound": 13.5,
+                          "range": 6.5,
+                          "interpretation": "99% probability (3 std dev) actual duration falls between 7.0 and 13.5 hours"
+                        }
+                      },
+                      "uncertainty_breakdown": {
+                        "total_variance": 3.24,
+                        "standard_deviation": 1.8,
+                        "coefficient_of_variation": 0.18,
+                        "sources": [
+                          {
+                            "source_category": "Model Uncertainty",
+                            "contribution_percentage": 35,
+                            "variance_contribution": 1.13,
+                            "description": "Prediction model trained on 147 historical incidents has 87% accuracy. Model error contributes to overall uncertainty.",
+                            "uncertainty_drivers": [
+                              "Limited training data for exact failure mode (12 similar cases)",
+                              "Model does not account for all site-specific factors",
+                              "Historical data includes different crew compositions"
+                            ],
+                            "mitigation_potential": "moderate"
+                          },
+                          {
+                            "source_category": "Estimation Error",
+                            "contribution_percentage": 28,
+                            "variance_contribution": 0.91,
+                            "description": "Component-level time estimates have inherent variability based on task complexity and unforeseen issues.",
+                            "uncertainty_drivers": [
+                              "Testing phase highly variable (38% uncertainty)",
+                              "Removal phase depends on bolt condition (21% uncertainty)",
+                              "Potential for hidden damage discovery"
+                            ],
+                            "mitigation_potential": "low"
+                          },
+                          {
+                            "source_category": "Assumption Validity",
+                            "contribution_percentage": 22,
+                            "variance_contribution": 0.71,
+                            "description": "Key assumptions may not hold, introducing timing variability.",
+                            "uncertainty_drivers": [
+                              "Weather assumption (15% violation probability, 2-4h impact)",
+                              "Hidden damage assumption (10% violation probability, 1-6h impact)",
+                              "Crane timing assumption (5% violation probability, 1-2h impact)"
+                            ],
+                            "mitigation_potential": "high"
+                          },
+                          {
+                            "source_category": "Data Quality",
+                            "contribution_percentage": 10,
+                            "variance_contribution": 0.32,
+                            "description": "Minor data quality limitations in historical database and forecast data.",
+                            "uncertainty_drivers": [
+                              "Weather forecast 85% reliable at 12-hour horizon",
+                              "Historical data completeness 96% (some missing details)",
+                              "Sensor measurement accuracy 95%"
+                            ],
+                            "mitigation_potential": "low"
+                          },
+                          {
+                            "source_category": "Environmental Variability",
+                            "contribution_percentage": 5,
+                            "variance_contribution": 0.16,
+                            "description": "Minor environmental factors with low variability.",
+                            "uncertainty_drivers": [
+                              "Night work conditions (minimal impact)",
+                              "Site accessibility (well-controlled)",
+                              "Crew experience level (experienced crew assigned)"
+                            ],
+                            "mitigation_potential": "very_low"
+                          }
+                        ]
+                      },
+                      "sensitivity_analysis": {
+                        "most_sensitive_factors": [
+                          {
+                            "factor": "Testing and commissioning duration",
+                            "baseline_value": 2.0,
+                            "sensitivity_coefficient": 0.45,
+                            "impact": "±1 hour change in testing produces ±0.45 hour change in total",
+                            "uncertainty_contribution": "highest",
+                            "recommendation": "Allocate extra contingency time for testing phase"
+                          },
+                          {
+                            "factor": "Weather conditions",
+                            "baseline_value": "clear",
+                            "sensitivity_coefficient": 0.35,
+                            "impact": "Precipitation causes 2-4 hour delay (15% probability)",
+                            "uncertainty_contribution": "high",
+                            "recommendation": "Monitor weather closely; have indoor staging plan"
+                          },
+                          {
+                            "factor": "Hidden damage discovery",
+                            "baseline_value": "none_expected",
+                            "sensitivity_coefficient": 0.30,
+                            "impact": "Additional damage adds 1-6 hours (10% probability)",
+                            "uncertainty_contribution": "moderate",
+                            "recommendation": "Thorough initial assessment to minimize surprises"
+                          }
+                        ],
+                        "least_sensitive_factors": [
+                          {
+                            "factor": "Site accessibility",
+                            "sensitivity_coefficient": 0.05,
+                            "impact": "Well-controlled with minimal variability"
+                          },
+                          {
+                            "factor": "Crew experience",
+                            "sensitivity_coefficient": 0.08,
+                            "impact": "Experienced crew assigned - low variability"
+                          }
+                        ]
+                      },
+                      "risk_scenarios": {
+                        "best_case_scenario": {
+                          "duration_hours": 7.8,
+                          "probability": 0.025,
+                          "conditions": "All tasks proceed optimally, no delays, ideal weather, no hidden issues",
+                          "likelihood": "unlikely_but_possible"
+                        },
+                        "expected_case_scenario": {
+                          "duration_hours": 10.0,
+                          "probability": 0.50,
+                          "conditions": "Standard progression with minor typical delays",
+                          "likelihood": "most_likely"
+                        },
+                        "realistic_pessimistic_scenario": {
+                          "duration_hours": 12.2,
+                          "probability": 0.025,
+                          "conditions": "Multiple minor issues compound: weather delay, testing anomalies, bolt removal difficulty",
+                          "likelihood": "plausible"
+                        },
+                        "worst_case_scenario": {
+                          "duration_hours": 16.0,
+                          "probability": 0.005,
+                          "conditions": "Major unexpected issues: hidden damage, equipment failure, severe weather",
+                          "likelihood": "very_unlikely"
+                        }
+                      },
+                      "data_quality_assessment": {
+                        "overall_data_quality": "good",
+                        "data_quality_score": 0.94,
+                        "completeness": 0.96,
+                        "accuracy": 0.95,
+                        "timeliness": 0.98,
+                        "reliability": 0.92,
+                        "quality_issues": [
+                          {
+                            "issue": "Historical data missing some context details",
+                            "severity": "minor",
+                            "impact_on_uncertainty": "low",
+                            "mitigation": "Used conservative estimates where data incomplete"
+                          },
+                          {
+                            "issue": "Weather forecast moderate reliability at 12h horizon",
+                            "severity": "minor",
+                            "impact_on_uncertainty": "low",
+                            "mitigation": "Monitoring weather with ability to adjust schedule"
+                          }
+                        ],
+                        "data_improvements_recommended": [
+                          "Capture more detailed timing data for testing phase in future incidents",
+                          "Document specific factors causing delays for better modeling"
+                        ]
+                      },
+                      "model_performance": {
+                        "model_name": "Transformer Replacement Duration Model",
+                        "model_version": "2.3",
+                        "model_accuracy": 0.87,
+                        "prediction_interval_coverage": 0.94,
+                        "historical_prediction_error": {
+                          "mean_absolute_error": 1.2,
+                          "root_mean_squared_error": 1.8,
+                          "mean_absolute_percentage_error": 12
+                        },
+                        "model_limitations": [
+                          "Limited data for this specific failure mode (12 of 147 cases)",
+                          "Model assumes standard crew performance",
+                          "Does not explicitly model weather impact (approximated in uncertainty)"
+                        ],
+                        "model_confidence": 0.87
+                      },
+                      "uncertainty_reduction_recommendations": [
+                        {
+                          "recommendation": "Pre-position testing equipment to reduce setup time variability",
+                          "potential_uncertainty_reduction": "5%",
+                          "implementation_effort": "low",
+                          "cost": "minimal"
+                        },
+                        {
+                          "recommendation": "Conduct detailed pre-work site assessment to identify hidden issues early",
+                          "potential_uncertainty_reduction": "8%",
+                          "implementation_effort": "moderate",
+                          "cost": "1 hour crew time"
+                        },
+                        {
+                          "recommendation": "Verify replacement transformer functional testing before deployment",
+                          "potential_uncertainty_reduction": "3%",
+                          "implementation_effort": "low",
+                          "cost": "30 minutes testing time"
+                        },
+                        {
+                          "recommendation": "Have backup crane vendor on standby if weather deteriorates",
+                          "potential_uncertainty_reduction": "4%",
+                          "implementation_effort": "low",
+                          "cost": "standby fee if invoked"
+                        }
+                      ],
+                      "decision_guidance": {
+                        "recommended_planning_estimate": 10.0,
+                        "recommended_contingency_buffer": 2.0,
+                        "recommended_total_budget_time": 12.0,
+                        "buffer_rationale": "2-hour buffer provides 95% confidence coverage. Balances customer expectations with realistic uncertainty.",
+                        "communication_guidance": {
+                          "to_customers": "Estimated restoration: 12:00 PM (10 hours from start). Most likely scenario. Possibility of earlier completion.",
+                          "to_critical_facilities": "Plan for 10-12 hour outage. 95% confidence restoration by 2:00 PM. Your backup power (24-48h) provides ample margin.",
+                          "to_management": "10-hour estimate with 18% uncertainty. 95% confidence: 8-12 hours. 2-hour buffer recommended.",
+                          "to_crews": "Target 10 hours. Testing phase most variable - allow flexibility."
+                        },
+                        "update_frequency_recommended": "Every 2 hours during execution, or sooner if delays encountered"
+                      },
+                      "xai_transparency": {
+                        "uncertainty_disclosed": true,
+                        "error_sources_identified": true,
+                        "confidence_intervals_provided": true,
+                        "assumptions_documented": true,
+                        "limitations_acknowledged": true,
+                        "transparency_level": "comprehensive",
+                        "stakeholder_communication": "Uncertainty information suitable for executive and customer communication with appropriate translation"
+                      },
+                      "calculation_metadata": {
+                        "quantification_method": "monte_carlo_simulation",
+                        "simulation_iterations": 10000,
+                        "convergence_achieved": true,
+                        "calculation_time_ms": 523,
+                        "confidence_in_quantification": 0.94,
+                        "methodology_reference": "IEEE 1413-2010 Standard Framework for Reliability Prediction"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_data": {
+                    "summary": "Insufficient data for uncertainty quantification",
+                    "value": {
+                      "error": "InsufficientDataError",
+                      "message": "Insufficient data for uncertainty quantification",
+                      "details": "Minimum required: prediction_context (with point_estimate) and at least one data_source. Cannot quantify uncertainty without baseline data.",
+                      "timestamp": "2025-10-29T02:07:20Z",
+                      "request_id": "req_err_unc_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UncertaintyRequest": {
+        "type": "object",
+        "required": ["quantification_id", "prediction_context", "data_sources"],
+        "properties": {
+          "quantification_id": {
+            "type": "string",
+            "example": "UNC-2025-10-29-0047"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-29-0047"
+          },
+          "prediction_context": {
+            "type": "object",
+            "required": ["prediction_type", "point_estimate"],
+            "properties": {
+              "prediction_type": {"type": "string"},
+              "prediction_description": {"type": "string"},
+              "point_estimate": {"type": "number"},
+              "estimate_units": {"type": "string"},
+              "estimator": {"type": "string"},
+              "estimation_method": {"type": "string"},
+              "timestamp": {"type": "string", "format": "date-time"}
+            }
+          },
+          "data_sources": {
+            "type": "array",
+            "description": "Data sources used in prediction",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "source_id": {"type": "string"},
+                "source_name": {"type": "string"},
+                "source_type": {"type": "string"},
+                "data_points": {"type": "integer"},
+                "completeness": {"type": "number", "format": "float"},
+                "reliability": {"type": "string"},
+                "measurement_accuracy": {"type": "number", "format": "float"}
+              }
+            }
+          },
+          "model_predictions": {
+            "type": "array",
+            "description": "Model predictions with confidence metrics",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model_id": {"type": "string"},
+                "model_name": {"type": "string"},
+                "model_accuracy": {"type": "number", "format": "float"},
+                "prediction": {"type": "number"},
+                "prediction_std_dev": {"type": "number"},
+                "confidence_interval_95": {
+                  "type": "array",
+                  "items": {"type": "number"},
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          },
+          "estimation_components": {
+            "type": "array",
+            "description": "Breakdown of estimation components",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {"type": "string"},
+                "base_estimate": {"type": "number"},
+                "uncertainty_range": {
+                  "type": "array",
+                  "items": {"type": "number"}
+                },
+                "uncertainty_percentage": {"type": "number"}
+              }
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "description": "Key assumptions underlying prediction",
+            "items": {
+              "type": "object",
+              "properties": {
+                "assumption": {"type": "string"},
+                "validity": {"type": "string"},
+                "verification_status": {"type": "string"},
+                "impact_if_violated": {"type": "string"},
+                "probability_of_violation": {"type": "number", "format": "float"}
+              }
+            }
+          },
+          "environmental_factors": {
+            "type": "array",
+            "items": {"type": "object"}
+          },
+          "quantification_options": {
+            "type": "object",
+            "properties": {
+              "confidence_level": {
+                "type": "number",
+                "format": "float",
+                "default": 0.95
+              },
+              "analysis_method": {
+                "type": "string",
+                "enum": ["monte_carlo", "analytical", "bootstrap"],
+                "default": "monte_carlo"
+              },
+              "simulation_iterations": {
+                "type": "integer",
+                "default": 10000
+              },
+              "include_sensitivity_analysis": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        }
+      },
+      "UncertaintyResponse": {
+        "type": "object",
+        "required": ["quantification_id", "quantified_at", "uncertainty_summary", "confidence_intervals"],
+        "properties": {
+          "quantification_id": {"type": "string"},
+          "quantified_at": {"type": "string", "format": "date-time"},
+          "incident_id": {"type": "string"},
+          "prediction_summary": {
+            "type": "object",
+            "properties": {
+              "prediction_type": {"type": "string"},
+              "point_estimate": {"type": "number"},
+              "units": {"type": "string"},
+              "estimator": {"type": "string"}
+            }
+          },
+          "uncertainty_summary": {
+            "type": "object",
+            "properties": {
+              "overall_uncertainty_percentage": {"type": "number"},
+              "uncertainty_level": {"type": "string"},
+              "confidence_in_estimate": {"type": "number", "format": "float"},
+              "prediction_reliability": {"type": "string"},
+              "primary_uncertainty_source": {"type": "string"},
+              "recommendation": {"type": "string"}
+            }
+          },
+          "confidence_intervals": {
+            "type": "object",
+            "description": "Confidence intervals at multiple levels",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "lower_bound": {"type": "number"},
+                "upper_bound": {"type": "number"},
+                "range": {"type": "number"},
+                "interpretation": {"type": "string"}
+              }
+            }
+          },
+          "uncertainty_breakdown": {
+            "type": "object",
+            "properties": {
+              "total_variance": {"type": "number"},
+              "standard_deviation": {"type": "number"},
+              "coefficient_of_variation": {"type": "number"},
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source_category": {"type": "string"},
+                    "contribution_percentage": {"type": "number"},
+                    "variance_contribution": {"type": "number"},
+                    "description": {"type": "string"},
+                    "uncertainty_drivers": {
+                      "type": "array",
+                      "items": {"type": "string"}
+                    },
+                    "mitigation_potential": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "sensitivity_analysis": {
+            "type": "object",
+            "properties": {
+              "most_sensitive_factors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "factor": {"type": "string"},
+                    "sensitivity_coefficient": {"type": "number"},
+                    "impact": {"type": "string"},
+                    "recommendation": {"type": "string"}
+                  }
+                }
+              },
+              "least_sensitive_factors": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "risk_scenarios": {
+            "type": "object",
+            "properties": {
+              "best_case_scenario": {"type": "object"},
+              "expected_case_scenario": {"type": "object"},
+              "realistic_pessimistic_scenario": {"type": "object"},
+              "worst_case_scenario": {"type": "object"}
+            }
+          },
+          "data_quality_assessment": {
+            "type": "object",
+            "properties": {
+              "overall_data_quality": {"type": "string"},
+              "data_quality_score": {"type": "number", "format": "float"},
+              "completeness": {"type": "number", "format": "float"},
+              "accuracy": {"type": "number", "format": "float"},
+              "quality_issues": {
+                "type": "array",
+                "items": {"type": "object"}
+              }
+            }
+          },
+          "model_performance": {
+            "type": "object",
+            "properties": {
+              "model_name": {"type": "string"},
+              "model_accuracy": {"type": "number", "format": "float"},
+              "historical_prediction_error": {"type": "object"},
+              "model_limitations": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "uncertainty_reduction_recommendations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recommendation": {"type": "string"},
+                "potential_uncertainty_reduction": {"type": "string"},
+                "implementation_effort": {"type": "string"},
+                "cost": {"type": "string"}
+              }
+            }
+          },
+          "decision_guidance": {
+            "type": "object",
+            "properties": {
+              "recommended_planning_estimate": {"type": "number"},
+              "recommended_contingency_buffer": {"type": "number"},
+              "recommended_total_budget_time": {"type": "number"},
+              "buffer_rationale": {"type": "string"},
+              "communication_guidance": {"type": "object"}
+            }
+          },
+          "xai_transparency": {
+            "type": "object",
+            "properties": {
+              "uncertainty_disclosed": {"type": "boolean"},
+              "error_sources_identified": {"type": "boolean"},
+              "confidence_intervals_provided": {"type": "boolean"},
+              "assumptions_documented": {"type": "boolean"},
+              "transparency_level": {"type": "string"}
+            }
+          },
+          "calculation_metadata": {
+            "type": "object",
+            "properties": {
+              "quantification_method": {"type": "string"},
+              "simulation_iterations": {"type": "integer"},
+              "calculation_time_ms": {"type": "integer"},
+              "confidence_in_quantification": {"type": "number", "format": "float"}
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Uncertainty Quantification",
+      "description": "Quantify prediction uncertainty and confidence intervals"
+    }
+  ]
+}

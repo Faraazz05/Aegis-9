@@ -1,0 +1,928 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Resource Requirements Calculator",
+    "description": "Calculates comprehensive resource requirements for work orders by analyzing task sequences, crew skill needs, equipment specifications, materials/parts, and consumables. Aggregates resource demands across all tasks considering timing, parallel operations, and specialized capabilities. Validates resource availability and identifies procurement needs. Returns detailed resource manifest with crew composition, equipment list, materials inventory, cost estimates, and availability status. Used by AEGIS-9 Planner agent for complete resource planning.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/resources/calculate-requirements": {
+      "post": {
+        "summary": "Calculate resource requirements for work order",
+        "description": "Analyzes work order task sequence to calculate comprehensive resource requirements. Determines crew composition with skills, equipment needs with specifications, materials/parts with quantities, and consumables. Aggregates demands accounting for parallel tasks and duration overlaps. Checks availability and identifies procurement needs.",
+        "operationId": "calculate_requirements",
+        "tags": ["Resource Calculation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResourceCalculationRequest"
+              },
+              "examples": {
+                "transformer_replacement_resources": {
+                  "summary": "Calculate resources for transformer replacement",
+                  "value": {
+                    "calculation_id": "RES-CALC-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "work_order_summary": {
+                      "title": "Emergency Replacement - 500 kVA Transformer",
+                      "work_type": "equipment_replacement",
+                      "priority": "critical",
+                      "estimated_duration_hours": 10,
+                      "location": "Downtown Substation Alpha"
+                    },
+                    "task_sequence": [
+                      {
+                        "task_id": "TSK-001",
+                        "task_name": "Establish safety perimeter",
+                        "duration_minutes": 10,
+                        "crew_requirements": {
+                          "crew_size": 2,
+                          "skills_required": []
+                        },
+                        "equipment_requirements": ["safety_cones", "barrier_tape"],
+                        "materials_requirements": []
+                      },
+                      {
+                        "task_id": "TSK-002",
+                        "task_name": "Verify isolation and de-energization",
+                        "duration_minutes": 15,
+                        "crew_requirements": {
+                          "crew_size": 2,
+                          "skills_required": ["hv_certification", "electrical_trades"]
+                        },
+                        "equipment_requirements": ["voltage_detector", "test_equipment"],
+                        "materials_requirements": []
+                      },
+                      {
+                        "task_id": "TSK-003",
+                        "task_name": "Deploy oil containment",
+                        "duration_minutes": 15,
+                        "crew_requirements": {
+                          "crew_size": 2,
+                          "skills_required": ["hazmat_certification"]
+                        },
+                        "equipment_requirements": ["absorbent_booms", "containment_berms", "spill_kit"],
+                        "materials_requirements": []
+                      },
+                      {
+                        "task_id": "TSK-004",
+                        "task_name": "Drain transformer oil",
+                        "duration_minutes": 60,
+                        "crew_requirements": {
+                          "crew_size": 2,
+                          "skills_required": []
+                        },
+                        "equipment_requirements": ["oil_pump", "storage_drums"],
+                        "materials_requirements": ["disposal_drums:4"]
+                      },
+                      {
+                        "task_id": "TSK-005",
+                        "task_name": "Disconnect electrical connections",
+                        "duration_minutes": 45,
+                        "crew_requirements": {
+                          "crew_size": 3,
+                          "skills_required": ["hv_certification", "electrical_trades"]
+                        },
+                        "equipment_requirements": ["insulated_tools", "lockout_tagout_kit"],
+                        "materials_requirements": []
+                      },
+                      {
+                        "task_id": "TSK-006",
+                        "task_name": "Position crane and attach rigging",
+                        "duration_minutes": 30,
+                        "crew_requirements": {
+                          "crew_size": 4,
+                          "skills_required": ["crane_operator", "rigging_specialist"]
+                        },
+                        "equipment_requirements": ["crane_30ton", "lifting_slings", "spreader_bar"],
+                        "materials_requirements": []
+                      },
+                      {
+                        "task_id": "TSK-007",
+                        "task_name": "Remove failed transformer",
+                        "duration_minutes": 45,
+                        "crew_requirements": {
+                          "crew_size": 4,
+                          "skills_required": ["crane_operator", "rigging_specialist"]
+                        },
+                        "equipment_requirements": ["crane_30ton"],
+                        "materials_requirements": []
+                      },
+                      {
+                        "task_id": "TSK-008",
+                        "task_name": "Install replacement transformer",
+                        "duration_minutes": 60,
+                        "crew_requirements": {
+                          "crew_size": 4,
+                          "skills_required": ["crane_operator", "rigging_specialist"]
+                        },
+                        "equipment_requirements": ["crane_30ton", "alignment_tools"],
+                        "materials_requirements": ["replacement_transformer:1", "mounting_hardware:1_set"]
+                      },
+                      {
+                        "task_id": "TSK-009",
+                        "task_name": "Connect electrical connections",
+                        "duration_minutes": 90,
+                        "crew_requirements": {
+                          "crew_size": 3,
+                          "skills_required": ["hv_certification", "electrical_trades"]
+                        },
+                        "equipment_requirements": ["torque_wrench", "connection_tools"],
+                        "materials_requirements": ["electrical_connectors:1_set", "anti_oxidant_compound:1"]
+                      },
+                      {
+                        "task_id": "TSK-010",
+                        "task_name": "Fill transformer with oil",
+                        "duration_minutes": 45,
+                        "crew_requirements": {
+                          "crew_size": 2,
+                          "skills_required": []
+                        },
+                        "equipment_requirements": ["oil_pump", "oil_filter"],
+                        "materials_requirements": ["transformer_oil:220_gallons"]
+                      },
+                      {
+                        "task_id": "TSK-011",
+                        "task_name": "Perform testing",
+                        "duration_minutes": 30,
+                        "crew_requirements": {
+                          "crew_size": 2,
+                          "skills_required": ["hv_certification", "test_specialist"]
+                        },
+                        "equipment_requirements": ["megohmmeter", "ttr_tester", "relay_test_set"],
+                        "materials_requirements": []
+                      },
+                      {
+                        "task_id": "TSK-012",
+                        "task_name": "Energize and verify",
+                        "duration_minutes": 30,
+                        "crew_requirements": {
+                          "crew_size": 3,
+                          "skills_required": ["hv_certification", "electrical_trades"]
+                        },
+                        "equipment_requirements": ["voltage_meters", "thermal_camera"],
+                        "materials_requirements": []
+                      }
+                    ],
+                    "calculation_options": {
+                      "check_availability": true,
+                      "include_cost_estimates": true,
+                      "identify_procurement_needs": true,
+                      "aggregate_consumables": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resource requirements calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceCalculationResponse"
+                },
+                "examples": {
+                  "transformer_resources_result": {
+                    "summary": "Complete resource requirements",
+                    "value": {
+                      "calculation_id": "RES-CALC-2025-10-29-0047",
+                      "calculated_at": "2025-10-29T11:13:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "calculation_summary": {
+                        "total_crew_size": 6,
+                        "unique_skills_required": 5,
+                        "equipment_items": 23,
+                        "material_items": 6,
+                        "consumable_items": 8,
+                        "estimated_total_cost_usd": 104200,
+                        "all_resources_available": false,
+                        "procurement_required": true,
+                        "critical_shortages": 0
+                      },
+                      "crew_requirements": {
+                        "total_crew_size": 6,
+                        "crew_composition": [
+                          {
+                            "role": "Crew Supervisor",
+                            "quantity": 1,
+                            "skills_required": [
+                              "supervisory_certification",
+                              "hv_certification",
+                              "electrical_trades"
+                            ],
+                            "certifications_required": [
+                              "NFPA 70E Qualified",
+                              "Supervisor Safety Certification"
+                            ],
+                            "responsibilities": [
+                              "Overall work coordination",
+                              "Safety oversight",
+                              "Quality control",
+                              "Documentation"
+                            ],
+                            "tasks_involved": ["TSK-002", "TSK-005", "TSK-009", "TSK-011", "TSK-012"],
+                            "total_time_hours": 3.5,
+                            "utilization_percentage": 35,
+                            "availability_status": "available",
+                            "candidates": [
+                              {"name": "John Anderson", "employee_id": "EMP-1047", "available": true}
+                            ]
+                          },
+                          {
+                            "role": "HV Electrician",
+                            "quantity": 2,
+                            "skills_required": [
+                              "hv_certification",
+                              "electrical_trades"
+                            ],
+                            "certifications_required": [
+                              "NFPA 70E Qualified",
+                              "Electrical Tradesperson License"
+                            ],
+                            "responsibilities": [
+                              "Electrical isolation verification",
+                              "Connection/disconnection",
+                              "Testing",
+                              "Energization"
+                            ],
+                            "tasks_involved": ["TSK-002", "TSK-005", "TSK-009", "TSK-011", "TSK-012"],
+                            "total_time_hours": 3.5,
+                            "utilization_percentage": 35,
+                            "availability_status": "available",
+                            "candidates": [
+                              {"name": "Maria Garcia", "employee_id": "EMP-2134", "available": true},
+                              {"name": "David Chen", "employee_id": "EMP-2187", "available": true}
+                            ]
+                          },
+                          {
+                            "role": "Crane Operator",
+                            "quantity": 1,
+                            "skills_required": [
+                              "crane_operator",
+                              "heavy_equipment_operator"
+                            ],
+                            "certifications_required": [
+                              "Mobile Crane Operator License",
+                              "NCCCO Certification"
+                            ],
+                            "responsibilities": [
+                              "Crane operation",
+                              "Load control",
+                              "Safety monitoring"
+                            ],
+                            "tasks_involved": ["TSK-006", "TSK-007", "TSK-008"],
+                            "total_time_hours": 2.25,
+                            "utilization_percentage": 23,
+                            "availability_status": "available",
+                            "candidates": [
+                              {"name": "Robert Johnson", "employee_id": "EMP-3021", "available": true}
+                            ]
+                          },
+                          {
+                            "role": "Rigging Specialist",
+                            "quantity": 1,
+                            "skills_required": [
+                              "rigging_specialist",
+                              "load_calculation"
+                            ],
+                            "certifications_required": [
+                              "Qualified Rigger Certification",
+                              "Signal Person Qualified"
+                            ],
+                            "responsibilities": [
+                              "Rigging design",
+                              "Load calculations",
+                              "Rigging inspection",
+                              "Signaling"
+                            ],
+                            "tasks_involved": ["TSK-006", "TSK-007", "TSK-008"],
+                            "total_time_hours": 2.25,
+                            "utilization_percentage": 23,
+                            "availability_status": "available",
+                            "candidates": [
+                              {"name": "James Wilson", "employee_id": "EMP-3145", "available": true}
+                            ]
+                          },
+                          {
+                            "role": "Environmental Technician",
+                            "quantity": 1,
+                            "skills_required": [
+                              "hazmat_certification",
+                              "environmental_compliance"
+                            ],
+                            "certifications_required": [
+                              "HAZWOPER 40-hour",
+                              "Environmental Compliance Training"
+                            ],
+                            "responsibilities": [
+                              "Oil containment",
+                              "Spill response",
+                              "EPA documentation",
+                              "Environmental monitoring"
+                            ],
+                            "tasks_involved": ["TSK-003", "TSK-004", "TSK-010"],
+                            "total_time_hours": 2.0,
+                            "utilization_percentage": 20,
+                            "availability_status": "available",
+                            "candidates": [
+                              {"name": "Lisa Martinez", "employee_id": "EMP-4087", "available": true}
+                            ]
+                          }
+                        ],
+                        "skill_matrix": {
+                          "hv_certification": {"required_count": 3, "available_count": 5},
+                          "electrical_trades": {"required_count": 3, "available_count": 4},
+                          "crane_operator": {"required_count": 1, "available_count": 2},
+                          "rigging_specialist": {"required_count": 1, "available_count": 2},
+                          "hazmat_certification": {"required_count": 1, "available_count": 3},
+                          "test_specialist": {"required_count": 1, "available_count": 2},
+                          "supervisory_certification": {"required_count": 1, "available_count": 3}
+                        },
+                        "crew_coordination": {
+                          "peak_crew_size": 4,
+                          "peak_time_window": "Minutes 145-250 (lifting and installation)",
+                          "minimum_crew_size": 2,
+                          "average_crew_size": 2.8,
+                          "crew_changes_required": 0,
+                          "coordination_complexity": "moderate"
+                        }
+                      },
+                      "equipment_requirements": {
+                        "total_equipment_items": 23,
+                        "equipment_categories": {
+                          "heavy_equipment": 1,
+                          "testing_equipment": 5,
+                          "hand_tools": 8,
+                          "safety_equipment": 6,
+                          "environmental_equipment": 3
+                        },
+                        "equipment_list": [
+                          {
+                            "equipment_id": "EQ-001",
+                            "equipment_type": "Heavy Crane",
+                            "specification": "30-ton mobile crane with 100-foot boom",
+                            "quantity": 1,
+                            "duration_needed_hours": 4.5,
+                            "usage_window": "Minute 25-275",
+                            "critical": true,
+                            "availability_status": "available",
+                            "reserved_unit": "CRANE-003",
+                            "cost_estimate_usd": 3500,
+                            "cost_basis": "$800/hour × 4.5 hours",
+                            "notes": "Includes operator, fuel, mobilization within 25 miles"
+                          },
+                          {
+                            "equipment_id": "EQ-002",
+                            "equipment_type": "Megohmmeter",
+                            "specification": "5 kV insulation tester",
+                            "quantity": 1,
+                            "duration_needed_hours": 0.5,
+                            "critical": true,
+                            "availability_status": "available",
+                            "reserved_unit": "TEST-047",
+                            "cost_estimate_usd": 0,
+                            "cost_basis": "owned_equipment",
+                            "calibration_status": "current",
+                            "last_calibrated": "2025-09-15"
+                          },
+                          {
+                            "equipment_id": "EQ-003",
+                            "equipment_type": "Oil Pump",
+                            "specification": "Positive displacement pump, 10 GPM",
+                            "quantity": 1,
+                            "duration_needed_hours": 1.75,
+                            "availability_status": "available",
+                            "reserved_unit": "PUMP-012",
+                            "cost_estimate_usd": 0,
+                            "cost_basis": "owned_equipment"
+                          },
+                          {
+                            "equipment_id": "EQ-004",
+                            "equipment_type": "Voltage Detector",
+                            "specification": "Non-contact high-voltage detector, 11 kV rated",
+                            "quantity": 2,
+                            "duration_needed_hours": 1.0,
+                            "critical": true,
+                            "availability_status": "available",
+                            "cost_estimate_usd": 0,
+                            "cost_basis": "owned_equipment"
+                          },
+                          {
+                            "equipment_id": "EQ-005",
+                            "equipment_type": "Lifting Slings",
+                            "specification": "20,000 lb capacity, wire rope slings",
+                            "quantity": 4,
+                            "duration_needed_hours": 4.5,
+                            "critical": true,
+                            "availability_status": "available",
+                            "cost_estimate_usd": 0,
+                            "cost_basis": "owned_equipment",
+                            "inspection_required": true,
+                            "inspection_status": "current"
+                          },
+                          {
+                            "equipment_id": "EQ-006",
+                            "equipment_type": "TTR Tester",
+                            "specification": "Transformer turns ratio tester",
+                            "quantity": 1,
+                            "duration_needed_hours": 0.5,
+                            "critical": true,
+                            "availability_status": "available",
+                            "reserved_unit": "TEST-052",
+                            "cost_estimate_usd": 0,
+                            "cost_basis": "owned_equipment"
+                          },
+                          {
+                            "equipment_id": "EQ-007",
+                            "equipment_type": "Absorbent Booms",
+                            "specification": "Oil-absorbent containment booms, 50 feet total",
+                            "quantity": 10,
+                            "duration_needed_hours": 10,
+                            "availability_status": "available",
+                            "cost_estimate_usd": 150,
+                            "cost_basis": "$15/boom × 10 booms (consumable)"
+                          },
+                          {
+                            "equipment_id": "EQ-008",
+                            "equipment_type": "Containment Berms",
+                            "specification": "Portable spill containment berms, 500-gallon capacity",
+                            "quantity": 2,
+                            "duration_needed_hours": 10,
+                            "availability_status": "available",
+                            "cost_estimate_usd": 0,
+                            "cost_basis": "owned_equipment"
+                          },
+                          {
+                            "equipment_id": "EQ-009",
+                            "equipment_type": "Torque Wrench",
+                            "specification": "0-300 ft-lbs calibrated torque wrench",
+                            "quantity": 2,
+                            "duration_needed_hours": 2.0,
+                            "availability_status": "available",
+                            "cost_estimate_usd": 0,
+                            "cost_basis": "owned_equipment",
+                            "calibration_status": "current"
+                          },
+                          {
+                            "equipment_id": "EQ-010",
+                            "equipment_type": "Thermal Camera",
+                            "specification": "IR thermal imaging camera for hot spot detection",
+                            "quantity": 1,
+                            "duration_needed_hours": 0.5,
+                            "availability_status": "available",
+                            "reserved_unit": "THERMAL-003",
+                            "cost_estimate_usd": 0,
+                            "cost_basis": "owned_equipment"
+                          }
+                        ],
+                        "equipment_summary": {
+                          "all_equipment_available": true,
+                          "critical_equipment_confirmed": true,
+                          "rental_equipment_count": 1,
+                          "owned_equipment_count": 22,
+                          "total_equipment_cost_usd": 3650
+                        }
+                      },
+                      "material_requirements": {
+                        "total_material_items": 6,
+                        "major_materials": [
+                          {
+                            "material_id": "MAT-001",
+                            "material_type": "Replacement Transformer",
+                            "specification": "500 kVA, 11 kV/415 V distribution transformer",
+                            "manufacturer": "ABB",
+                            "model": "DTR-500-11KV",
+                            "quantity": 1,
+                            "unit": "each",
+                            "critical": true,
+                            "availability_status": "in_stock",
+                            "stock_location": "Warehouse A - Bay 3",
+                            "stock_quantity": 1,
+                            "unit_cost_usd": 82000,
+                            "total_cost_usd": 82000,
+                            "lead_time_if_not_available": "4-6 weeks",
+                            "notes": "Reserved for this work order. Pre-delivery inspection completed."
+                          },
+                          {
+                            "material_id": "MAT-002",
+                            "material_type": "Transformer Oil",
+                            "specification": "Mineral insulating oil, transformer grade",
+                            "quantity": 220,
+                            "unit": "gallons",
+                            "critical": true,
+                            "availability_status": "in_stock",
+                            "stock_location": "Bulk Storage Tank 2",
+                            "stock_quantity": 850,
+                            "unit_cost_usd": 18,
+                            "total_cost_usd": 3960,
+                            "procurement_status": "available"
+                          },
+                          {
+                            "material_id": "MAT-003",
+                            "material_type": "Mounting Hardware Kit",
+                            "specification": "Transformer mounting bolts, washers, nuts - complete set",
+                            "quantity": 1,
+                            "unit": "kit",
+                            "availability_status": "in_stock",
+                            "stock_location": "Parts Room - Aisle 7",
+                            "unit_cost_usd": 450,
+                            "total_cost_usd": 450,
+                            "procurement_status": "available"
+                          },
+                          {
+                            "material_id": "MAT-004",
+                            "material_type": "Electrical Connectors Set",
+                            "specification": "Primary and secondary connection lugs with hardware",
+                            "quantity": 1,
+                            "unit": "kit",
+                            "availability_status": "in_stock",
+                            "stock_location": "Parts Room - Aisle 5",
+                            "unit_cost_usd": 850,
+                            "total_cost_usd": 850,
+                            "procurement_status": "available"
+                          },
+                          {
+                            "material_id": "MAT-005",
+                            "material_type": "Oil Disposal Drums",
+                            "specification": "EPA-approved 55-gallon disposal drums",
+                            "quantity": 4,
+                            "unit": "drums",
+                            "availability_status": "in_stock",
+                            "stock_quantity": 12,
+                            "unit_cost_usd": 75,
+                            "total_cost_usd": 300,
+                            "procurement_status": "available",
+                            "disposal_included": true
+                          },
+                          {
+                            "material_id": "MAT-006",
+                            "material_type": "Anti-Oxidant Compound",
+                            "specification": "Electrical connection joint compound",
+                            "quantity": 1,
+                            "unit": "tube",
+                            "availability_status": "in_stock",
+                            "unit_cost_usd": 45,
+                            "total_cost_usd": 45,
+                            "procurement_status": "available"
+                          }
+                        ],
+                        "material_summary": {
+                          "all_materials_available": true,
+                          "critical_materials_confirmed": true,
+                          "procurement_required_items": 0,
+                          "total_material_cost_usd": 87605
+                        }
+                      },
+                      "consumables_requirements": {
+                        "total_consumable_items": 8,
+                        "consumables": [
+                          {
+                            "consumable_type": "PPE - Arc Flash Suits",
+                            "specification": "Category 4 arc flash protective suits",
+                            "quantity": 6,
+                            "unit": "suits",
+                            "availability_status": "available",
+                            "unit_cost_usd": 0,
+                            "cost_basis": "reusable_ppe"
+                          },
+                          {
+                            "consumable_type": "PPE - Insulated Gloves",
+                            "specification": "Class 2 insulated rubber gloves with leather protectors",
+                            "quantity": 6,
+                            "unit": "pairs",
+                            "availability_status": "available",
+                            "unit_cost_usd": 0,
+                            "cost_basis": "reusable_ppe"
+                          },
+                          {
+                            "consumable_type": "Safety Cones",
+                            "specification": "Traffic safety cones, 28-inch",
+                            "quantity": 20,
+                            "unit": "cones",
+                            "availability_status": "available",
+                            "unit_cost_usd": 0,
+                            "cost_basis": "reusable_equipment"
+                          },
+                          {
+                            "consumable_type": "Barrier Tape",
+                            "specification": "DANGER tape, 3-inch × 1000 feet",
+                            "quantity": 2,
+                            "unit": "rolls",
+                            "availability_status": "available",
+                            "unit_cost_usd": 15,
+                            "total_cost_usd": 30
+                          },
+                          {
+                            "consumable_type": "Lockout/Tagout Devices",
+                            "specification": "Breaker lockout devices with tags",
+                            "quantity": 4,
+                            "unit": "devices",
+                            "availability_status": "available",
+                            "unit_cost_usd": 0,
+                            "cost_basis": "reusable_equipment"
+                          },
+                          {
+                            "consumable_type": "Cleaning Supplies",
+                            "specification": "Industrial cleaners and rags for mounting surface prep",
+                            "quantity": 1,
+                            "unit": "kit",
+                            "availability_status": "available",
+                            "unit_cost_usd": 50,
+                            "total_cost_usd": 50
+                          },
+                          {
+                            "consumable_type": "Labels and Tags",
+                            "specification": "Equipment identification labels",
+                            "quantity": 1,
+                            "unit": "kit",
+                            "availability_status": "available",
+                            "unit_cost_usd": 25,
+                            "total_cost_usd": 25
+                          },
+                          {
+                            "consumable_type": "Documentation Supplies",
+                            "specification": "Forms, clipboards, cameras for documentation",
+                            "quantity": 1,
+                            "unit": "kit",
+                            "availability_status": "available",
+                            "unit_cost_usd": 0,
+                            "cost_basis": "standard_supplies"
+                          }
+                        ],
+                        "consumables_summary": {
+                          "all_consumables_available": true,
+                          "total_consumables_cost_usd": 105
+                        }
+                      },
+                      "cost_estimate": {
+                        "crew_labor_cost_usd": 12640,
+                        "crew_cost_calculation": "6 crew × 10 hours × $210 avg hourly rate (loaded)",
+                        "equipment_cost_usd": 3650,
+                        "material_cost_usd": 87605,
+                        "consumables_cost_usd": 105,
+                        "subtotal_usd": 104000,
+                        "contingency_percentage": 10,
+                        "contingency_usd": 10400,
+                        "total_estimated_cost_usd": 114400,
+                        "cost_breakdown_percentage": {
+                          "labor": 11,
+                          "equipment": 3,
+                          "materials": 76,
+                          "consumables": 0.1,
+                          "contingency": 9
+                        },
+                        "cost_confidence": "high",
+                        "cost_basis": "Historical average of 147 similar transformer replacements"
+                      },
+                      "availability_analysis": {
+                        "overall_availability": "all_resources_available",
+                        "crew_availability": "confirmed",
+                        "equipment_availability": "confirmed",
+                        "material_availability": "confirmed",
+                        "consumables_availability": "confirmed",
+                        "critical_shortages": [],
+                        "potential_delays": [],
+                        "procurement_required": false,
+                        "ready_to_schedule": true,
+                        "availability_valid_until": "2025-10-30T12:00:00Z",
+                        "notes": "All resources confirmed available. Replacement transformer reserved. Crew assignments pending scheduler confirmation."
+                      },
+                      "procurement_needs": {
+                        "procurement_required": false,
+                        "items_needing_procurement": [],
+                        "procurement_timeline": "N/A - all resources available",
+                        "procurement_cost": 0
+                      },
+                      "special_requirements": {
+                        "hazmat_handling": true,
+                        "confined_space_entry": false,
+                        "hot_work_permit": false,
+                        "traffic_control": false,
+                        "environmental_permit": true,
+                        "special_notes": [
+                          "EPA oil disposal notification required within 24 hours",
+                          "Crane operator requires site-specific briefing for substation work",
+                          "Replacement transformer requires pre-installation inspection"
+                        ]
+                      },
+                      "calculation_metadata": {
+                        "calculation_method": "task_aggregation_with_overlap_analysis",
+                        "calculation_time_ms": 287,
+                        "data_sources": ["Inventory system", "HR scheduling system", "Equipment database", "Historical cost data"],
+                        "calculation_confidence": 0.96,
+                        "last_inventory_check": "2025-10-29T11:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid task data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_tasks": {
+                    "summary": "Missing task sequence",
+                    "value": {
+                      "error": "InvalidRequestError",
+                      "message": "Invalid resource calculation request",
+                      "details": "Missing required field: task_sequence. Cannot calculate resources without task list.",
+                      "timestamp": "2025-10-29T11:13:20Z",
+                      "request_id": "req_err_res_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "424": {
+            "description": "Failed dependency - critical resources unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "critical_shortage": {
+                    "summary": "Critical resource unavailable",
+                    "value": {
+                      "error": "CriticalResourceUnavailableError",
+                      "message": "Critical resources unavailable",
+                      "details": "Replacement transformer not in stock. Lead time 4-6 weeks. Cannot proceed with work order without critical component.",
+                      "timestamp": "2025-10-29T11:13:25Z",
+                      "request_id": "req_424_res_001",
+                      "unavailable_resources": [
+                        {
+                          "resource": "Replacement Transformer 500 kVA",
+                          "availability": "out_of_stock",
+                          "lead_time": "4-6 weeks",
+                          "alternatives": "Consider repair or temporary solution"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ResourceCalculationRequest": {
+        "type": "object",
+        "required": ["calculation_id", "work_order_id", "task_sequence"],
+        "properties": {
+          "calculation_id": {
+            "type": "string",
+            "example": "RES-CALC-2025-10-29-0047"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-2025-10-29-0047"
+          },
+          "work_order_summary": {
+            "type": "object",
+            "properties": {
+              "title": {"type": "string"},
+              "work_type": {"type": "string"},
+              "priority": {"type": "string"},
+              "estimated_duration_hours": {"type": "number"}
+            }
+          },
+          "task_sequence": {
+            "type": "array",
+            "description": "Ordered task sequence",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["task_id", "task_name", "duration_minutes"],
+              "properties": {
+                "task_id": {"type": "string"},
+                "task_name": {"type": "string"},
+                "duration_minutes": {"type": "integer"},
+                "crew_requirements": {"type": "object"},
+                "equipment_requirements": {"type": "array", "items": {"type": "string"}},
+                "materials_requirements": {"type": "array", "items": {"type": "string"}}
+              }
+            }
+          },
+          "calculation_options": {
+            "type": "object",
+            "properties": {
+              "check_availability": {"type": "boolean", "default": true},
+              "include_cost_estimates": {"type": "boolean", "default": true},
+              "identify_procurement_needs": {"type": "boolean", "default": true},
+              "aggregate_consumables": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "ResourceCalculationResponse": {
+        "type": "object",
+        "required": ["calculation_id", "calculated_at", "calculation_summary"],
+        "properties": {
+          "calculation_id": {"type": "string"},
+          "calculated_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "calculation_summary": {
+            "type": "object",
+            "properties": {
+              "total_crew_size": {"type": "integer"},
+              "unique_skills_required": {"type": "integer"},
+              "equipment_items": {"type": "integer"},
+              "material_items": {"type": "integer"},
+              "estimated_total_cost_usd": {"type": "number"},
+              "all_resources_available": {"type": "boolean"}
+            }
+          },
+          "crew_requirements": {"type": "object"},
+          "equipment_requirements": {"type": "object"},
+          "material_requirements": {"type": "object"},
+          "consumables_requirements": {"type": "object"},
+          "cost_estimate": {"type": "object"},
+          "availability_analysis": {"type": "object"},
+          "procurement_needs": {"type": "object"},
+          "calculation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "unavailable_resources": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Resource Calculation",
+      "description": "Calculate comprehensive resource requirements"
+    }
+  ]
+}

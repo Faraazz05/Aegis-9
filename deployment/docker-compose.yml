@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend-builder
+    container_name: aegis9-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_APP=backend/app.py
+      - DATABASE_URL=sqlite:///./aegis9.db
+      - WATSONX_API_KEY=${WATSONX_API_KEY}
+      - WATSONX_PROJECT_ID=${WATSONX_PROJECT_ID}
+    volumes:
+      - ./backend:/app/backend
+      - ./data:/app/data
+    depends_on:
+      - db
+    networks:
+      - aegis9-network
+    command: flask run --host=0.0.0.0
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend-builder
+    container_name: aegis9-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:5000
+      - NODE_ENV=development
+    volumes:
+      - ./ui:/app/ui
+      - /app/ui/node_modules
+    networks:
+      - aegis9-network
+    command: npm start
+
+  db:
+    image: sqlite:latest
+    container_name: aegis9-db
+    volumes:
+      - db_data:/data
+      - ./data/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    environment:
+      - SQLITE_ENABLE_JSON1=1
+    networks:
+      - aegis9-network
+
+  orchestrator:
+    image: ibm-watsonx:latest
+    container_name: aegis9-orchestrator
+    environment:
+      - WATSONX_API_KEY=${WATSONX_API_KEY}
+      - WATSONX_PROJECT_ID=${WATSONX_PROJECT_ID}
+      - AGENT_CONFIG_PATH=/config/agents
+    volumes:
+      - ./config/agents:/config/agents:ro
+    networks:
+      - aegis9-network
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+
+networks:
+  aegis9-network:
+    driver: bridge

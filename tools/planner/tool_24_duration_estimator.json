@@ -1,0 +1,877 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Duration Estimator",
+    "description": "Estimates task and work order durations using historical data analysis, task complexity modeling, resource efficiency factors, and environmental conditions. Provides min/expected/max time estimates with confidence intervals for accurate scheduling and stakeholder communication. Analyzes 147+ historical incidents, task-level timing patterns, crew efficiency data, and contextual factors. Returns probabilistic estimates with uncertainty quantification. Used by AEGIS-9 Planner agent for realistic timeline planning.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/duration/estimate": {
+      "post": {
+        "summary": "Estimate task and work order durations",
+        "description": "Generates comprehensive duration estimates for tasks and overall work order. Analyzes historical data, task complexity, resource assignments, environmental factors, and parallel execution opportunities. Returns min/expected/max estimates with confidence intervals, variance analysis, and contingency recommendations.",
+        "operationId": "estimate_duration",
+        "tags": ["Duration Estimation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DurationEstimateRequest"
+              },
+              "examples": {
+                "transformer_replacement_estimate": {
+                  "summary": "Estimate duration for transformer replacement",
+                  "value": {
+                    "estimation_id": "DUR-EST-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "work_order_context": {
+                      "work_type": "transformer_replacement",
+                      "equipment_type": "distribution_transformer",
+                      "equipment_capacity_kva": 500,
+                      "complexity_level": "moderate",
+                      "urgency": "critical",
+                      "location_type": "urban_substation"
+                    },
+                    "tasks": [
+                      {
+                        "task_id": "TSK-001",
+                        "task_name": "Establish safety perimeter",
+                        "task_type": "safety_setup",
+                        "complexity": "low",
+                        "crew_size": 2,
+                        "historical_baseline_minutes": 10
+                      },
+                      {
+                        "task_id": "TSK-002",
+                        "task_name": "Verify isolation and de-energization",
+                        "task_type": "electrical_verification",
+                        "complexity": "moderate",
+                        "crew_size": 2,
+                        "crew_experience": "experienced",
+                        "safety_critical": true,
+                        "historical_baseline_minutes": 15
+                      },
+                      {
+                        "task_id": "TSK-003",
+                        "task_name": "Deploy oil containment",
+                        "task_type": "environmental_setup",
+                        "complexity": "low",
+                        "crew_size": 2,
+                        "historical_baseline_minutes": 15
+                      },
+                      {
+                        "task_id": "TSK-004",
+                        "task_name": "Drain transformer oil",
+                        "task_type": "fluid_handling",
+                        "complexity": "moderate",
+                        "crew_size": 2,
+                        "volume_gallons": 150,
+                        "historical_baseline_minutes": 60
+                      },
+                      {
+                        "task_id": "TSK-005",
+                        "task_name": "Disconnect electrical connections",
+                        "task_type": "electrical_work",
+                        "complexity": "high",
+                        "crew_size": 3,
+                        "crew_experience": "experienced",
+                        "connection_count": 12,
+                        "safety_critical": true,
+                        "historical_baseline_minutes": 45
+                      },
+                      {
+                        "task_id": "TSK-006",
+                        "task_name": "Position crane and attach rigging",
+                        "task_type": "heavy_equipment",
+                        "complexity": "moderate",
+                        "crew_size": 4,
+                        "equipment_weight_lbs": 7500,
+                        "site_constraints": "limited_clearance",
+                        "historical_baseline_minutes": 30
+                      },
+                      {
+                        "task_id": "TSK-007",
+                        "task_name": "Remove failed transformer",
+                        "task_type": "heavy_lift",
+                        "complexity": "high",
+                        "crew_size": 4,
+                        "equipment_weight_lbs": 7500,
+                        "lift_height_feet": 8,
+                        "safety_critical": true,
+                        "historical_baseline_minutes": 45
+                      },
+                      {
+                        "task_id": "TSK-008",
+                        "task_name": "Install replacement transformer",
+                        "task_type": "heavy_lift",
+                        "complexity": "high",
+                        "crew_size": 4,
+                        "equipment_weight_lbs": 7500,
+                        "precision_required": true,
+                        "safety_critical": true,
+                        "historical_baseline_minutes": 60
+                      },
+                      {
+                        "task_id": "TSK-009",
+                        "task_name": "Connect electrical connections",
+                        "task_type": "electrical_work",
+                        "complexity": "high",
+                        "crew_size": 3,
+                        "connection_count": 12,
+                        "torque_specifications": true,
+                        "safety_critical": true,
+                        "historical_baseline_minutes": 90
+                      },
+                      {
+                        "task_id": "TSK-010",
+                        "task_name": "Fill transformer with oil",
+                        "task_type": "fluid_handling",
+                        "complexity": "moderate",
+                        "crew_size": 2,
+                        "volume_gallons": 220,
+                        "historical_baseline_minutes": 45
+                      },
+                      {
+                        "task_id": "TSK-011",
+                        "task_name": "Perform testing",
+                        "task_type": "testing_commissioning",
+                        "complexity": "moderate",
+                        "crew_size": 2,
+                        "test_count": 5,
+                        "historical_baseline_minutes": 30
+                      },
+                      {
+                        "task_id": "TSK-012",
+                        "task_name": "Energize and verify",
+                        "task_type": "commissioning",
+                        "complexity": "moderate",
+                        "crew_size": 3,
+                        "safety_critical": true,
+                        "historical_baseline_minutes": 30
+                      }
+                    ],
+                    "resource_assignments": {
+                      "crew_experience_level": "experienced",
+                      "crew_familiarity_with_site": "familiar",
+                      "crew_familiarity_with_equipment": "experienced"
+                    },
+                    "environmental_factors": {
+                      "weather": "clear",
+                      "temperature_fahrenheit": 65,
+                      "time_of_day": "daytime",
+                      "visibility": "good",
+                      "access_conditions": "good"
+                    },
+                    "parallel_execution": {
+                      "crane_positioning_parallel_with_oil_ops": true,
+                      "oil_filling_parallel_with_connections": true
+                    },
+                    "estimation_options": {
+                      "include_contingency": true,
+                      "confidence_level": 0.95,
+                      "include_task_level_estimates": true,
+                      "include_uncertainty_analysis": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Duration estimated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DurationEstimateResponse"
+                },
+                "examples": {
+                  "transformer_duration_result": {
+                    "summary": "Complete duration estimates",
+                    "value": {
+                      "estimation_id": "DUR-EST-2025-10-29-0047",
+                      "estimated_at": "2025-10-29T11:21:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "overall_duration_estimate": {
+                        "minimum_hours": 7.8,
+                        "expected_hours": 10.0,
+                        "maximum_hours": 12.2,
+                        "confidence_interval_95": {
+                          "lower_bound_hours": 8.8,
+                          "upper_bound_hours": 11.2
+                        },
+                        "most_likely_hours": 10.0,
+                        "standard_deviation_hours": 1.2,
+                        "coefficient_of_variation": 0.12,
+                        "median_hours": 9.8,
+                        "recommended_planning_estimate_hours": 10.0,
+                        "recommended_buffer_hours": 2.0,
+                        "recommended_total_budget_hours": 12.0,
+                        "estimate_basis": "Historical analysis of 147 similar transformer replacements",
+                        "estimate_confidence": 0.87
+                      },
+                      "task_level_estimates": {
+                        "total_tasks": 12,
+                        "sequential_duration_hours": 7.0,
+                        "parallel_optimization_savings_hours": 1.25,
+                        "tasks": [
+                          {
+                            "task_id": "TSK-001",
+                            "task_name": "Establish safety perimeter",
+                            "minimum_minutes": 8,
+                            "expected_minutes": 10,
+                            "maximum_minutes": 15,
+                            "historical_mean_minutes": 10.2,
+                            "historical_std_dev_minutes": 2.1,
+                            "sample_size": 147,
+                            "confidence": 0.95,
+                            "variance_drivers": [
+                              "Site size variability",
+                              "Number of entry points"
+                            ],
+                            "adjustment_factors": {
+                              "crew_experience": 1.0,
+                              "site_familiarity": 0.95,
+                              "weather": 1.0,
+                              "time_of_day": 1.0,
+                              "net_adjustment": 0.95
+                            },
+                            "estimate_reliability": "high"
+                          },
+                          {
+                            "task_id": "TSK-002",
+                            "task_name": "Verify isolation and de-energization",
+                            "minimum_minutes": 12,
+                            "expected_minutes": 15,
+                            "maximum_minutes": 20,
+                            "historical_mean_minutes": 15.4,
+                            "historical_std_dev_minutes": 3.2,
+                            "sample_size": 147,
+                            "confidence": 0.92,
+                            "variance_drivers": [
+                              "Verification complexity",
+                              "Equipment configuration",
+                              "Safety protocol thoroughness"
+                            ],
+                            "adjustment_factors": {
+                              "crew_experience": 0.95,
+                              "safety_critical": 1.1,
+                              "net_adjustment": 1.05
+                            },
+                            "notes": "Safety-critical task - buffer included for thoroughness",
+                            "estimate_reliability": "high"
+                          },
+                          {
+                            "task_id": "TSK-003",
+                            "task_name": "Deploy oil containment",
+                            "minimum_minutes": 12,
+                            "expected_minutes": 15,
+                            "maximum_minutes": 20,
+                            "historical_mean_minutes": 14.8,
+                            "historical_std_dev_minutes": 2.8,
+                            "sample_size": 142,
+                            "confidence": 0.91,
+                            "estimate_reliability": "high"
+                          },
+                          {
+                            "task_id": "TSK-004",
+                            "task_name": "Drain transformer oil",
+                            "minimum_minutes": 50,
+                            "expected_minutes": 60,
+                            "maximum_minutes": 75,
+                            "historical_mean_minutes": 58.3,
+                            "historical_std_dev_minutes": 8.7,
+                            "sample_size": 145,
+                            "confidence": 0.88,
+                            "variance_drivers": [
+                              "Oil volume (150 gallons)",
+                              "Pump flow rate variability",
+                              "Oil viscosity (temperature dependent)",
+                              "Valve accessibility"
+                            ],
+                            "adjustment_factors": {
+                              "oil_volume": 1.05,
+                              "equipment_age": 1.0,
+                              "net_adjustment": 1.05
+                            },
+                            "estimate_reliability": "moderate"
+                          },
+                          {
+                            "task_id": "TSK-005",
+                            "task_name": "Disconnect electrical connections",
+                            "minimum_minutes": 38,
+                            "expected_minutes": 45,
+                            "maximum_minutes": 60,
+                            "historical_mean_minutes": 46.2,
+                            "historical_std_dev_minutes": 7.4,
+                            "sample_size": 147,
+                            "confidence": 0.86,
+                            "variance_drivers": [
+                              "Connection count (12 connections)",
+                              "Bolt condition (may be corroded)",
+                              "Torque requirements",
+                              "Workspace constraints"
+                            ],
+                            "adjustment_factors": {
+                              "crew_experience": 0.95,
+                              "connection_count": 1.0,
+                              "safety_critical": 1.05,
+                              "net_adjustment": 1.0
+                            },
+                            "estimate_reliability": "moderate"
+                          },
+                          {
+                            "task_id": "TSK-006",
+                            "task_name": "Position crane and attach rigging",
+                            "minimum_minutes": 25,
+                            "expected_minutes": 30,
+                            "maximum_minutes": 45,
+                            "historical_mean_minutes": 32.1,
+                            "historical_std_dev_minutes": 6.8,
+                            "sample_size": 138,
+                            "confidence": 0.84,
+                            "variance_drivers": [
+                              "Site access constraints",
+                              "Crane positioning complexity",
+                              "Rigging configuration",
+                              "Load calculation time"
+                            ],
+                            "adjustment_factors": {
+                              "site_constraints": 1.1,
+                              "crew_experience": 0.95,
+                              "net_adjustment": 1.05
+                            },
+                            "notes": "Urban substation - limited clearance increases complexity",
+                            "estimate_reliability": "moderate"
+                          },
+                          {
+                            "task_id": "TSK-007",
+                            "task_name": "Remove failed transformer",
+                            "minimum_minutes": 38,
+                            "expected_minutes": 45,
+                            "maximum_minutes": 60,
+                            "historical_mean_minutes": 47.6,
+                            "historical_std_dev_minutes": 8.9,
+                            "sample_size": 147,
+                            "confidence": 0.82,
+                            "variance_drivers": [
+                              "Bolt removal difficulty (age-related)",
+                              "Lift coordination complexity",
+                              "Clearance constraints",
+                              "Equipment stability"
+                            ],
+                            "adjustment_factors": {
+                              "equipment_age": 1.15,
+                              "crew_experience": 0.95,
+                              "safety_critical": 1.05,
+                              "net_adjustment": 1.15
+                            },
+                            "notes": "32-year-old transformer - bolts may be difficult to remove",
+                            "estimate_reliability": "moderate"
+                          },
+                          {
+                            "task_id": "TSK-008",
+                            "task_name": "Install replacement transformer",
+                            "minimum_minutes": 50,
+                            "expected_minutes": 60,
+                            "maximum_minutes": 80,
+                            "historical_mean_minutes": 62.4,
+                            "historical_std_dev_minutes": 10.2,
+                            "sample_size": 147,
+                            "confidence": 0.80,
+                            "variance_drivers": [
+                              "Alignment precision requirements",
+                              "Mounting pad condition",
+                              "Bolt installation and torquing",
+                              "Final positioning adjustments"
+                            ],
+                            "adjustment_factors": {
+                              "precision_required": 1.1,
+                              "crew_experience": 0.95,
+                              "net_adjustment": 1.05
+                            },
+                            "estimate_reliability": "moderate"
+                          },
+                          {
+                            "task_id": "TSK-009",
+                            "task_name": "Connect electrical connections",
+                            "minimum_minutes": 75,
+                            "expected_minutes": 90,
+                            "maximum_minutes": 120,
+                            "historical_mean_minutes": 88.7,
+                            "historical_std_dev_minutes": 14.3,
+                            "sample_size": 147,
+                            "confidence": 0.78,
+                            "variance_drivers": [
+                              "Connection count (12 connections)",
+                              "Torque specification requirements",
+                              "Phasing verification",
+                              "Connection quality inspection",
+                              "Double-checking procedures"
+                            ],
+                            "adjustment_factors": {
+                              "crew_experience": 0.95,
+                              "connection_count": 1.0,
+                              "torque_specs": 1.05,
+                              "safety_critical": 1.05,
+                              "net_adjustment": 1.05
+                            },
+                            "notes": "Longest single task - critical path",
+                            "estimate_reliability": "moderate"
+                          },
+                          {
+                            "task_id": "TSK-010",
+                            "task_name": "Fill transformer with oil",
+                            "minimum_minutes": 38,
+                            "expected_minutes": 45,
+                            "maximum_minutes": 55,
+                            "historical_mean_minutes": 44.2,
+                            "historical_std_dev_minutes": 6.1,
+                            "sample_size": 145,
+                            "confidence": 0.89,
+                            "variance_drivers": [
+                              "Oil volume (220 gallons)",
+                              "Pump flow rate",
+                              "Air bleeding requirements",
+                              "Level verification"
+                            ],
+                            "adjustment_factors": {
+                              "oil_volume": 1.05,
+                              "net_adjustment": 1.05
+                            },
+                            "estimate_reliability": "high"
+                          },
+                          {
+                            "task_id": "TSK-011",
+                            "task_name": "Perform testing",
+                            "minimum_minutes": 25,
+                            "expected_minutes": 30,
+                            "maximum_minutes": 45,
+                            "historical_mean_minutes": 32.8,
+                            "historical_std_dev_minutes": 7.2,
+                            "sample_size": 147,
+                            "confidence": 0.82,
+                            "variance_drivers": [
+                              "Test count (5 tests)",
+                              "Test anomaly detection",
+                              "Equipment setup time",
+                              "Result documentation"
+                            ],
+                            "adjustment_factors": {
+                              "test_count": 1.0,
+                              "crew_experience": 0.95,
+                              "net_adjustment": 0.95
+                            },
+                            "notes": "Highly variable if anomalies detected requiring re-test",
+                            "estimate_reliability": "moderate"
+                          },
+                          {
+                            "task_id": "TSK-012",
+                            "task_name": "Energize and verify",
+                            "minimum_minutes": 25,
+                            "expected_minutes": 30,
+                            "maximum_minutes": 40,
+                            "historical_mean_minutes": 31.4,
+                            "historical_std_dev_minutes": 5.8,
+                            "sample_size": 147,
+                            "confidence": 0.88,
+                            "variance_drivers": [
+                              "Load transfer coordination",
+                              "Voltage regulation verification",
+                              "SCADA system checks",
+                              "Thermal monitoring"
+                            ],
+                            "adjustment_factors": {
+                              "crew_experience": 0.95,
+                              "safety_critical": 1.05,
+                              "net_adjustment": 1.0
+                            },
+                            "estimate_reliability": "high"
+                          }
+                        ]
+                      },
+                      "historical_analysis": {
+                        "similar_incidents_analyzed": 147,
+                        "date_range": "2020-01-01 to 2025-10-28",
+                        "mean_duration_hours": 10.2,
+                        "median_duration_hours": 9.8,
+                        "std_dev_hours": 1.8,
+                        "percentile_25_hours": 9.1,
+                        "percentile_75_hours": 11.4,
+                        "minimum_observed_hours": 7.2,
+                        "maximum_observed_hours": 15.8,
+                        "outliers_excluded": 3,
+                        "data_quality": "high",
+                        "similarity_score": 0.94,
+                        "historical_reliability": "Excellent match - same equipment type, capacity, and failure mode"
+                      },
+                      "variance_analysis": {
+                        "total_variance_hours_squared": 2.16,
+                        "variance_contributors": [
+                          {
+                            "source": "Task execution variability",
+                            "contribution_percentage": 45,
+                            "description": "Natural variability in task completion times due to site conditions, equipment state, unexpected issues"
+                          },
+                          {
+                            "source": "Crew efficiency differences",
+                            "contribution_percentage": 20,
+                            "description": "Variation in crew experience, familiarity, coordination effectiveness"
+                          },
+                          {
+                            "source": "Equipment/site specific factors",
+                            "contribution_percentage": 18,
+                            "description": "Age of failed transformer (bolt removal), site access constraints, workspace limitations"
+                          },
+                          {
+                            "source": "Testing phase variability",
+                            "contribution_percentage": 12,
+                            "description": "Testing outcomes variability - potential for anomaly detection requiring re-work"
+                          },
+                          {
+                            "source": "Weather and environmental",
+                            "contribution_percentage": 5,
+                            "description": "Current conditions favorable, minimal expected impact"
+                          }
+                        ],
+                        "largest_uncertainty_task": "TSK-009 (Electrical connections - 90 min ± 20 min)",
+                        "highest_confidence_task": "TSK-001 (Safety perimeter - 10 min ± 2 min)"
+                      },
+                      "adjustment_factors_applied": {
+                        "crew_experience_adjustment": 0.95,
+                        "site_familiarity_adjustment": 0.95,
+                        "equipment_age_adjustment": 1.10,
+                        "weather_adjustment": 1.0,
+                        "time_of_day_adjustment": 1.0,
+                        "site_constraints_adjustment": 1.05,
+                        "combined_adjustment": 1.03,
+                        "rationale": "Experienced crew and site familiarity reduce time by 5% each. 32-year-old equipment increases removal time by 10%. Urban site constraints add 5%. Net effect: 3% increase over historical baseline."
+                      },
+                      "parallel_execution_analysis": {
+                        "sequential_duration_hours": 7.0,
+                        "with_parallelization_hours": 5.75,
+                        "time_saved_hours": 1.25,
+                        "parallel_opportunities": [
+                          {
+                            "opportunity": "Crane positioning while oil operations",
+                            "tasks": ["TSK-006", "TSK-003", "TSK-004"],
+                            "time_saved_minutes": 30,
+                            "coordination_required": "Separate work zones, maintain clearances"
+                          },
+                          {
+                            "opportunity": "Oil filling while electrical connections",
+                            "tasks": ["TSK-010", "TSK-009"],
+                            "time_saved_minutes": 45,
+                            "coordination_required": "Different crews, no physical interference"
+                          }
+                        ]
+                      },
+                      "contingency_recommendations": {
+                        "recommended_buffer_hours": 2.0,
+                        "buffer_rationale": "2-hour buffer provides 95% confidence coverage. Accounts for potential delays in testing, electrical connections, and bolt removal.",
+                        "contingency_scenarios": [
+                          {
+                            "scenario": "Bolt removal difficulty on failed transformer",
+                            "probability": 0.25,
+                            "potential_delay_hours": 1.5,
+                            "mitigation": "Have cutting torch on standby"
+                          },
+                          {
+                            "scenario": "Testing anomaly requiring troubleshooting",
+                            "probability": 0.15,
+                            "potential_delay_hours": 2.0,
+                            "mitigation": "Have test specialist and spare parts available"
+                          },
+                          {
+                            "scenario": "Weather deterioration",
+                            "probability": 0.10,
+                            "potential_delay_hours": 2.0,
+                            "mitigation": "Monitor forecast, have weather protection equipment"
+                          }
+                        ],
+                        "suggested_communication": {
+                          "to_customers": "Estimated restoration: 12:00 PM today (10-hour work window with 2-hour buffer)",
+                          "to_management": "10-hour base estimate with 2-hour contingency. 95% confidence completion within 12 hours.",
+                          "to_crew": "Target 10 hours. Testing phase most variable - allow flexibility."
+                        }
+                      },
+                      "estimation_quality": {
+                        "overall_confidence": 0.87,
+                        "confidence_basis": "Excellent historical match (147 similar cases), experienced crew, good conditions",
+                        "estimate_reliability": "high",
+                        "data_limitations": [
+                          "Limited data on 32-year-old equipment removal (only 12 cases)",
+                          "Site constraint impact estimated based on similar urban sites",
+                          "Bolt removal time uncertainty for very old equipment"
+                        ],
+                        "estimate_validation": "Estimate reviewed against 3 most recent similar incidents (9.8h, 10.5h, 11.2h) - good alignment"
+                      },
+                      "estimation_metadata": {
+                        "estimation_method": "Hybrid: Historical mean + parametric adjustment + Monte Carlo simulation",
+                        "model_version": "DUR-EST-v3.2",
+                        "computation_time_ms": 412,
+                        "data_sources": ["Incident database", "Task timing database", "Crew performance data", "Weather service"],
+                        "last_data_update": "2025-10-28",
+                        "historical_match_quality": 0.94
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid estimation request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_tasks": {
+                    "summary": "Missing task data",
+                    "value": {
+                      "error": "InvalidRequestError",
+                      "message": "Invalid duration estimation request",
+                      "details": "Missing required field: tasks. Cannot estimate duration without task list.",
+                      "timestamp": "2025-10-29T11:21:20Z",
+                      "request_id": "req_err_dur_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Insufficient historical data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "no_historical_data": {
+                    "summary": "No historical data available",
+                    "value": {
+                      "error": "InsufficientHistoricalDataError",
+                      "message": "Insufficient historical data for estimation",
+                      "details": "No historical incidents found matching work type 'experimental_repair'. Cannot generate data-driven estimate. Consider using parametric estimation or expert judgment.",
+                      "timestamp": "2025-10-29T11:21:25Z",
+                      "request_id": "req_404_dur_001",
+                      "suggestions": [
+                        "Use similar work types for approximation",
+                        "Consult subject matter expert for manual estimate",
+                        "Use parametric estimation based on task complexity"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DurationEstimateRequest": {
+        "type": "object",
+        "required": ["estimation_id", "work_order_id", "tasks"],
+        "properties": {
+          "estimation_id": {
+            "type": "string",
+            "example": "DUR-EST-2025-10-29-0047"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-2025-10-29-0047"
+          },
+          "work_order_context": {
+            "type": "object",
+            "properties": {
+              "work_type": {"type": "string"},
+              "equipment_type": {"type": "string"},
+              "complexity_level": {"type": "string"},
+              "urgency": {"type": "string"}
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "description": "List of tasks requiring duration estimates",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["task_id", "task_name", "task_type"],
+              "properties": {
+                "task_id": {"type": "string"},
+                "task_name": {"type": "string"},
+                "task_type": {"type": "string"},
+                "complexity": {"type": "string"},
+                "crew_size": {"type": "integer"},
+                "crew_experience": {"type": "string"},
+                "safety_critical": {"type": "boolean"},
+                "historical_baseline_minutes": {"type": "number"}
+              }
+            }
+          },
+          "resource_assignments": {
+            "type": "object",
+            "properties": {
+              "crew_experience_level": {"type": "string"},
+              "crew_familiarity_with_site": {"type": "string"},
+              "crew_familiarity_with_equipment": {"type": "string"}
+            }
+          },
+          "environmental_factors": {
+            "type": "object",
+            "properties": {
+              "weather": {"type": "string"},
+              "temperature_fahrenheit": {"type": "number"},
+              "time_of_day": {"type": "string"}
+            }
+          },
+          "parallel_execution": {
+            "type": "object",
+            "description": "Parallel execution opportunities"
+          },
+          "estimation_options": {
+            "type": "object",
+            "properties": {
+              "include_contingency": {"type": "boolean", "default": true},
+              "confidence_level": {"type": "number", "format": "float", "default": 0.95},
+              "include_task_level_estimates": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "DurationEstimateResponse": {
+        "type": "object",
+        "required": ["estimation_id", "estimated_at", "overall_duration_estimate"],
+        "properties": {
+          "estimation_id": {"type": "string"},
+          "estimated_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "overall_duration_estimate": {
+            "type": "object",
+            "properties": {
+              "minimum_hours": {"type": "number"},
+              "expected_hours": {"type": "number"},
+              "maximum_hours": {"type": "number"},
+              "confidence_interval_95": {"type": "object"},
+              "standard_deviation_hours": {"type": "number"},
+              "recommended_planning_estimate_hours": {"type": "number"},
+              "recommended_buffer_hours": {"type": "number"},
+              "estimate_confidence": {"type": "number", "format": "float"}
+            }
+          },
+          "task_level_estimates": {
+            "type": "object",
+            "properties": {
+              "total_tasks": {"type": "integer"},
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {"type": "string"},
+                    "task_name": {"type": "string"},
+                    "minimum_minutes": {"type": "number"},
+                    "expected_minutes": {"type": "number"},
+                    "maximum_minutes": {"type": "number"},
+                    "historical_mean_minutes": {"type": "number"},
+                    "sample_size": {"type": "integer"},
+                    "confidence": {"type": "number", "format": "float"},
+                    "variance_drivers": {"type": "array", "items": {"type": "string"}}
+                  }
+                }
+              }
+            }
+          },
+          "historical_analysis": {
+            "type": "object",
+            "properties": {
+              "similar_incidents_analyzed": {"type": "integer"},
+              "mean_duration_hours": {"type": "number"},
+              "std_dev_hours": {"type": "number"},
+              "data_quality": {"type": "string"}
+            }
+          },
+          "variance_analysis": {"type": "object"},
+          "adjustment_factors_applied": {"type": "object"},
+          "parallel_execution_analysis": {"type": "object"},
+          "contingency_recommendations": {"type": "object"},
+          "estimation_quality": {"type": "object"},
+          "estimation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Duration Estimation",
+      "description": "Estimate task and work order durations"
+    }
+  ]
+}

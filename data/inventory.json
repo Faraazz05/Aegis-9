@@ -1,0 +1,1353 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Aegis-9 Equipment & Materials Inventory Database",
+    "description": "Real-time inventory management system for emergency response equipment, parts, materials, and tools. Used by Supply Agent for resource fulfillment, Scheduler Agent for equipment reservation, and Planner Agent for resource requirement verification. Implements FEMA PDAT procurement compliance and UNHCR warehouse management best practices.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Aegis-9 Supply Operations",
+      "email": "supply@aegis9.org"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Local Flask backend API server"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "InventoryItem": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "item_name",
+          "category",
+          "status",
+          "quantity_available",
+          "location"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "description": "Unique identifier for inventory item",
+            "pattern": "^[A-Z]+-[A-Z0-9]+-[0-9]{3}$",
+            "example": "TRANSFORMER-25KVA-002"
+          },
+          "item_name": {
+            "type": "string",
+            "description": "Human-readable item name",
+            "example": "Distribution Transformer 25kVA"
+          },
+          "category": {
+            "type": "string",
+            "description": "ABC classification per UNHCR warehouse SOP",
+            "enum": [
+              "MajorEquipment",
+              "TransformersPower",
+              "SwitchgearProtection",
+              "CablesWiring",
+              "SafetyEquipment",
+              "TestingDiagnostic",
+              "HandToolsPowerTools",
+              "Consumables",
+              "VehicleAccessories",
+              "PPE"
+            ],
+            "example": "TransformersPower"
+          },
+          "subcategory": {
+            "type": "string",
+            "description": "More specific classification",
+            "example": "Medium Voltage Transformers"
+          },
+          "abc_classification": {
+            "type": "string",
+            "description": "Inventory control tier: A=high-value/low-volume (tight control), B=moderate, C=low-value/high-volume (simple management)",
+            "enum": ["A", "B", "C"],
+            "example": "A"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current availability status",
+            "enum": [
+              "Available",
+              "Reserved",
+              "InUse",
+              "Maintenance",
+              "OutOfStock",
+              "OnOrder",
+              "Damaged",
+              "Retired"
+            ],
+            "example": "Available"
+          },
+          "quantity_total": {
+            "type": "integer",
+            "description": "Total quantity owned (all statuses)",
+            "minimum": 0,
+            "example": 3
+          },
+          "quantity_available": {
+            "type": "integer",
+            "description": "Quantity available for immediate reservation",
+            "minimum": 0,
+            "example": 2
+          },
+          "quantity_reserved": {
+            "type": "integer",
+            "description": "Quantity currently reserved for work orders",
+            "minimum": 0,
+            "example": 1
+          },
+          "quantity_in_use": {
+            "type": "integer",
+            "description": "Quantity currently in field use",
+            "minimum": 0,
+            "example": 0
+          },
+          "quantity_maintenance": {
+            "type": "integer",
+            "description": "Quantity undergoing maintenance/repair",
+            "minimum": 0,
+            "example": 0
+          },
+          "unit_of_measure": {
+            "type": "string",
+            "description": "Unit for quantity tracking",
+            "enum": ["Each", "Set", "Gallons", "Feet", "Meters", "Kilograms", "Pounds", "Boxes", "Rolls"],
+            "example": "Each"
+          },
+          "location": {
+            "$ref": "#/components/schemas/StorageLocation"
+          },
+          "specifications": {
+            "type": "object",
+            "description": "Technical specifications for matching work order requirements",
+            "properties": {
+              "voltage_rating_kv": {
+                "type": "number",
+                "example": 13.8
+              },
+              "power_rating_kva": {
+                "type": "number",
+                "example": 25.0
+              },
+              "current_rating_amperes": {
+                "type": "number",
+                "example": 420.0
+              },
+              "frequency_hz": {
+                "type": "number",
+                "example": 60
+              },
+              "phase": {
+                "type": "string",
+                "enum": ["Single", "Three"],
+                "example": "Three"
+              },
+              "manufacturer": {
+                "type": "string",
+                "example": "ABB"
+              },
+              "model_number": {
+                "type": "string",
+                "example": "DTEC-25-138"
+              },
+              "weight_kg": {
+                "type": "number",
+                "example": 450.0
+              },
+              "dimensions_mm": {
+                "type": "string",
+                "example": "1200x800x1500"
+              },
+              "certification": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": ["IEEE C57.12.00", "UL Listed"]
+              }
+            }
+          },
+          "cost_data": {
+            "$ref": "#/components/schemas/CostData"
+          },
+          "reorder_threshold": {
+            "type": "integer",
+            "description": "Minimum quantity before auto-triggering procurement (per UNHCR SOP)",
+            "minimum": 0,
+            "example": 1
+          },
+          "reorder_quantity": {
+            "type": "integer",
+            "description": "Standard reorder quantity including safety stock",
+            "minimum": 0,
+            "example": 2
+          },
+          "lead_time_days": {
+            "type": "integer",
+            "description": "Typical procurement lead time from vendor",
+            "minimum": 0,
+            "example": 14
+          },
+          "criticality": {
+            "type": "string",
+            "description": "Importance for emergency response operations",
+            "enum": ["Critical", "Important", "Standard"],
+            "example": "Critical"
+          },
+          "reservations": {
+            "type": "array",
+            "description": "Active reservations against this inventory item",
+            "items": {
+              "$ref": "#/components/schemas/Reservation"
+            }
+          },
+          "maintenance_schedule": {
+            "type": "object",
+            "properties": {
+              "last_inspection_date": {
+                "type": "string",
+                "format": "date",
+                "example": "2025-09-15"
+              },
+              "next_inspection_date": {
+                "type": "string",
+                "format": "date",
+                "example": "2025-12-15"
+              },
+              "inspection_interval_days": {
+                "type": "integer",
+                "example": 90
+              },
+              "maintenance_notes": {
+                "type": "string",
+                "example": "Requires annual oil analysis"
+              }
+            }
+          },
+          "compatibility": {
+            "type": "array",
+            "description": "Compatible or substitute items for flexibility",
+            "items": {
+              "type": "string"
+            },
+            "example": ["TRANSFORMER-25KVA-001", "TRANSFORMER-30KVA-001"]
+          },
+          "vendor_info": {
+            "type": "object",
+            "properties": {
+              "primary_vendor": {
+                "type": "string",
+                "example": "Industrial Electric Supply Co."
+              },
+              "vendor_part_number": {
+                "type": "string",
+                "example": "IES-XFMR-25-138"
+              },
+              "emergency_contact": {
+                "type": "string",
+                "pattern": "^[0-9]{3}-[0-9]{3}-[0-9]{4}$",
+                "example": "555-123-4567"
+              },
+              "emergency_hotline_available": {
+                "type": "boolean",
+                "example": true
+              }
+            }
+          },
+          "usage_history": {
+            "type": "object",
+            "properties": {
+              "times_used_last_year": {
+                "type": "integer",
+                "example": 12
+              },
+              "times_used_last_month": {
+                "type": "integer",
+                "example": 2
+              },
+              "last_used_date": {
+                "type": "string",
+                "format": "date",
+                "example": "2025-10-15"
+              },
+              "last_used_work_order": {
+                "type": "string",
+                "example": "WO-EMER-2025-1015-003"
+              }
+            }
+          },
+          "condition_notes": {
+            "type": "string",
+            "description": "Current physical condition observations",
+            "example": "Excellent condition. Passed last oil analysis."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-15T08:00:00Z"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T01:00:00Z"
+          }
+        }
+      },
+      "StorageLocation": {
+        "type": "object",
+        "required": ["facility", "building", "bay"],
+        "properties": {
+          "facility": {
+            "type": "string",
+            "enum": [
+              "Equipment Yard - Central",
+              "Equipment Yard - North",
+              "Equipment Yard - South",
+              "Warehouse A",
+              "Warehouse B",
+              "Mobile Staging Area"
+            ],
+            "example": "Equipment Yard - Central"
+          },
+          "building": {
+            "type": "string",
+            "example": "Building A"
+          },
+          "bay": {
+            "type": "string",
+            "example": "Bay 3"
+          },
+          "shelf": {
+            "type": "string",
+            "description": "Shelf or rack location if applicable",
+            "example": "Shelf 2B"
+          },
+          "bin": {
+            "type": "string",
+            "description": "Bin or container for small items",
+            "example": "BIN-047"
+          },
+          "address": {
+            "type": "string",
+            "example": "1200 Maintenance Way, District 4"
+          },
+          "coordinates": {
+            "type": "object",
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "example": 40.7489
+              },
+              "longitude": {
+                "type": "number",
+                "example": -73.9680
+              }
+            }
+          },
+          "barcode": {
+            "type": "string",
+            "description": "Barcode or QR code for scanning",
+            "example": "LOC-EQY-A-03-2B"
+          },
+          "climate_controlled": {
+            "type": "boolean",
+            "description": "Whether storage has climate control",
+            "example": false
+          },
+          "access_restrictions": {
+            "type": "string",
+            "description": "Any access limitations",
+            "example": "Requires forklift for retrieval"
+          }
+        }
+      },
+      "CostData": {
+        "type": "object",
+        "properties": {
+          "unit_cost_usd": {
+            "type": "number",
+            "description": "Cost per unit",
+            "example": 12500.0
+          },
+          "total_value_usd": {
+            "type": "number",
+            "description": "Total inventory value (unit_cost * quantity_total)",
+            "example": 37500.0
+          },
+          "replacement_cost_usd": {
+            "type": "number",
+            "description": "Current replacement cost if different from unit_cost",
+            "example": 13200.0
+          },
+          "depreciation_rate_annual": {
+            "type": "number",
+            "description": "Annual depreciation percentage",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 5.0
+          },
+          "acquisition_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2023-06-15"
+          },
+          "warranty_expiration": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-06-15"
+          }
+        }
+      },
+      "Reservation": {
+        "type": "object",
+        "properties": {
+          "reservation_id": {
+            "type": "string",
+            "pattern": "^RES-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}$",
+            "example": "RES-2025-10-29-001"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-EMER-2025-1029-001"
+          },
+          "crew_id": {
+            "type": "string",
+            "example": "TEAM-BETA"
+          },
+          "quantity_reserved": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "reserved_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T01:50:00Z"
+          },
+          "reserved_by": {
+            "type": "string",
+            "description": "User or system that created reservation",
+            "example": "Supply Agent - AUTO"
+          },
+          "expected_pickup_time": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T02:30:00Z"
+          },
+          "expected_return_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "For reusable equipment",
+            "example": "2025-10-29T06:30:00Z"
+          },
+          "pickup_confirmed": {
+            "type": "boolean",
+            "description": "Whether crew has picked up item",
+            "example": false
+          },
+          "return_confirmed": {
+            "type": "boolean",
+            "description": "Whether item has been returned",
+            "example": false
+          },
+          "notes": {
+            "type": "string",
+            "example": "Priority emergency reservation"
+          }
+        }
+      }
+    }
+  },
+  "inventory": [
+    {
+      "item_id": "TRANSFORMER-25KVA-002",
+      "item_name": "Distribution Transformer 25kVA",
+      "category": "TransformersPower",
+      "subcategory": "Medium Voltage Transformers",
+      "abc_classification": "A",
+      "status": "Available",
+      "quantity_total": 3,
+      "quantity_available": 2,
+      "quantity_reserved": 1,
+      "quantity_in_use": 0,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Each",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Building A",
+        "bay": "Bay 3",
+        "shelf": null,
+        "bin": null,
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-A-03",
+        "climate_controlled": false,
+        "access_restrictions": "Requires crane for loading - schedule in advance"
+      },
+      "specifications": {
+        "voltage_rating_kv": 13.8,
+        "power_rating_kva": 25.0,
+        "current_rating_amperes": 420.0,
+        "frequency_hz": 60,
+        "phase": "Three",
+        "manufacturer": "ABB",
+        "model_number": "DTEC-25-138",
+        "weight_kg": 450.0,
+        "dimensions_mm": "1200x800x1500",
+        "certification": ["IEEE C57.12.00", "UL Listed", "DOE Efficiency Level II"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 12500.0,
+        "total_value_usd": 37500.0,
+        "replacement_cost_usd": 13200.0,
+        "depreciation_rate_annual": 5.0,
+        "acquisition_date": "2023-06-15",
+        "warranty_expiration": "2026-06-15"
+      },
+      "reorder_threshold": 1,
+      "reorder_quantity": 2,
+      "lead_time_days": 14,
+      "criticality": "Critical",
+      "reservations": [
+        {
+          "reservation_id": "RES-2025-10-27-008",
+          "work_order_id": "WO-MAINT-2025-1027-012",
+          "crew_id": "TEAM-GAMMA",
+          "quantity_reserved": 1,
+          "reserved_at": "2025-10-27T14:20:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-30T08:00:00Z",
+          "expected_return_time": null,
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Scheduled replacement for substation D preventative maintenance"
+        }
+      ],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-09-15",
+        "next_inspection_date": "2025-12-15",
+        "inspection_interval_days": 90,
+        "maintenance_notes": "Requires annual oil analysis. Last DGA test results normal."
+      },
+      "compatibility": ["TRANSFORMER-30KVA-001"],
+      "vendor_info": {
+        "primary_vendor": "Industrial Electric Supply Co.",
+        "vendor_part_number": "IES-XFMR-25-138",
+        "emergency_contact": "555-123-4567",
+        "emergency_hotline_available": true
+      },
+      "usage_history": {
+        "times_used_last_year": 12,
+        "times_used_last_month": 2,
+        "last_used_date": "2025-10-15",
+        "last_used_work_order": "WO-EMER-2025-1015-003"
+      },
+      "condition_notes": "Excellent condition. Units #002 and #003 available. Unit #001 reserved.",
+      "created_at": "2023-06-15T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "THERM-CAM-15",
+      "item_name": "Thermal Imaging Camera - Professional Grade",
+      "category": "TestingDiagnostic",
+      "subcategory": "Thermal Imaging Equipment",
+      "abc_classification": "B",
+      "status": "InUse",
+      "quantity_total": 5,
+      "quantity_available": 2,
+      "quantity_reserved": 1,
+      "quantity_in_use": 2,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Each",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Building B",
+        "bay": "Bay 7",
+        "shelf": "Shelf 3A",
+        "bin": null,
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-B-07-3A",
+        "climate_controlled": true,
+        "access_restrictions": "Requires calibration certification before use"
+      },
+      "specifications": {
+        "manufacturer": "FLIR",
+        "model_number": "E95-24",
+        "temperature_range_celsius": "-20 to 1200",
+        "resolution": "464x348 pixels",
+        "thermal_sensitivity_mk": 30,
+        "weight_kg": 1.8,
+        "battery_life_hours": 4,
+        "certification": ["NIST Traceable Calibration"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 5800.0,
+        "total_value_usd": 29000.0,
+        "replacement_cost_usd": 6200.0,
+        "depreciation_rate_annual": 10.0,
+        "acquisition_date": "2024-03-10",
+        "warranty_expiration": "2027-03-10"
+      },
+      "reorder_threshold": 2,
+      "reorder_quantity": 2,
+      "lead_time_days": 7,
+      "criticality": "Important",
+      "reservations": [
+        {
+          "reservation_id": "RES-2025-10-29-002",
+          "work_order_id": "WO-EMER-2025-1029-001",
+          "crew_id": "TEAM-BETA",
+          "quantity_reserved": 1,
+          "reserved_at": "2025-10-29T01:50:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-29T02:15:00Z",
+          "expected_return_time": "2025-10-29T06:00:00Z",
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Emergency transformer hotspot inspection - Substation B"
+        }
+      ],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-10-01",
+        "next_inspection_date": "2025-11-01",
+        "inspection_interval_days": 30,
+        "maintenance_notes": "Monthly calibration verification required. Battery health check every 3 months."
+      },
+      "compatibility": ["THERM-CAM-12", "THERM-CAM-18"],
+      "vendor_info": {
+        "primary_vendor": "Thermal Vision Systems Inc.",
+        "vendor_part_number": "TVS-FLIR-E95",
+        "emergency_contact": "555-234-5678",
+        "emergency_hotline_available": true
+      },
+      "usage_history": {
+        "times_used_last_year": 48,
+        "times_used_last_month": 6,
+        "last_used_date": "2025-10-28",
+        "last_used_work_order": "WO-MAINT-2025-1028-005"
+      },
+      "condition_notes": "Units #12, #15, #18 available. Units #03, #07 currently in field. All units recently calibrated.",
+      "created_at": "2024-03-10T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "LOTO-KIT-05",
+      "item_name": "Lockout-Tagout Safety Kit - Complete",
+      "category": "SafetyEquipment",
+      "subcategory": "Electrical Safety Lockout",
+      "abc_classification": "C",
+      "status": "InUse",
+      "quantity_total": 15,
+      "quantity_available": 8,
+      "quantity_reserved": 2,
+      "quantity_in_use": 5,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Set",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Building A",
+        "bay": "Bay 1",
+        "shelf": "Shelf 1A",
+        "bin": "BIN-012",
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-A-01-1A-012",
+        "climate_controlled": false,
+        "access_restrictions": "None - high-turnover item"
+      },
+      "specifications": {
+        "manufacturer": "Master Lock",
+        "model_number": "1457E410KA",
+        "kit_contents": "10 padlocks, 25 tags, 10 hasps, 5 circuit breaker lockouts, 3 valve lockouts, 1 carrying case",
+        "lockout_capacity": "Up to 480V",
+        "padlock_shackle_diameter_mm": 6.0,
+        "tag_material": "Polyester - weather resistant",
+        "certification": ["OSHA 1910.147 Compliant"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 285.0,
+        "total_value_usd": 4275.0,
+        "replacement_cost_usd": 295.0,
+        "depreciation_rate_annual": 15.0,
+        "acquisition_date": "2024-08-20",
+        "warranty_expiration": "2027-08-20"
+      },
+      "reorder_threshold": 5,
+      "reorder_quantity": 5,
+      "lead_time_days": 3,
+      "criticality": "Critical",
+      "reservations": [
+        {
+          "reservation_id": "RES-2025-10-29-003",
+          "work_order_id": "WO-EMER-2025-1029-001",
+          "crew_id": "TEAM-BETA",
+          "quantity_reserved": 1,
+          "reserved_at": "2025-10-29T01:50:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-29T02:15:00Z",
+          "expected_return_time": "2025-10-29T18:00:00Z",
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Emergency isolation work - Substation B"
+        },
+        {
+          "reservation_id": "RES-2025-10-29-004",
+          "work_order_id": "WO-MAINT-2025-1029-007",
+          "crew_id": "TEAM-EPSILON",
+          "quantity_reserved": 1,
+          "reserved_at": "2025-10-29T00:45:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-29T06:00:00Z",
+          "expected_return_time": "2025-10-29T14:00:00Z",
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Routine maintenance - Substation D"
+        }
+      ],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-10-15",
+        "next_inspection_date": "2025-11-15",
+        "inspection_interval_days": 30,
+        "maintenance_notes": "Verify padlock operation, replace worn tags, check carrying case integrity"
+      },
+      "compatibility": ["LOTO-KIT-03", "LOTO-KIT-08"],
+      "vendor_info": {
+        "primary_vendor": "Safety Equipment Supply LLC",
+        "vendor_part_number": "SES-ML-1457",
+        "emergency_contact": "555-345-6789",
+        "emergency_hotline_available": true
+      },
+      "usage_history": {
+        "times_used_last_year": 156,
+        "times_used_last_month": 18,
+        "last_used_date": "2025-10-28",
+        "last_used_work_order": "WO-MAINT-2025-1028-011"
+      },
+      "condition_notes": "High-turnover safety item. 8 kits available immediately. Reorder triggered when stock drops below 5.",
+      "created_at": "2024-08-20T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "VOLTAGE-DET-08",
+      "item_name": "High Voltage Detector - Non-Contact",
+      "category": "TestingDiagnostic",
+      "subcategory": "Voltage Testing Equipment",
+      "abc_classification": "B",
+      "status": "Available",
+      "quantity_total": 12,
+      "quantity_available": 7,
+      "quantity_reserved": 2,
+      "quantity_in_use": 3,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Each",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Building A",
+        "bay": "Bay 1",
+        "shelf": "Shelf 2C",
+        "bin": "BIN-025",
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-A-01-2C-025",
+        "climate_controlled": true,
+        "access_restrictions": "Requires calibration check before issue"
+      },
+      "specifications": {
+        "manufacturer": "Salisbury by Honeywell",
+        "model_number": "AVD-50",
+        "voltage_range_kv": "1 to 50",
+        "detection_method": "Non-contact capacitive",
+        "audible_visual_indicators": true,
+        "self_test_function": true,
+        "weight_kg": 0.4,
+        "battery_type": "9V alkaline",
+        "certification": ["ASTM F1796", "IEC 61243-1"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 420.0,
+        "total_value_usd": 5040.0,
+        "replacement_cost_usd": 445.0,
+        "depreciation_rate_annual": 12.0,
+        "acquisition_date": "2024-05-12",
+        "warranty_expiration": "2027-05-12"
+      },
+      "reorder_threshold": 4,
+      "reorder_quantity": 4,
+      "lead_time_days": 5,
+      "criticality": "Critical",
+      "reservations": [
+        {
+          "reservation_id": "RES-2025-10-29-005",
+          "work_order_id": "WO-EMER-2025-1029-001",
+          "crew_id": "TEAM-BETA",
+          "quantity_reserved": 1,
+          "reserved_at": "2025-10-29T01:50:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-29T02:15:00Z",
+          "expected_return_time": "2025-10-29T18:00:00Z",
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Zero energy verification - Substation B isolation"
+        },
+        {
+          "reservation_id": "RES-2025-10-29-006",
+          "work_order_id": "WO-ROUT-2025-1029-015",
+          "crew_id": "TEAM-ALPHA",
+          "quantity_reserved": 1,
+          "reserved_at": "2025-10-29T00:30:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-29T08:00:00Z",
+          "expected_return_time": "2025-10-29T16:00:00Z",
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Routine feeder inspection"
+        }
+      ],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-10-20",
+        "next_inspection_date": "2025-11-20",
+        "inspection_interval_days": 30,
+        "maintenance_notes": "Monthly self-test verification. Battery replacement every 6 months or as needed."
+      },
+      "compatibility": ["VOLTAGE-DET-03", "VOLTAGE-DET-11"],
+      "vendor_info": {
+        "primary_vendor": "Electrical Safety Products Co.",
+        "vendor_part_number": "ESP-SAL-AVD50",
+        "emergency_contact": "555-456-7890",
+        "emergency_hotline_available": true
+      },
+      "usage_history": {
+        "times_used_last_year": 142,
+        "times_used_last_month": 16,
+        "last_used_date": "2025-10-28",
+        "last_used_work_order": "WO-MAINT-2025-1028-009"
+      },
+      "condition_notes": "All units in excellent working condition. Calibration current through 2026.",
+      "created_at": "2024-05-12T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "CABLE-MV-500FT",
+      "item_name": "Medium Voltage Cable 15kV - 500ft Reel",
+      "category": "CablesWiring",
+      "subcategory": "Power Distribution Cable",
+      "abc_classification": "B",
+      "status": "Available",
+      "quantity_total": 8,
+      "quantity_available": 6,
+      "quantity_reserved": 1,
+      "quantity_in_use": 0,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Rolls",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Building C",
+        "bay": "Bay 12",
+        "shelf": null,
+        "bin": null,
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-C-12",
+        "climate_controlled": false,
+        "access_restrictions": "Heavy reel - forklift required"
+      },
+      "specifications": {
+        "voltage_rating_kv": 15.0,
+        "conductor_material": "Aluminum",
+        "conductor_size_kcmil": 250,
+        "insulation_type": "EPR (Ethylene Propylene Rubber)",
+        "jacket_material": "PVC",
+        "length_feet": 500,
+        "manufacturer": "Southwire",
+        "model_number": "SW-MV-15-250AL",
+        "weight_kg": 180.0,
+        "certification": ["UL 1072", "ICEA S-93-639"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 2850.0,
+        "total_value_usd": 22800.0,
+        "replacement_cost_usd": 3100.0,
+        "depreciation_rate_annual": 0.0,
+        "acquisition_date": "2024-07-18",
+        "warranty_expiration": "2029-07-18"
+      },
+      "reorder_threshold": 3,
+      "reorder_quantity": 3,
+      "lead_time_days": 10,
+      "criticality": "Important",
+      "reservations": [
+        {
+          "reservation_id": "RES-2025-10-28-012",
+          "work_order_id": "WO-CONST-2025-1028-004",
+          "crew_id": "TEAM-KAPPA",
+          "quantity_reserved": 1,
+          "reserved_at": "2025-10-28T15:30:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-30T07:00:00Z",
+          "expected_return_time": null,
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "New feeder installation project - non-returnable consumable"
+        }
+      ],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-09-01",
+        "next_inspection_date": "2026-03-01",
+        "inspection_interval_days": 180,
+        "maintenance_notes": "Visual inspection for jacket damage, storage conditions check"
+      },
+      "compatibility": ["CABLE-MV-1000FT"],
+      "vendor_info": {
+        "primary_vendor": "Power Cable Distribution Inc.",
+        "vendor_part_number": "PCD-SW-MV15-250",
+        "emergency_contact": "555-567-8901",
+        "emergency_hotline_available": false
+      },
+      "usage_history": {
+        "times_used_last_year": 8,
+        "times_used_last_month": 1,
+        "last_used_date": "2025-09-22",
+        "last_used_work_order": "WO-CONST-2025-0922-007"
+      },
+      "condition_notes": "All reels in good condition, stored horizontally on racks. No jacket damage observed.",
+      "created_at": "2024-07-18T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "CIRCUIT-BKR-CB23",
+      "item_name": "Medium Voltage Circuit Breaker 15kV 1200A",
+      "category": "SwitchgearProtection",
+      "subcategory": "Circuit Breakers",
+      "abc_classification": "A",
+      "status": "Available",
+      "quantity_total": 2,
+      "quantity_available": 1,
+      "quantity_reserved": 0,
+      "quantity_in_use": 1,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Each",
+      "location": {
+        "facility": "Warehouse A",
+        "building": "Warehouse A - Main",
+        "bay": "Secured Vault",
+        "shelf": "Rack 4",
+        "bin": null,
+        "address": "800 Storage Blvd, District 1",
+        "coordinates": {
+          "latitude": 40.7831,
+          "longitude": -73.9712
+        },
+        "barcode": "LOC-WHA-VAULT-R4",
+        "climate_controlled": true,
+        "access_restrictions": "Secured area - supervisor approval required"
+      },
+      "specifications": {
+        "voltage_rating_kv": 15.0,
+        "current_rating_amperes": 1200,
+        "interrupting_capacity_ka": 25.0,
+        "mechanism_type": "Vacuum",
+        "control_voltage_vdc": 125,
+        "manufacturer": "Schneider Electric",
+        "model_number": "VD4-15-1200-25",
+        "weight_kg": 320.0,
+        "dimensions_mm": "900x600x1800",
+        "certification": ["IEEE C37.04", "IEC 62271-100", "UL 1066"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 28500.0,
+        "total_value_usd": 57000.0,
+        "replacement_cost_usd": 31200.0,
+        "depreciation_rate_annual": 4.0,
+        "acquisition_date": "2022-11-05",
+        "warranty_expiration": "2027-11-05"
+      },
+      "reorder_threshold": 1,
+      "reorder_quantity": 1,
+      "lead_time_days": 60,
+      "criticality": "Critical",
+      "reservations": [],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-08-10",
+        "next_inspection_date": "2026-08-10",
+        "inspection_interval_days": 365,
+        "maintenance_notes": "Annual functional test required. Contact monitoring every 2 years. Oil analysis for mechanism."
+      },
+      "compatibility": [],
+      "vendor_info": {
+        "primary_vendor": "Schneider Electric - Direct",
+        "vendor_part_number": "SE-VD4-151200-25",
+        "emergency_contact": "555-678-9012",
+        "emergency_hotline_available": true
+      },
+      "usage_history": {
+        "times_used_last_year": 1,
+        "times_used_last_month": 0,
+        "last_used_date": "2024-11-15",
+        "last_used_work_order": "WO-EMER-2024-1115-002"
+      },
+      "condition_notes": "Spare unit #2 available. Unit #1 installed at Substation A. Long lead time item - maintain 1 spare minimum.",
+      "created_at": "2022-11-05T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "INSULATOR-PORCELAIN-12",
+      "item_name": "Porcelain Insulator String 15kV (set of 3)",
+      "category": "MajorEquipment",
+      "subcategory": "Insulators",
+      "abc_classification": "C",
+      "status": "Available",
+      "quantity_total": 25,
+      "quantity_available": 20,
+      "quantity_reserved": 3,
+      "quantity_in_use": 0,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Set",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Building B",
+        "bay": "Bay 8",
+        "shelf": "Shelf 5B",
+        "bin": null,
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-B-08-5B",
+        "climate_controlled": false,
+        "access_restrictions": "Fragile - handle with care"
+      },
+      "specifications": {
+        "voltage_rating_kv": 15.0,
+        "insulator_type": "Porcelain",
+        "suspension_type": "Pin-type",
+        "units_per_set": 3,
+        "manufacturer": "NGK Insulators",
+        "model_number": "NGK-PIN-15-3S",
+        "weight_kg": 8.5,
+        "leakage_distance_mm": 420,
+        "certification": ["IEC 60383", "ANSI C29.2"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 185.0,
+        "total_value_usd": 4625.0,
+        "replacement_cost_usd": 195.0,
+        "depreciation_rate_annual": 2.0,
+        "acquisition_date": "2024-04-22",
+        "warranty_expiration": "2029-04-22"
+      },
+      "reorder_threshold": 10,
+      "reorder_quantity": 10,
+      "lead_time_days": 21,
+      "criticality": "Standard",
+      "reservations": [
+        {
+          "reservation_id": "RES-2025-10-29-007",
+          "work_order_id": "WO-EMER-2025-1029-004",
+          "crew_id": "TEAM-THETA",
+          "quantity_reserved": 3,
+          "reserved_at": "2025-10-29T03:20:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-29T08:00:00Z",
+          "expected_return_time": null,
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Lightning damage repair - Transmission Line T-19"
+        }
+      ],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-10-01",
+        "next_inspection_date": "2026-04-01",
+        "inspection_interval_days": 180,
+        "maintenance_notes": "Visual inspection for cracks, chips, or contamination"
+      },
+      "compatibility": ["INSULATOR-PORCELAIN-15"],
+      "vendor_info": {
+        "primary_vendor": "Transmission Line Supply Co.",
+        "vendor_part_number": "TLS-NGK-15-PIN",
+        "emergency_contact": "555-789-0123",
+        "emergency_hotline_available": false
+      },
+      "usage_history": {
+        "times_used_last_year": 14,
+        "times_used_last_month": 2,
+        "last_used_date": "2025-10-12",
+        "last_used_work_order": "WO-MAINT-2025-1012-006"
+      },
+      "condition_notes": "Good stock levels. 20 sets immediately available. Standard maintenance replacement item.",
+      "created_at": "2024-04-22T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "OIL-TRANSFORMER-55GAL",
+      "item_name": "Transformer Insulating Oil - 55 Gallon Drum",
+      "category": "Consumables",
+      "subcategory": "Transformer Fluids",
+      "abc_classification": "C",
+      "status": "Available",
+      "quantity_total": 12,
+      "quantity_available": 9,
+      "quantity_reserved": 1,
+      "quantity_in_use": 0,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Gallons",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Hazmat Storage",
+        "bay": "Bay H-3",
+        "shelf": null,
+        "bin": null,
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-HAZ-H3",
+        "climate_controlled": true,
+        "access_restrictions": "Hazmat storage - spill containment required, proper disposal tracking"
+      },
+      "specifications": {
+        "oil_type": "Mineral oil (naphthenic)",
+        "dielectric_strength_kv": 30,
+        "flash_point_celsius": 145,
+        "pour_point_celsius": -40,
+        "viscosity_cst_40c": 11.5,
+        "manufacturer": "Chevron",
+        "model_number": "TECTROL-III",
+        "weight_kg": 220.0,
+        "certification": ["ASTM D3487 Type II", "IEC 60296"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 380.0,
+        "total_value_usd": 4560.0,
+        "replacement_cost_usd": 410.0,
+        "depreciation_rate_annual": 0.0,
+        "acquisition_date": "2025-06-10",
+        "warranty_expiration": null
+      },
+      "reorder_threshold": 5,
+      "reorder_quantity": 6,
+      "lead_time_days": 7,
+      "criticality": "Important",
+      "reservations": [
+        {
+          "reservation_id": "RES-2025-10-29-008",
+          "work_order_id": "WO-EMER-2025-1029-001",
+          "crew_id": "TEAM-BETA",
+          "quantity_reserved": 1,
+          "reserved_at": "2025-10-29T01:50:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-29T02:30:00Z",
+          "expected_return_time": null,
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Contingency resource - only if transformer T-305 requires oil refill"
+        }
+      ],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-10-15",
+        "next_inspection_date": "2026-01-15",
+        "inspection_interval_days": 90,
+        "maintenance_notes": "Verify drum integrity, check for leaks, confirm hazmat labeling"
+      },
+      "compatibility": [],
+      "vendor_info": {
+        "primary_vendor": "Industrial Fluids Supply LLC",
+        "vendor_part_number": "IFS-CHEV-TECT3-55",
+        "emergency_contact": "555-890-1234",
+        "emergency_hotline_available": true
+      },
+      "usage_history": {
+        "times_used_last_year": 18,
+        "times_used_last_month": 2,
+        "last_used_date": "2025-10-18",
+        "last_used_work_order": "WO-MAINT-2025-1018-003"
+      },
+      "condition_notes": "9 drums (495 gallons total) available. Stored in climate-controlled hazmat facility with spill containment.",
+      "created_at": "2025-06-10T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "GLOVES-HV-CLASS2",
+      "item_name": "High Voltage Rubber Gloves - Class 2 (17kV)",
+      "category": "PPE",
+      "subcategory": "Electrical Safety Gloves",
+      "abc_classification": "C",
+      "status": "Available",
+      "quantity_total": 30,
+      "quantity_available": 22,
+      "quantity_reserved": 3,
+      "quantity_in_use": 5,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Set",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Building A",
+        "bay": "Bay 1",
+        "shelf": "Shelf 1B",
+        "bin": "BIN-008",
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-A-01-1B-008",
+        "climate_controlled": true,
+        "access_restrictions": "Verify test date before issue - 6-month retest required"
+      },
+      "specifications": {
+        "voltage_class": "Class 2",
+        "max_voltage_ac": 17000,
+        "max_voltage_dc": 25500,
+        "glove_length_inches": 14,
+        "size_range": "Size 9, 10, 11",
+        "manufacturer": "Salisbury by Honeywell",
+        "model_number": "E214R",
+        "certification": ["ASTM D120", "IEC 60903", "OSHA 1910.137"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 145.0,
+        "total_value_usd": 4350.0,
+        "replacement_cost_usd": 155.0,
+        "depreciation_rate_annual": 20.0,
+        "acquisition_date": "2025-04-15",
+        "warranty_expiration": "2026-04-15"
+      },
+      "reorder_threshold": 12,
+      "reorder_quantity": 10,
+      "lead_time_days": 5,
+      "criticality": "Critical",
+      "reservations": [
+        {
+          "reservation_id": "RES-2025-10-29-009",
+          "work_order_id": "WO-EMER-2025-1029-001",
+          "crew_id": "TEAM-BETA",
+          "quantity_reserved": 3,
+          "reserved_at": "2025-10-29T01:50:00Z",
+          "reserved_by": "Supply Agent - AUTO",
+          "expected_pickup_time": "2025-10-29T02:15:00Z",
+          "expected_return_time": "2025-10-29T18:00:00Z",
+          "pickup_confirmed": false,
+          "return_confirmed": false,
+          "notes": "Emergency work - 3 crew members require Class 2 protection"
+        }
+      ],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-10-01",
+        "next_inspection_date": "2025-11-01",
+        "inspection_interval_days": 30,
+        "maintenance_notes": "Monthly visual inspection. Electrical retest every 6 months per ASTM F496."
+      },
+      "compatibility": ["GLOVES-HV-CLASS3"],
+      "vendor_info": {
+        "primary_vendor": "Electrical Safety Products Co.",
+        "vendor_part_number": "ESP-SAL-E214R",
+        "emergency_contact": "555-456-7890",
+        "emergency_hotline_available": true
+      },
+      "usage_history": {
+        "times_used_last_year": 164,
+        "times_used_last_month": 18,
+        "last_used_date": "2025-10-28",
+        "last_used_work_order": "WO-MAINT-2025-1028-014"
+      },
+      "condition_notes": "22 sets available (sizes 9-11 mixed). All current with electrical testing. High-turnover critical safety item.",
+      "created_at": "2025-04-15T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    },
+    {
+      "item_id": "MEGGER-MIT515",
+      "item_name": "Insulation Resistance Tester - 5kV",
+      "category": "TestingDiagnostic",
+      "subcategory": "Insulation Testing",
+      "abc_classification": "B",
+      "status": "Available",
+      "quantity_total": 4,
+      "quantity_available": 3,
+      "quantity_reserved": 0,
+      "quantity_in_use": 1,
+      "quantity_maintenance": 0,
+      "unit_of_measure": "Each",
+      "location": {
+        "facility": "Equipment Yard - Central",
+        "building": "Building B",
+        "bay": "Bay 7",
+        "shelf": "Shelf 3C",
+        "bin": null,
+        "address": "1200 Maintenance Way, District 4",
+        "coordinates": {
+          "latitude": 40.7489,
+          "longitude": -73.9680
+        },
+        "barcode": "LOC-EQY-B-07-3C",
+        "climate_controlled": true,
+        "access_restrictions": "Requires training certification before use"
+      },
+      "specifications": {
+        "test_voltage_range_kv": "0.05 to 5.0",
+        "resistance_range_ohms": "0.01 MΩ to 10 TΩ",
+        "accuracy_percent": 5,
+        "manufacturer": "Megger",
+        "model_number": "MIT515",
+        "weight_kg": 2.8,
+        "battery_type": "Rechargeable Li-ion",
+        "certification": ["IEC 61557", "CAT IV 600V"]
+      },
+      "cost_data": {
+        "unit_cost_usd": 3200.0,
+        "total_value_usd": 12800.0,
+        "replacement_cost_usd": 3450.0,
+        "depreciation_rate_annual": 10.0,
+        "acquisition_date": "2023-09-08",
+        "warranty_expiration": "2026-09-08"
+      },
+      "reorder_threshold": 2,
+      "reorder_quantity": 1,
+      "lead_time_days": 14,
+      "criticality": "Important",
+      "reservations": [],
+      "maintenance_schedule": {
+        "last_inspection_date": "2025-09-01",
+        "next_inspection_date": "2026-09-01",
+        "inspection_interval_days": 365,
+        "maintenance_notes": "Annual calibration required. Battery health check quarterly."
+      },
+      "compatibility": [],
+      "vendor_info": {
+        "primary_vendor": "Test Equipment Solutions Inc.",
+        "vendor_part_number": "TES-MEG-MIT515",
+        "emergency_contact": "555-901-2345",
+        "emergency_hotline_available": false
+      },
+      "usage_history": {
+        "times_used_last_year": 36,
+        "times_used_last_month": 4,
+        "last_used_date": "2025-10-22",
+        "last_used_work_order": "WO-INSP-2025-1022-008"
+      },
+      "condition_notes": "3 units available. All recently calibrated and fully operational.",
+      "created_at": "2023-09-08T08:00:00Z",
+      "last_updated": "2025-10-29T01:00:00Z"
+    }
+  ]
+}

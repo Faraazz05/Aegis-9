@@ -1,0 +1,557 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Vendor Lookup & Ordering System",
+    "description": "Comprehensive vendor sourcing and procurement system for alternative supplier identification when parts are out of stock. Searches approved vendor database, compares pricing, lead times, quality ratings, and delivery options. Provides intelligent vendor recommendations based on urgency, cost, and reliability. Supports emergency procurement workflows, purchase order generation, and vendor performance tracking. Integrates with procurement systems and vendor portals. Used by AEGIS-9 Supply agent for contingency sourcing.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/vendors/search": {
+      "post": {
+        "summary": "Search vendors for parts",
+        "description": "Searches approved vendor database for suppliers of specified parts. Returns vendor options with pricing, lead times, quality ratings, and delivery capabilities. Ranks vendors by suitability based on urgency and requirements.",
+        "operationId": "search_vendors",
+        "tags": ["Vendor Lookup"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorSearchRequest"
+              },
+              "examples": {
+                "emergency_transformer_sourcing": {
+                  "summary": "Search vendors for emergency transformer",
+                  "value": {
+                    "search_id": "VEN-SEARCH-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "urgency": "critical",
+                    "part_requirements": {
+                      "part_type": "distribution_transformer",
+                      "specifications": {
+                        "capacity_kva": 500,
+                        "primary_voltage_kv": 11,
+                        "secondary_voltage_v": 415,
+                        "phase": "three_phase",
+                        "cooling_type": "oil_immersed",
+                        "mounting": "pad_mounted"
+                      },
+                      "quantity": 1,
+                      "acceptable_manufacturers": ["ABB", "Siemens", "GE", "Schneider Electric"],
+                      "condition": ["new", "factory_refurbished"]
+                    },
+                    "delivery_requirements": {
+                      "delivery_location": "Downtown Substation Alpha, 1234 Main Street",
+                      "required_by_date": "2025-10-30T14:00:00Z",
+                      "max_acceptable_lead_days": 3,
+                      "expedited_shipping_acceptable": true
+                    },
+                    "search_options": {
+                      "include_non_preferred_vendors": true,
+                      "max_price_premium_percentage": 25,
+                      "minimum_vendor_rating": 4.0,
+                      "sort_by": "lead_time_then_price"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vendor search completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorSearchResponse"
+                },
+                "examples": {
+                  "vendors_found": {
+                    "summary": "Multiple vendors found",
+                    "value": {
+                      "search_id": "VEN-SEARCH-2025-10-29-0047",
+                      "searched_at": "2025-10-29T15:03:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "search_summary": {
+                        "total_vendors_checked": 42,
+                        "vendors_with_availability": 5,
+                        "vendors_meeting_requirements": 3,
+                        "fastest_delivery_days": 1,
+                        "lowest_price_usd": 79000,
+                        "average_price_usd": 87333
+                      },
+                      "vendor_options": [
+                        {
+                          "rank": 1,
+                          "recommendation_score": 95,
+                          "vendor": {
+                            "vendor_id": "VEN-001",
+                            "vendor_name": "Industrial Equipment Supply Corp",
+                            "vendor_type": "authorized_distributor",
+                            "vendor_status": "approved_preferred",
+                            "years_in_business": 28,
+                            "contact": {
+                              "sales_rep": "Michael Torres",
+                              "phone": "+1-555-0145",
+                              "email": "m.torres@iesequip.com",
+                              "emergency_contact": "+1-555-0146"
+                            },
+                            "location": {
+                              "city": "Newark",
+                              "state": "NJ",
+                              "distance_miles": 35
+                            }
+                          },
+                          "part_offering": {
+                            "manufacturer": "ABB",
+                            "model": "DTR-500-11KV",
+                            "part_number": "ABB-DTR-500-11KV-415V",
+                            "description": "ABB Distribution Transformer 500 kVA, new",
+                            "condition": "new",
+                            "availability": "in_stock",
+                            "quantity_available": 2,
+                            "warehouse_location": "Newark Distribution Center"
+                          },
+                          "pricing": {
+                            "unit_price_usd": 85000,
+                            "quantity": 1,
+                            "subtotal_usd": 85000,
+                            "shipping_cost_usd": 1800,
+                            "expedited_shipping_available": true,
+                            "expedited_shipping_cost_usd": 3500,
+                            "taxes_estimated_usd": 6800,
+                            "total_cost_usd": 93600,
+                            "total_cost_with_expedited_usd": 95300,
+                            "payment_terms": "Net 30",
+                            "discount_available": "2% for immediate payment",
+                            "price_valid_until": "2025-11-05"
+                          },
+                          "delivery": {
+                            "standard_lead_time_days": 2,
+                            "expedited_lead_time_days": 1,
+                            "estimated_delivery_date_standard": "2025-10-31T14:00:00Z",
+                            "estimated_delivery_date_expedited": "2025-10-30T16:00:00Z",
+                            "meets_required_date": true,
+                            "delivery_method": "specialized_heavy_equipment_transport",
+                            "white_glove_service": true,
+                            "installation_available": false,
+                            "delivery_restrictions": "Requires 48-hour notice for scheduling",
+                            "tracking_provided": true
+                          },
+                          "quality_assurance": {
+                            "factory_tested": true,
+                            "test_certificate_included": true,
+                            "warranty_years": 5,
+                            "warranty_type": "manufacturer_comprehensive",
+                            "return_policy_days": 30,
+                            "vendor_certification": "ISO 9001:2015"
+                          },
+                          "vendor_performance": {
+                            "overall_rating": 4.7,
+                            "rating_out_of": 5.0,
+                            "on_time_delivery_rate": 0.94,
+                            "quality_issue_rate": 0.02,
+                            "orders_completed": 347,
+                            "last_order_date": "2025-09-15",
+                            "performance_notes": "Reliable vendor with excellent emergency response capability"
+                          },
+                          "recommendation": {
+                            "recommended": true,
+                            "confidence": 0.95,
+                            "rationale": "Top recommendation. Preferred vendor with proven track record. Can deliver tomorrow with expedited shipping ($3,500). ABB authorized distributor. In stock with 2 units available.",
+                            "pros": [
+                              "Fastest delivery option (1 day expedited)",
+                              "Authorized ABB distributor",
+                              "Excellent vendor rating (4.7/5)",
+                              "In stock - immediate availability",
+                              "Only 35 miles away",
+                              "5-year comprehensive warranty"
+                            ],
+                            "cons": [
+                              "$3,600 more than lowest-price vendor",
+                              "Expedited shipping adds $1,700 cost"
+                            ],
+                            "decision_factors": "Best for critical urgency. Expedited delivery meets tomorrow deadline. Reliable vendor reduces risk."
+                          }
+                        },
+                        {
+                          "rank": 2,
+                          "recommendation_score": 88,
+                          "vendor": {
+                            "vendor_id": "VEN-012",
+                            "vendor_name": "PowerGrid Solutions LLC",
+                            "vendor_type": "equipment_dealer",
+                            "vendor_status": "approved",
+                            "contact": {
+                              "sales_rep": "Jennifer Wu",
+                              "phone": "+1-555-0234",
+                              "email": "jwu@powergrid-solutions.com"
+                            },
+                            "location": {
+                              "city": "Philadelphia",
+                              "state": "PA",
+                              "distance_miles": 95
+                            }
+                          },
+                          "part_offering": {
+                            "manufacturer": "Siemens",
+                            "model": "TRP-500",
+                            "part_number": "SIEMENS-TRP-500-11/0.415",
+                            "description": "Siemens Distribution Transformer 500 kVA, new",
+                            "condition": "new",
+                            "availability": "in_stock",
+                            "quantity_available": 1
+                          },
+                          "pricing": {
+                            "unit_price_usd": 79000,
+                            "subtotal_usd": 79000,
+                            "shipping_cost_usd": 2400,
+                            "expedited_shipping_available": true,
+                            "expedited_shipping_cost_usd": 4200,
+                            "taxes_estimated_usd": 6500,
+                            "total_cost_usd": 87900,
+                            "total_cost_with_expedited_usd": 89700,
+                            "payment_terms": "Net 30"
+                          },
+                          "delivery": {
+                            "standard_lead_time_days": 3,
+                            "expedited_lead_time_days": 2,
+                            "estimated_delivery_date_standard": "2025-11-01T14:00:00Z",
+                            "estimated_delivery_date_expedited": "2025-10-31T14:00:00Z",
+                            "meets_required_date": false,
+                            "delivery_method": "specialized_transport"
+                          },
+                          "quality_assurance": {
+                            "factory_tested": true,
+                            "warranty_years": 5,
+                            "warranty_type": "manufacturer_comprehensive"
+                          },
+                          "vendor_performance": {
+                            "overall_rating": 4.5,
+                            "on_time_delivery_rate": 0.89,
+                            "orders_completed": 178
+                          },
+                          "recommendation": {
+                            "recommended": true,
+                            "confidence": 0.88,
+                            "rationale": "Lower cost option but 1-day slower. Siemens equipment (different manufacturer). Expedited delivery arrives Oct 31 (1 day late). Good choice if cost-sensitive and 1-day delay acceptable.",
+                            "pros": [
+                              "Lowest total cost ($5,600 less than Vendor 1 with expedited)",
+                              "Siemens quality equipment",
+                              "In stock"
+                            ],
+                            "cons": [
+                              "Arrives 1 day after required date (Oct 31 vs Oct 30)",
+                              "Different manufacturer (Siemens vs ABB)",
+                              "95 miles away (longer distance)",
+                              "Lower on-time delivery rate (89% vs 94%)"
+                            ],
+                            "decision_factors": "Best for cost optimization if 1-day delay acceptable."
+                          }
+                        },
+                        {
+                          "rank": 3,
+                          "recommendation_score": 82,
+                          "vendor": {
+                            "vendor_id": "VEN-027",
+                            "vendor_name": "Northeast Transformer Rebuilders",
+                            "vendor_type": "refurbishment_specialist",
+                            "vendor_status": "approved",
+                            "contact": {
+                              "sales_rep": "Robert Kim",
+                              "phone": "+1-555-0389",
+                              "email": "rkim@ne-transformer.com"
+                            },
+                            "location": {
+                              "city": "Hartford",
+                              "state": "CT",
+                              "distance_miles": 125
+                            }
+                          },
+                          "part_offering": {
+                            "manufacturer": "ABB",
+                            "model": "DTR-500-11KV",
+                            "part_number": "ABB-DTR-500-11KV-415V-REF",
+                            "description": "ABB Distribution Transformer 500 kVA, factory refurbished",
+                            "condition": "factory_refurbished",
+                            "refurbishment_date": "2025-08-15",
+                            "availability": "in_stock",
+                            "quantity_available": 1
+                          },
+                          "pricing": {
+                            "unit_price_usd": 56000,
+                            "subtotal_usd": 56000,
+                            "shipping_cost_usd": 2800,
+                            "taxes_estimated_usd": 4700,
+                            "total_cost_usd": 63500,
+                            "payment_terms": "Net 30"
+                          },
+                          "delivery": {
+                            "standard_lead_time_days": 3,
+                            "expedited_lead_time_days": 2,
+                            "estimated_delivery_date_standard": "2025-11-01T14:00:00Z",
+                            "estimated_delivery_date_expedited": "2025-10-31T14:00:00Z",
+                            "meets_required_date": false
+                          },
+                          "quality_assurance": {
+                            "factory_refurbished": true,
+                            "full_load_tested": true,
+                            "test_date": "2025-08-20",
+                            "test_certificate_included": true,
+                            "warranty_years": 3,
+                            "warranty_type": "refurbished_limited"
+                          },
+                          "vendor_performance": {
+                            "overall_rating": 4.3,
+                            "on_time_delivery_rate": 0.87,
+                            "orders_completed": 89,
+                            "specialization": "Transformer refurbishment and repair"
+                          },
+                          "recommendation": {
+                            "recommended": true,
+                            "confidence": 0.82,
+                            "rationale": "Significant cost savings ($30,000+ less) but refurbished unit. Arrives 1 day late. Good option if budget constrained and willing to accept refurbished.",
+                            "pros": [
+                              "Lowest cost - $30,000+ savings vs new units",
+                              "Same manufacturer (ABB)",
+                              "Factory refurbished and tested",
+                              "Test certificate included"
+                            ],
+                            "cons": [
+                              "Refurbished (not new)",
+                              "Arrives Oct 31 (1 day late)",
+                              "Shorter warranty (3 years vs 5)",
+                              "125 miles away",
+                              "Lower vendor rating (4.3/5)"
+                            ],
+                            "decision_factors": "Best for budget constraints if refurbished acceptable and 1-day delay OK."
+                          }
+                        }
+                      ],
+                      "vendors_not_recommended": [
+                        {
+                          "vendor_name": "Discount Industrial Surplus",
+                          "reason": "Below minimum quality rating (3.2/5)",
+                          "details": "Vendor rating below 4.0 threshold"
+                        },
+                        {
+                          "vendor_name": "Pacific Equipment Brokers",
+                          "reason": "Lead time too long (7 days)",
+                          "details": "Cannot meet 3-day requirement"
+                        }
+                      ],
+                      "procurement_recommendation": {
+                        "recommended_vendor": "VEN-001",
+                        "recommended_vendor_name": "Industrial Equipment Supply Corp",
+                        "recommended_action": "Place emergency order with expedited shipping",
+                        "rationale": "Critical urgency work order requires fastest delivery. Vendor 1 can deliver tomorrow (Oct 30) with expedited shipping. Higher cost ($95,300 total) justified by meeting critical deadline and reducing downtime risk.",
+                        "alternative_if_cost_sensitive": {
+                          "vendor": "VEN-012",
+                          "vendor_name": "PowerGrid Solutions LLC",
+                          "action": "Accept 1-day delay to save $5,600",
+                          "caveat": "Coordinate with incident response to manage Oct 31 delivery"
+                        },
+                        "procurement_steps": [
+                          "Contact Michael Torres at Industrial Equipment Supply (Vendor 1)",
+                          "Confirm stock availability and expedited shipping to Oct 30",
+                          "Request formal quote and lead time confirmation",
+                          "Obtain emergency procurement approval ($95,300)",
+                          "Issue purchase order with expedited terms",
+                          "Coordinate delivery with substation crew (crane required)",
+                          "Arrange receiving inspection upon delivery"
+                        ]
+                      },
+                      "cost_comparison": {
+                        "vendor_1_expedited": 95300,
+                        "vendor_2_expedited": 89700,
+                        "vendor_3_standard": 63500,
+                        "internal_stock_if_available": 83200,
+                        "savings_vs_internal": 12100,
+                        "premium_for_urgency": 32200
+                      },
+                      "search_metadata": {
+                        "vendors_in_database": 42,
+                        "search_time_ms": 389,
+                        "data_sources": ["Approved vendor database", "Vendor price catalogs", "Real-time availability APIs"],
+                        "last_price_update": "2025-10-28"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid search parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No vendors found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "no_vendors_available": {
+                    "summary": "No vendors can meet requirements",
+                    "value": {
+                      "error": "NoVendorsFoundError",
+                      "message": "No vendors found meeting requirements",
+                      "details": "Searched 42 vendors. None can deliver 500 kVA transformer within 3-day requirement. Fastest available lead time: 7 days.",
+                      "timestamp": "2025-10-29T15:03:20Z",
+                      "request_id": "req_404_ven_001",
+                      "alternatives": [
+                        {
+                          "option": "Extend lead time requirement to 7 days",
+                          "vendors_available": 8
+                        },
+                        {
+                          "option": "Consider 750 kVA transformer (oversized)",
+                          "vendors_available": 3,
+                          "fastest_lead_time_days": 4
+                        },
+                        {
+                          "option": "Rent temporary transformer while sourcing permanent replacement",
+                          "rental_vendors_available": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VendorSearchRequest": {
+        "type": "object",
+        "required": ["search_id", "urgency", "part_requirements"],
+        "properties": {
+          "search_id": {"type": "string", "example": "VEN-SEARCH-2025-10-29-0047"},
+          "work_order_id": {"type": "string"},
+          "urgency": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
+          "part_requirements": {
+            "type": "object",
+            "required": ["part_type", "specifications", "quantity"],
+            "properties": {
+              "part_type": {"type": "string"},
+              "specifications": {"type": "object"},
+              "quantity": {"type": "number"},
+              "acceptable_manufacturers": {"type": "array", "items": {"type": "string"}},
+              "condition": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "delivery_requirements": {
+            "type": "object",
+            "properties": {
+              "delivery_location": {"type": "string"},
+              "required_by_date": {"type": "string", "format": "date-time"},
+              "max_acceptable_lead_days": {"type": "integer"},
+              "expedited_shipping_acceptable": {"type": "boolean"}
+            }
+          },
+          "search_options": {
+            "type": "object",
+            "properties": {
+              "include_non_preferred_vendors": {"type": "boolean", "default": false},
+              "max_price_premium_percentage": {"type": "number"},
+              "minimum_vendor_rating": {"type": "number", "default": 4.0},
+              "sort_by": {"type": "string", "enum": ["price", "lead_time", "rating", "lead_time_then_price"], "default": "lead_time"}
+            }
+          }
+        }
+      },
+      "VendorSearchResponse": {
+        "type": "object",
+        "required": ["search_id", "searched_at", "search_summary"],
+        "properties": {
+          "search_id": {"type": "string"},
+          "searched_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "search_summary": {
+            "type": "object",
+            "properties": {
+              "total_vendors_checked": {"type": "integer"},
+              "vendors_with_availability": {"type": "integer"},
+              "vendors_meeting_requirements": {"type": "integer"},
+              "fastest_delivery_days": {"type": "integer"},
+              "lowest_price_usd": {"type": "number"}
+            }
+          },
+          "vendor_options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {"type": "integer"},
+                "recommendation_score": {"type": "integer"},
+                "vendor": {"type": "object"},
+                "part_offering": {"type": "object"},
+                "pricing": {"type": "object"},
+                "delivery": {"type": "object"},
+                "quality_assurance": {"type": "object"},
+                "vendor_performance": {"type": "object"},
+                "recommendation": {"type": "object"}
+              }
+            }
+          },
+          "vendors_not_recommended": {"type": "array", "items": {"type": "object"}},
+          "procurement_recommendation": {"type": "object"},
+          "cost_comparison": {"type": "object"},
+          "search_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "alternatives": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Vendor Lookup", "description": "Search and compare vendors for parts procurement"}]
+}

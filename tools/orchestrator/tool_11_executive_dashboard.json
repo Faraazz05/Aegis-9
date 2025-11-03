@@ -1,0 +1,854 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Executive Dashboard Generator",
+    "description": "Generates high-level executive summaries and situational awareness dashboards for decision-makers. Synthesizes incident data, response status, resource allocation, and key metrics into concise 1-page executive overviews. Highlights critical decisions needed, risk indicators, financial impact, and strategic recommendations. Optimized for C-suite, operations managers, and emergency coordinators requiring rapid situational awareness.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/dashboard/executive/{incident_id}": {
+      "get": {
+        "summary": "Generate executive dashboard for incident",
+        "description": "Generates comprehensive 1-page executive summary dashboard for specified incident. Includes situation status, key metrics, response progress, resource deployment, financial impact, risk indicators, and critical decisions required. Optimized for senior leadership rapid assessment.",
+        "operationId": "generate_executive_dashboard",
+        "tags": ["Dashboard Generation"],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "description": "Unique incident identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^INC-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3,4}$",
+              "example": "INC-2025-10-29-0047"
+            }
+          },
+          {
+            "name": "include_visuals",
+            "in": "query",
+            "description": "Include visual chart data",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "Output format",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["json", "html", "pdf"],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Executive dashboard generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutiveDashboardResponse"
+                },
+                "examples": {
+                  "transformer_failure_dashboard": {
+                    "summary": "Executive dashboard for transformer failure",
+                    "value": {
+                      "dashboard_id": "DASH-2025-10-29-0047",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "generated_at": "2025-10-29T01:16:15.234Z",
+                      "valid_until": "2025-10-29T01:31:15.234Z",
+                      "refresh_interval_seconds": 300,
+                      "header": {
+                        "incident_title": "Critical Equipment Failure - Downtown Substation Alpha",
+                        "incident_number": "2025-001247",
+                        "incident_status": "ACTIVE - Response In Progress",
+                        "priority_level": "CRITICAL",
+                        "elapsed_time": "0h 41m",
+                        "incident_commander": "Sarah Chen - Operations Manager",
+                        "current_phase": "Phase 2: Planning & Resource Mobilization (40% complete)"
+                      },
+                      "situation_summary": {
+                        "at_a_glance": "500 kVA transformer failed at Downtown Substation Alpha at 12:35 AM. Complete equipment failure confirmed. Emergency response activated. 8,547 customers affected. Load transferred to backup circuits. Crews mobilizing for transformer replacement. Estimated restoration: 12:00 PM today (10.4 hours remaining).",
+                        "criticality_indicators": {
+                          "public_safety": {
+                            "status": "STABLE",
+                            "indicator": "green",
+                            "description": "Safety perimeter established. Oil containment successful. No immediate hazards."
+                          },
+                          "service_impact": {
+                            "status": "HIGH",
+                            "indicator": "red",
+                            "description": "8,547 customers affected. 2 critical facilities on backup power."
+                          },
+                          "resource_availability": {
+                            "status": "ADEQUATE",
+                            "indicator": "green",
+                            "description": "All required resources confirmed available. Crews mobilizing."
+                          },
+                          "regulatory_compliance": {
+                            "status": "ON TRACK",
+                            "indicator": "yellow",
+                            "description": "Notifications due: State PUC (1h 16m), NERC (7h 16m)."
+                          }
+                        },
+                        "key_facts": [
+                          "Complete transformer failure - replacement required",
+                          "No injuries or environmental hazards",
+                          "Hospital and data center on backup power (adequate runtime)",
+                          "Replacement transformer available in inventory",
+                          "All crews and equipment confirmed for 2:30 AM start",
+                          "3-phase restoration plan approved"
+                        ]
+                      },
+                      "key_metrics": {
+                        "impact_metrics": {
+                          "customers_affected": {
+                            "value": 8547,
+                            "unit": "customers",
+                            "severity": "high",
+                            "trend": "stable",
+                            "context": "17% of downtown grid capacity"
+                          },
+                          "critical_facilities": {
+                            "value": 2,
+                            "unit": "facilities",
+                            "severity": "high",
+                            "details": [
+                              "Memorial Hospital (48h backup)",
+                              "City Data Center (24h backup)"
+                            ]
+                          },
+                          "estimated_economic_impact": {
+                            "value": 450000,
+                            "unit": "USD",
+                            "severity": "medium",
+                            "breakdown": {
+                              "business_losses": 320000,
+                              "response_costs": 104000,
+                              "regulatory_exposure": 26000
+                            }
+                          }
+                        },
+                        "response_metrics": {
+                          "response_time": {
+                            "value": 3,
+                            "unit": "minutes",
+                            "target": 15,
+                            "status": "exceeded",
+                            "indicator": "green"
+                          },
+                          "resources_deployed": {
+                            "crews": 2,
+                            "personnel": 10,
+                            "equipment_units": 1,
+                            "status": "mobilizing"
+                          },
+                          "sla_compliance": {
+                            "value": 100,
+                            "unit": "percent",
+                            "status": "on_target",
+                            "time_remaining_minutes": 55
+                          },
+                          "estimated_completion": {
+                            "value": "2025-10-29T12:00:00Z",
+                            "formatted": "12:00 PM Today",
+                            "hours_remaining": 10.4,
+                            "confidence": 0.94
+                          }
+                        },
+                        "operational_metrics": {
+                          "work_orders_generated": 3,
+                          "work_orders_in_progress": 0,
+                          "work_orders_completed": 0,
+                          "critical_path_status": "on_schedule",
+                          "schedule_buffer_hours": 1.9,
+                          "agent_utilization": "58%"
+                        }
+                      },
+                      "response_status": {
+                        "overall_status": "ACTIVE - ON TRACK",
+                        "status_indicator": "green",
+                        "completion_percent": 40,
+                        "phases": [
+                          {
+                            "phase": "Emergency Isolation & Assessment",
+                            "status": "COMPLETED",
+                            "completion_time": "12:58 AM",
+                            "indicator": "green"
+                          },
+                          {
+                            "phase": "Planning & Resource Mobilization",
+                            "status": "IN PROGRESS (40%)",
+                            "estimated_completion": "2:30 AM",
+                            "indicator": "green"
+                          },
+                          {
+                            "phase": "Transformer Removal",
+                            "status": "SCHEDULED",
+                            "scheduled_start": "2:30 AM",
+                            "indicator": "blue"
+                          },
+                          {
+                            "phase": "Replacement Installation",
+                            "status": "SCHEDULED",
+                            "scheduled_start": "6:00 AM",
+                            "indicator": "blue"
+                          },
+                          {
+                            "phase": "Testing & Commissioning",
+                            "status": "SCHEDULED",
+                            "scheduled_start": "10:00 AM",
+                            "indicator": "blue"
+                          }
+                        ],
+                        "next_milestone": {
+                          "milestone": "Removal Phase Start",
+                          "scheduled_time": "2025-10-29T02:30:00Z",
+                          "time_until": "1h 14m",
+                          "readiness": "Confirmed"
+                        },
+                        "critical_path_items": [
+                          "Crew mobilization - on track",
+                          "Material delivery - confirmed",
+                          "Equipment availability - confirmed"
+                        ]
+                      },
+                      "resource_deployment": {
+                        "summary": "All resources confirmed and mobilizing. No constraints identified.",
+                        "crews": {
+                          "deployed": 2,
+                          "total_personnel": 10,
+                          "status": "mobilizing",
+                          "details": [
+                            "Transformer Specialists Team 7 (6 personnel) - ETA 2:15 AM",
+                            "Testing & Commissioning Team 3 (4 personnel) - Scheduled 10:00 AM"
+                          ]
+                        },
+                        "equipment": {
+                          "critical_equipment": [
+                            "Heavy Lift Crane - Reserved 2:15 AM - 10:30 AM"
+                          ],
+                          "status": "confirmed"
+                        },
+                        "materials": {
+                          "key_materials": [
+                            "500 kVA Transformer - Available, delivery scheduled 2:00 AM",
+                            "220 gal Mineral Oil - Available"
+                          ],
+                          "material_cost_usd": 85000,
+                          "availability": "100%"
+                        },
+                        "constraints": [],
+                        "utilization": {
+                          "crews": "optimal",
+                          "equipment": "87% utilization",
+                          "materials": "adequate inventory"
+                        }
+                      },
+                      "financial_summary": {
+                        "total_response_cost_usd": 104000,
+                        "cost_breakdown": {
+                          "materials": 85000,
+                          "labor": 12800,
+                          "equipment": 3500,
+                          "indirect": 2700
+                        },
+                        "estimated_economic_impact_usd": 450000,
+                        "cost_per_customer_affected": 12.17,
+                        "cost_status": "within_budget",
+                        "budget_available": true,
+                        "approval_required": false
+                      },
+                      "risk_assessment": {
+                        "overall_risk": "MEDIUM",
+                        "risk_indicator": "yellow",
+                        "active_risks": [
+                          {
+                            "risk": "Weather delays during outdoor work",
+                            "probability": "low",
+                            "impact": "medium",
+                            "status": "monitoring",
+                            "mitigation": "Weather monitoring active. Covered work area prepared."
+                          },
+                          {
+                            "risk": "Hospital backup power duration",
+                            "probability": "low",
+                            "impact": "critical",
+                            "status": "monitoring",
+                            "mitigation": "48h runtime available. Restoration ahead of risk window."
+                          }
+                        ],
+                        "escalation_potential": "low",
+                        "contingency_readiness": "high"
+                      },
+                      "decisions_required": [
+                        {
+                          "decision": "Approve 3-phase restoration plan",
+                          "urgency": "IMMEDIATE",
+                          "decision_maker": "Operations Manager",
+                          "deadline": "2025-10-29T01:30:00Z",
+                          "options": [
+                            "Approve plan - proceed with 2:30 AM start (RECOMMENDED)",
+                            "Request modifications - delay start time",
+                            "Escalate to executive review"
+                          ],
+                          "recommendation": "Approve plan as presented. All resources confirmed. Timeline achievable.",
+                          "financial_impact": "$104K approved budget",
+                          "status": "pending"
+                        },
+                        {
+                          "decision": "Authorize regulatory notifications",
+                          "urgency": "HIGH",
+                          "decision_maker": "Operations Manager",
+                          "deadline": "2025-10-29T02:32:15Z",
+                          "recommendation": "Approve immediate submission to State PUC and NERC",
+                          "status": "pending"
+                        }
+                      ],
+                      "compliance_status": {
+                        "overall_status": "COMPLIANT",
+                        "sops_referenced": ["SOP-TR-001", "SOP-EL-045", "SOP-ENV-012"],
+                        "regulatory_notifications": [
+                          {
+                            "entity": "State PUC",
+                            "required": true,
+                            "deadline": "2025-10-29T02:32:15Z",
+                            "status": "pending",
+                            "time_remaining": "1h 16m"
+                          },
+                          {
+                            "entity": "NERC",
+                            "required": true,
+                            "deadline": "2025-10-29T08:32:15Z",
+                            "status": "pending",
+                            "time_remaining": "7h 16m"
+                          }
+                        ],
+                        "compliance_risk": "low"
+                      },
+                      "stakeholder_communications": {
+                        "last_update_sent": "2025-10-29T01:10:00Z",
+                        "next_update_due": "2025-10-29T01:40:00Z",
+                        "communication_status": "on_schedule",
+                        "key_messages": [
+                          "Crews mobilizing for 2:30 AM start",
+                          "Estimated restoration: 12:00 PM",
+                          "Critical facilities on backup power - stable",
+                          "No public safety concerns"
+                        ],
+                        "stakeholders_notified": [
+                          "City Officials",
+                          "Hospital Administration",
+                          "Affected Business Districts"
+                        ]
+                      },
+                      "visual_data": {
+                        "timeline_chart": {
+                          "type": "gantt",
+                          "phases": [
+                            {"name": "Isolation & Assessment", "start": "00:35", "end": "00:58", "status": "complete"},
+                            {"name": "Planning & Mobilization", "start": "00:58", "end": "02:30", "status": "in_progress"},
+                            {"name": "Removal", "start": "02:30", "end": "06:00", "status": "scheduled"},
+                            {"name": "Installation", "start": "06:00", "end": "10:00", "status": "scheduled"},
+                            {"name": "Testing", "start": "10:00", "end": "12:00", "status": "scheduled"}
+                          ]
+                        },
+                        "impact_gauge": {
+                          "type": "gauge",
+                          "metric": "customers_affected",
+                          "value": 8547,
+                          "max": 50000,
+                          "zones": [
+                            {"range": [0, 1000], "label": "Minor", "color": "green"},
+                            {"range": [1000, 5000], "label": "Moderate", "color": "yellow"},
+                            {"range": [5000, 50000], "label": "Major", "color": "red"}
+                          ]
+                        },
+                        "progress_chart": {
+                          "type": "progress_bar",
+                          "overall_completion": 40,
+                          "phases": [
+                            {"phase": 1, "completion": 100},
+                            {"phase": 2, "completion": 40},
+                            {"phase": 3, "completion": 0},
+                            {"phase": 4, "completion": 0},
+                            {"phase": 5, "completion": 0}
+                          ]
+                        }
+                      },
+                      "recommended_actions": [
+                        "✓ APPROVE: 3-phase restoration plan",
+                        "✓ AUTHORIZE: Regulatory notifications submission",
+                        "⚠ MONITOR: Hospital backup power duration",
+                        "⚠ MONITOR: Weather conditions for outdoor work",
+                        "→ REVIEW: Next update at 1:40 AM"
+                      ],
+                      "executive_notes": {
+                        "situation_assessment": "UNDER CONTROL - Response proceeding as planned",
+                        "confidence_level": "HIGH (94%)",
+                        "escalation_needed": false,
+                        "intervention_required": false,
+                        "bottom_line": "Critical transformer failure being managed effectively. All resources confirmed. On track for 12:00 PM restoration. Immediate approval of restoration plan recommended to maintain schedule."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid incident ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Incident not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "Incident does not exist",
+                    "value": {
+                      "error": "NotFoundError",
+                      "message": "Incident not found: INC-2025-10-29-9999",
+                      "details": "The specified incident ID does not exist in the system",
+                      "timestamp": "2025-10-29T01:16:20Z",
+                      "request_id": "req_404_dash_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/system-overview": {
+      "get": {
+        "summary": "Generate system-wide executive overview",
+        "description": "Generates comprehensive executive overview of all active incidents, system status, resource utilization, and operational metrics. Provides enterprise-level situational awareness across entire AEGIS-9 system.",
+        "operationId": "generate_system_overview",
+        "tags": ["Dashboard Generation"],
+        "parameters": [
+          {
+            "name": "time_range_hours",
+            "in": "query",
+            "description": "Time range for metrics (hours)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 168,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "System overview generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExecutiveDashboardResponse": {
+        "type": "object",
+        "required": ["dashboard_id", "incident_id", "generated_at", "header", "situation_summary", "key_metrics"],
+        "properties": {
+          "dashboard_id": {
+            "type": "string",
+            "description": "Unique dashboard identifier",
+            "example": "DASH-2025-10-29-0047"
+          },
+          "incident_id": {
+            "type": "string",
+            "example": "INC-2025-10-29-0047"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-10-29T01:16:15.234Z"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Dashboard data validity expiration"
+          },
+          "refresh_interval_seconds": {
+            "type": "integer",
+            "description": "Recommended refresh interval",
+            "example": 300
+          },
+          "header": {
+            "type": "object",
+            "properties": {
+              "incident_title": {"type": "string"},
+              "incident_number": {"type": "string"},
+              "incident_status": {"type": "string"},
+              "priority_level": {"type": "string"},
+              "elapsed_time": {"type": "string"},
+              "incident_commander": {"type": "string"},
+              "current_phase": {"type": "string"}
+            }
+          },
+          "situation_summary": {
+            "type": "object",
+            "properties": {
+              "at_a_glance": {
+                "type": "string",
+                "description": "Brief situation overview (2-3 sentences)"
+              },
+              "criticality_indicators": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "string"},
+                    "indicator": {"type": "string", "enum": ["green", "yellow", "red", "blue"]},
+                    "description": {"type": "string"}
+                  }
+                }
+              },
+              "key_facts": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "5-7 critical facts"
+              }
+            }
+          },
+          "key_metrics": {
+            "type": "object",
+            "properties": {
+              "impact_metrics": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "value": {},
+                    "unit": {"type": "string"},
+                    "severity": {"type": "string"},
+                    "trend": {"type": "string"},
+                    "context": {"type": "string"}
+                  }
+                }
+              },
+              "response_metrics": {
+                "type": "object",
+                "additionalProperties": {"type": "object"}
+              },
+              "operational_metrics": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            }
+          },
+          "response_status": {
+            "type": "object",
+            "properties": {
+              "overall_status": {"type": "string"},
+              "status_indicator": {"type": "string"},
+              "completion_percent": {"type": "integer"},
+              "phases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "phase": {"type": "string"},
+                    "status": {"type": "string"},
+                    "indicator": {"type": "string"}
+                  }
+                }
+              },
+              "next_milestone": {"type": "object"},
+              "critical_path_items": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "resource_deployment": {
+            "type": "object",
+            "properties": {
+              "summary": {"type": "string"},
+              "crews": {"type": "object"},
+              "equipment": {"type": "object"},
+              "materials": {"type": "object"},
+              "constraints": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "utilization": {"type": "object"}
+            }
+          },
+          "financial_summary": {
+            "type": "object",
+            "properties": {
+              "total_response_cost_usd": {"type": "number"},
+              "cost_breakdown": {"type": "object"},
+              "estimated_economic_impact_usd": {"type": "number"},
+              "cost_per_customer_affected": {"type": "number"},
+              "cost_status": {"type": "string"},
+              "budget_available": {"type": "boolean"},
+              "approval_required": {"type": "boolean"}
+            }
+          },
+          "risk_assessment": {
+            "type": "object",
+            "properties": {
+              "overall_risk": {"type": "string"},
+              "risk_indicator": {"type": "string"},
+              "active_risks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "risk": {"type": "string"},
+                    "probability": {"type": "string"},
+                    "impact": {"type": "string"},
+                    "status": {"type": "string"},
+                    "mitigation": {"type": "string"}
+                  }
+                }
+              },
+              "escalation_potential": {"type": "string"},
+              "contingency_readiness": {"type": "string"}
+            }
+          },
+          "decisions_required": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "decision": {"type": "string"},
+                "urgency": {"type": "string"},
+                "decision_maker": {"type": "string"},
+                "deadline": {"type": "string", "format": "date-time"},
+                "options": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "recommendation": {"type": "string"},
+                "financial_impact": {"type": "string"},
+                "status": {"type": "string"}
+              }
+            }
+          },
+          "compliance_status": {
+            "type": "object",
+            "properties": {
+              "overall_status": {"type": "string"},
+              "sops_referenced": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "regulatory_notifications": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "compliance_risk": {"type": "string"}
+            }
+          },
+          "stakeholder_communications": {
+            "type": "object",
+            "properties": {
+              "last_update_sent": {"type": "string", "format": "date-time"},
+              "next_update_due": {"type": "string", "format": "date-time"},
+              "communication_status": {"type": "string"},
+              "key_messages": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "stakeholders_notified": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "visual_data": {
+            "type": "object",
+            "description": "Data for visual charts and graphs",
+            "additionalProperties": {"type": "object"}
+          },
+          "recommended_actions": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Prioritized action items for decision-maker"
+          },
+          "executive_notes": {
+            "type": "object",
+            "properties": {
+              "situation_assessment": {"type": "string"},
+              "confidence_level": {"type": "string"},
+              "escalation_needed": {"type": "boolean"},
+              "intervention_required": {"type": "boolean"},
+              "bottom_line": {
+                "type": "string",
+                "description": "One-sentence bottom line summary"
+              }
+            }
+          }
+        }
+      },
+      "SystemOverviewResponse": {
+        "type": "object",
+        "required": ["overview_id", "generated_at", "system_status", "active_incidents"],
+        "properties": {
+          "overview_id": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "time_range_hours": {"type": "integer"},
+          "system_status": {
+            "type": "object",
+            "properties": {
+              "overall_status": {"type": "string"},
+              "status_indicator": {"type": "string"},
+              "active_incidents": {"type": "integer"},
+              "critical_incidents": {"type": "integer"},
+              "agents_online": {"type": "integer"},
+              "system_capacity_used_percent": {"type": "integer"}
+            }
+          },
+          "active_incidents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "incident_id": {"type": "string"},
+                "title": {"type": "string"},
+                "priority": {"type": "string"},
+                "status": {"type": "string"},
+                "customers_affected": {"type": "integer"},
+                "elapsed_time_hours": {"type": "number"},
+                "completion_percent": {"type": "integer"}
+              }
+            }
+          },
+          "aggregate_metrics": {
+            "type": "object",
+            "properties": {
+              "total_customers_affected": {"type": "integer"},
+              "total_response_cost_usd": {"type": "number"},
+              "incidents_resolved_24h": {"type": "integer"},
+              "average_resolution_time_hours": {"type": "number"},
+              "sla_compliance_rate": {"type": "number", "format": "float"}
+            }
+          },
+          "resource_overview": {
+            "type": "object",
+            "properties": {
+              "crews_deployed": {"type": "integer"},
+              "crews_available": {"type": "integer"},
+              "equipment_utilization_percent": {"type": "integer"},
+              "material_constraints": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "system_health": {
+            "type": "object",
+            "properties": {
+              "agents_healthy": {"type": "integer"},
+              "agents_degraded": {"type": "integer"},
+              "agents_offline": {"type": "integer"},
+              "average_response_time_seconds": {"type": "number"},
+              "error_rate_24h": {"type": "number", "format": "float"}
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Dashboard Generation",
+      "description": "Generate executive dashboards and system overviews"
+    }
+  ]
+}

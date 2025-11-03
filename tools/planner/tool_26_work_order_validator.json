@@ -1,0 +1,774 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Work Order Validator",
+    "description": "Validates work order completeness, correctness, and executability before crew dispatch. Performs comprehensive checks for missing fields, logical errors, conflicting steps, resource availability, safety requirements, and procedural compliance. Validates task sequences, dependency consistency, resource assignments, cost estimates, and SOP adherence. Returns detailed validation report with PASS/FAIL status, issue categorization, severity assessment, and remediation guidance. Used by AEGIS-9 Planner agent for quality assurance.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/workorder/validate": {
+      "post": {
+        "summary": "Validate work order completeness and correctness",
+        "description": "Performs comprehensive validation of draft work order. Checks for mandatory field completeness, data consistency, logical errors, task sequence validity, resource assignment correctness, safety compliance, and procedural adherence. Returns detailed validation report with issues categorized by severity.",
+        "operationId": "validate_work_order",
+        "tags": ["Work Order Validation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidationRequest"
+              },
+              "examples": {
+                "transformer_replacement_validation": {
+                  "summary": "Validate transformer replacement work order",
+                  "value": {
+                    "validation_id": "VAL-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "work_order": {
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "title": "Emergency Replacement - 500 kVA Transformer - Downtown Substation Alpha",
+                      "work_order_type": "emergency_equipment_replacement",
+                      "priority": "critical",
+                      "status": "draft",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "created_at": "2025-10-29T10:55:15Z",
+                      "created_by": "planner_003",
+                      "location": {
+                        "site_id": "SUB-ALPHA-DT-01",
+                        "site_name": "Downtown Substation Alpha",
+                        "address": "1234 Main Street, Downtown"
+                      },
+                      "estimated_duration_hours": 10,
+                      "estimated_cost_usd": 104000,
+                      "sop_references": ["SOP-TR-001", "SOP-EL-045", "SOP-ENV-012"],
+                      "task_sequence": [
+                        {
+                          "task_id": "TSK-001",
+                          "task_name": "Establish safety perimeter",
+                          "sequence_number": 1,
+                          "estimated_duration_minutes": 10,
+                          "crew_size": 2,
+                          "dependencies": []
+                        },
+                        {
+                          "task_id": "TSK-002",
+                          "task_name": "Verify isolation",
+                          "sequence_number": 2,
+                          "estimated_duration_minutes": 15,
+                          "crew_size": 2,
+                          "dependencies": ["TSK-001"],
+                          "safety_critical": true
+                        },
+                        {
+                          "task_id": "TSK-003",
+                          "task_name": "Drain oil",
+                          "sequence_number": 3,
+                          "estimated_duration_minutes": 60,
+                          "crew_size": 2,
+                          "dependencies": ["TSK-002"],
+                          "equipment_needed": ["oil_pump"]
+                        },
+                        {
+                          "task_id": "TSK-004",
+                          "task_name": "Remove transformer",
+                          "sequence_number": 4,
+                          "estimated_duration_minutes": 45,
+                          "crew_size": 4,
+                          "dependencies": ["TSK-003"],
+                          "equipment_needed": ["crane_30ton"],
+                          "safety_critical": true
+                        },
+                        {
+                          "task_id": "TSK-005",
+                          "task_name": "Install replacement",
+                          "sequence_number": 5,
+                          "estimated_duration_minutes": 60,
+                          "crew_size": 4,
+                          "dependencies": ["TSK-004"],
+                          "equipment_needed": ["crane_30ton"]
+                        },
+                        {
+                          "task_id": "TSK-006",
+                          "task_name": "Testing",
+                          "sequence_number": 6,
+                          "estimated_duration_minutes": 30,
+                          "crew_size": 2,
+                          "dependencies": ["TSK-005"],
+                          "equipment_needed": ["megohmmeter"]
+                        }
+                      ],
+                      "resource_requirements": {
+                        "crew": [
+                          {
+                            "role": "HV Electrician",
+                            "quantity": 2,
+                            "qualifications": ["hv_certification"]
+                          },
+                          {
+                            "role": "Crane Operator",
+                            "quantity": 1,
+                            "qualifications": ["crane_operator"]
+                          }
+                        ],
+                        "equipment": [
+                          {
+                            "equipment_type": "Heavy Crane",
+                            "specification": "30-ton capacity",
+                            "quantity": 1
+                          },
+                          {
+                            "equipment_type": "Megohmmeter",
+                            "quantity": 1
+                          }
+                        ],
+                        "materials": [
+                          {
+                            "material_type": "Replacement Transformer",
+                            "specification": "500 kVA",
+                            "quantity": 1
+                          },
+                          {
+                            "material_type": "Transformer Oil",
+                            "quantity": 220,
+                            "unit": "gallons"
+                          }
+                        ]
+                      },
+                      "safety_plan": {
+                        "hazards": ["high_voltage", "heavy_equipment", "oil_spill"],
+                        "ppe_required": ["arc_flash_suit", "hard_hat", "safety_boots"]
+                      }
+                    },
+                    "validation_options": {
+                      "check_completeness": true,
+                      "check_consistency": true,
+                      "check_safety_compliance": true,
+                      "check_resource_availability": true,
+                      "check_sop_adherence": true,
+                      "strict_mode": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponse"
+                },
+                "examples": {
+                  "validation_pass": {
+                    "summary": "Work order passes validation",
+                    "value": {
+                      "validation_id": "VAL-2025-10-29-0047",
+                      "validated_at": "2025-10-29T11:27:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "validation_result": "PASS",
+                      "overall_status": "ready_for_scheduling",
+                      "validation_score": 98,
+                      "can_proceed": true,
+                      "validation_summary": {
+                        "total_checks_performed": 47,
+                        "checks_passed": 45,
+                        "critical_issues": 0,
+                        "major_issues": 0,
+                        "minor_issues": 2,
+                        "warnings": 3,
+                        "recommendations": 5
+                      },
+                      "validation_categories": {
+                        "completeness": {
+                          "status": "PASS",
+                          "checks_performed": 12,
+                          "checks_passed": 12,
+                          "issues": []
+                        },
+                        "consistency": {
+                          "status": "PASS",
+                          "checks_performed": 8,
+                          "checks_passed": 8,
+                          "issues": []
+                        },
+                        "task_sequencing": {
+                          "status": "PASS",
+                          "checks_performed": 6,
+                          "checks_passed": 6,
+                          "issues": []
+                        },
+                        "resource_validation": {
+                          "status": "PASS_WITH_WARNINGS",
+                          "checks_performed": 9,
+                          "checks_passed": 7,
+                          "issues": [
+                            {
+                              "issue_id": "WARN-001",
+                              "severity": "warning",
+                              "category": "resource_validation",
+                              "issue_type": "incomplete_specification",
+                              "field": "resource_requirements.crew[2]",
+                              "message": "Crew member qualification specification incomplete",
+                              "details": "Crane Operator role specified but detailed certifications not listed. Recommend adding: NCCCO certification, signal person qualified.",
+                              "impact": "low",
+                              "remediation": "Add detailed certification requirements: NCCCO Mobile Crane Operator, Signal Person Qualified",
+                              "auto_fixable": false
+                            },
+                            {
+                              "issue_id": "WARN-002",
+                              "severity": "warning",
+                              "category": "resource_validation",
+                              "issue_type": "missing_backup",
+                              "field": "resource_requirements.equipment",
+                              "message": "No backup crane specified",
+                              "details": "Single crane specified without backup. If crane fails or delayed, work order cannot proceed.",
+                              "impact": "low",
+                              "remediation": "Identify backup crane vendor for emergency substitution",
+                              "recommendation": "Best practice: Have standby equipment for critical resources"
+                            }
+                          ]
+                        },
+                        "safety_compliance": {
+                          "status": "PASS_WITH_RECOMMENDATIONS",
+                          "checks_performed": 7,
+                          "checks_passed": 6,
+                          "issues": [
+                            {
+                              "issue_id": "REC-001",
+                              "severity": "recommendation",
+                              "category": "safety_compliance",
+                              "issue_type": "best_practice",
+                              "field": "safety_plan.emergency_contacts",
+                              "message": "Emergency contact list not included",
+                              "details": "Work order does not include emergency contact information (site safety officer, operations manager, emergency services).",
+                              "impact": "low",
+                              "remediation": "Add emergency contacts section with: Site Safety Officer, Operations Manager, Local Emergency Services",
+                              "recommendation": "Standard practice for critical work"
+                            }
+                          ]
+                        },
+                        "procedural_compliance": {
+                          "status": "PASS",
+                          "checks_performed": 5,
+                          "checks_passed": 5,
+                          "issues": []
+                        }
+                      },
+                      "detailed_findings": {
+                        "completeness_checks": {
+                          "mandatory_fields_present": true,
+                          "missing_fields": [],
+                          "optional_fields_missing": [
+                            "work_order.contractor_information",
+                            "work_order.permit_requirements"
+                          ],
+                          "completion_percentage": 95
+                        },
+                        "consistency_checks": {
+                          "task_duration_sum": 220,
+                          "estimated_duration_minutes": 600,
+                          "duration_discrepancy": false,
+                          "discrepancy_explanation": "380-minute difference accounted for by parallel task execution and setup/breakdown time",
+                          "crew_size_consistency": true,
+                          "equipment_references_consistent": true,
+                          "cost_estimate_alignment": true
+                        },
+                        "task_sequencing_checks": {
+                          "dependencies_valid": true,
+                          "circular_dependencies": false,
+                          "unreachable_tasks": false,
+                          "sequence_numbers_consistent": true,
+                          "critical_path_identified": true,
+                          "sequence_logic": "valid"
+                        },
+                        "resource_validation_checks": {
+                          "crew_roles_defined": true,
+                          "qualifications_specified": "partial",
+                          "equipment_specifications_complete": true,
+                          "material_quantities_specified": true,
+                          "resource_availability_checked": false,
+                          "resource_conflicts_detected": false
+                        },
+                        "safety_compliance_checks": {
+                          "safety_plan_present": true,
+                          "hazards_identified": true,
+                          "ppe_requirements_specified": true,
+                          "safety_critical_tasks_flagged": true,
+                          "lockout_tagout_addressed": "implied",
+                          "emergency_procedures_specified": false,
+                          "safety_briefing_required": true
+                        },
+                        "procedural_compliance_checks": {
+                          "sop_references_present": true,
+                          "sop_references_valid": true,
+                          "sop_coverage_complete": true,
+                          "regulatory_requirements_addressed": true,
+                          "documentation_requirements_specified": "partial"
+                        }
+                      },
+                      "minor_issues": [
+                        {
+                          "issue_id": "MINOR-001",
+                          "severity": "minor",
+                          "category": "completeness",
+                          "field": "task_sequence[2].equipment_needed",
+                          "message": "Oil storage drums not specified in equipment list",
+                          "details": "Task TSK-003 'Drain oil' requires oil pump but disposal drums not listed. May cause confusion during resource staging.",
+                          "impact": "low",
+                          "remediation": "Add 'disposal_drums: 4' to equipment_needed for TSK-003",
+                          "auto_fixable": true,
+                          "suggested_fix": {
+                            "field": "task_sequence[2].equipment_needed",
+                            "add_value": "disposal_drums"
+                          }
+                        },
+                        {
+                          "issue_id": "MINOR-002",
+                          "severity": "minor",
+                          "category": "consistency",
+                          "field": "resource_requirements.crew",
+                          "message": "Crew count in resource requirements (3) lower than peak task requirement (4)",
+                          "details": "Resource requirements list 3 crew members but TSK-004 and TSK-005 require 4. Missing 1 laborer/helper role.",
+                          "impact": "low",
+                          "remediation": "Add 'General Laborer' role (quantity: 1) to crew resource requirements",
+                          "auto_fixable": true,
+                          "suggested_fix": {
+                            "field": "resource_requirements.crew",
+                            "add_item": {
+                              "role": "General Laborer",
+                              "quantity": 1,
+                              "qualifications": []
+                            }
+                          }
+                        }
+                      ],
+                      "warnings": [
+                        {
+                          "warning_id": "WARN-001",
+                          "message": "Crane Operator qualification specification incomplete",
+                          "details": "See resource_validation section above"
+                        },
+                        {
+                          "warning_id": "WARN-002",
+                          "message": "No backup crane specified",
+                          "details": "See resource_validation section above"
+                        },
+                        {
+                          "warning_id": "WARN-003",
+                          "severity": "warning",
+                          "category": "procedural",
+                          "message": "Weather contingency plan not specified",
+                          "details": "Work order does not specify weather thresholds or contingency procedures. Crane operations weather-sensitive.",
+                          "remediation": "Add weather policy: No crane operations if winds >20 mph or precipitation present"
+                        }
+                      ],
+                      "recommendations": [
+                        {
+                          "recommendation_id": "REC-001",
+                          "message": "Add emergency contact list",
+                          "details": "See safety_compliance section above"
+                        },
+                        {
+                          "recommendation_id": "REC-002",
+                          "category": "documentation",
+                          "message": "Specify photo documentation requirements",
+                          "rationale": "Equipment replacement best practice: Before/during/after photos for documentation and audit trail"
+                        },
+                        {
+                          "recommendation_id": "REC-003",
+                          "category": "quality",
+                          "message": "Add inspection hold points",
+                          "rationale": "Best practice: Specify inspection/approval points (e.g., after mounting, before energization)"
+                        },
+                        {
+                          "recommendation_id": "REC-004",
+                          "category": "communication",
+                          "message": "Include customer notification timeline",
+                          "rationale": "Critical facilities affected - specify notification frequency during work"
+                        },
+                        {
+                          "recommendation_id": "REC-005",
+                          "category": "resource",
+                          "message": "Consider pre-positioning equipment",
+                          "rationale": "Critical priority work - staging equipment night before can reduce mobilization time"
+                        }
+                      ],
+                      "auto_fix_suggestions": {
+                        "auto_fixable_issues": 2,
+                        "fixes_available": [
+                          {
+                            "fix_id": "FIX-001",
+                            "issue_id": "MINOR-001",
+                            "description": "Add disposal drums to equipment list",
+                            "json_patch": [
+                              {
+                                "op": "add",
+                                "path": "/work_order/task_sequence/2/equipment_needed/-",
+                                "value": "disposal_drums"
+                              }
+                            ]
+                          },
+                          {
+                            "fix_id": "FIX-002",
+                            "issue_id": "MINOR-002",
+                            "description": "Add General Laborer to crew requirements",
+                            "json_patch": [
+                              {
+                                "op": "add",
+                                "path": "/work_order/resource_requirements/crew/-",
+                                "value": {
+                                  "role": "General Laborer",
+                                  "quantity": 1,
+                                  "qualifications": []
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        "apply_auto_fixes": false
+                      },
+                      "validation_decision": {
+                        "recommendation": "APPROVE_WITH_MINOR_CORRECTIONS",
+                        "confidence": 0.96,
+                        "rationale": "Work order is substantially complete and correct. Minor issues identified are easily correctable and do not block execution. Warnings and recommendations are for improvement, not requirements.",
+                        "next_steps": [
+                          "Review and apply suggested fixes for 2 minor issues",
+                          "Consider implementing recommendations for quality improvement",
+                          "Submit to Scheduler agent for resource assignment",
+                          "Notify Governor agent for final compliance check"
+                        ],
+                        "approval_authority": "planner_agent",
+                        "requires_human_review": false
+                      },
+                      "validation_metadata": {
+                        "validation_duration_ms": 287,
+                        "validation_engine_version": "WO-VAL-v2.4",
+                        "rule_set_version": "2025-Q4",
+                        "validation_depth": "comprehensive",
+                        "false_positive_probability": 0.02
+                      }
+                    }
+                  },
+                  "validation_fail": {
+                    "summary": "Work order fails validation with critical issues",
+                    "value": {
+                      "validation_id": "VAL-2025-10-29-0048",
+                      "validated_at": "2025-10-29T11:27:20Z",
+                      "work_order_id": "WO-2025-10-29-0048",
+                      "validation_result": "FAIL",
+                      "overall_status": "blocked_critical_issues",
+                      "validation_score": 42,
+                      "can_proceed": false,
+                      "validation_summary": {
+                        "total_checks_performed": 47,
+                        "checks_passed": 28,
+                        "critical_issues": 3,
+                        "major_issues": 5,
+                        "minor_issues": 8,
+                        "warnings": 7
+                      },
+                      "critical_issues": [
+                        {
+                          "issue_id": "CRIT-001",
+                          "severity": "critical",
+                          "category": "safety_compliance",
+                          "field": "safety_plan",
+                          "message": "Safety plan missing or incomplete",
+                          "details": "Work order involves high-voltage work and heavy equipment but safety plan is not present or does not address key hazards.",
+                          "impact": "critical",
+                          "blocking": true,
+                          "remediation": "Add comprehensive safety plan including: hazard identification, PPE requirements, emergency procedures, safety briefing requirements",
+                          "compliance_violation": "OSHA 29 CFR 1910.269 - Electric Power Generation, Transmission, and Distribution"
+                        },
+                        {
+                          "issue_id": "CRIT-002",
+                          "severity": "critical",
+                          "category": "task_sequencing",
+                          "field": "task_sequence",
+                          "message": "Circular dependency detected",
+                          "details": "Tasks TSK-005 depends on TSK-006 which depends on TSK-005. Circular dependency makes work order unexecutable.",
+                          "impact": "critical",
+                          "blocking": true,
+                          "remediation": "Review and correct task dependencies to eliminate circular reference"
+                        },
+                        {
+                          "issue_id": "CRIT-003",
+                          "severity": "critical",
+                          "category": "resource_validation",
+                          "field": "resource_requirements.materials",
+                          "message": "Critical material missing - replacement equipment not specified",
+                          "details": "Work order is for equipment replacement but replacement equipment not listed in materials. Cannot execute work without replacement.",
+                          "impact": "critical",
+                          "blocking": true,
+                          "remediation": "Add replacement transformer to materials list with full specifications"
+                        }
+                      ],
+                      "major_issues": [
+                        {
+                          "issue_id": "MAJOR-001",
+                          "severity": "major",
+                          "category": "completeness",
+                          "field": "sop_references",
+                          "message": "SOP references missing",
+                          "details": "No SOP references provided. Work order must reference applicable standard operating procedures.",
+                          "impact": "high",
+                          "remediation": "Add SOP references for transformer replacement procedures"
+                        },
+                        {
+                          "issue_id": "MAJOR-002",
+                          "severity": "major",
+                          "category": "resource_validation",
+                          "field": "resource_requirements.crew",
+                          "message": "Required qualifications not specified",
+                          "details": "High-voltage work requires certified personnel but crew qualifications not specified.",
+                          "impact": "high",
+                          "remediation": "Specify HV certification requirement for electrical crew members"
+                        }
+                      ],
+                      "validation_decision": {
+                        "recommendation": "REJECT_FOR_REVISION",
+                        "confidence": 1.0,
+                        "rationale": "Work order has 3 critical issues that block execution. Must be corrected before proceeding. Cannot dispatch crew with current work order.",
+                        "next_steps": [
+                          "Correct 3 critical issues (blocking)",
+                          "Address 5 major issues (strongly recommended)",
+                          "Resubmit for validation after corrections",
+                          "Do NOT send to Scheduler until validation passes"
+                        ],
+                        "approval_authority": null,
+                        "requires_human_review": true,
+                        "block_dispatch": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid work order data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "malformed_work_order": {
+                    "summary": "Malformed work order structure",
+                    "value": {
+                      "error": "InvalidRequestError",
+                      "message": "Invalid work order format",
+                      "details": "Work order structure does not conform to expected schema. Missing required top-level fields: work_order_id, title, work_order_type.",
+                      "timestamp": "2025-10-29T11:27:25Z",
+                      "request_id": "req_err_val_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ValidationRequest": {
+        "type": "object",
+        "required": ["validation_id", "work_order_id", "work_order"],
+        "properties": {
+          "validation_id": {
+            "type": "string",
+            "example": "VAL-2025-10-29-0047"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-2025-10-29-0047"
+          },
+          "work_order": {
+            "type": "object",
+            "description": "Complete work order to validate",
+            "required": ["work_order_id", "title", "work_order_type"],
+            "properties": {
+              "work_order_id": {"type": "string"},
+              "title": {"type": "string"},
+              "work_order_type": {"type": "string"},
+              "priority": {"type": "string"},
+              "status": {"type": "string"},
+              "incident_id": {"type": "string"},
+              "location": {"type": "object"},
+              "estimated_duration_hours": {"type": "number"},
+              "estimated_cost_usd": {"type": "number"},
+              "sop_references": {"type": "array", "items": {"type": "string"}},
+              "task_sequence": {"type": "array", "items": {"type": "object"}},
+              "resource_requirements": {"type": "object"},
+              "safety_plan": {"type": "object"}
+            }
+          },
+          "validation_options": {
+            "type": "object",
+            "properties": {
+              "check_completeness": {"type": "boolean", "default": true},
+              "check_consistency": {"type": "boolean", "default": true},
+              "check_safety_compliance": {"type": "boolean", "default": true},
+              "check_resource_availability": {"type": "boolean", "default": true},
+              "check_sop_adherence": {"type": "boolean", "default": true},
+              "strict_mode": {"type": "boolean", "default": false}
+            }
+          }
+        }
+      },
+      "ValidationResponse": {
+        "type": "object",
+        "required": ["validation_id", "validated_at", "validation_result", "can_proceed"],
+        "properties": {
+          "validation_id": {"type": "string"},
+          "validated_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "validation_result": {
+            "type": "string",
+            "enum": ["PASS", "PASS_WITH_WARNINGS", "PASS_WITH_RECOMMENDATIONS", "FAIL"],
+            "description": "PASS: No issues. PASS_WITH_WARNINGS: Minor issues but can proceed. FAIL: Critical/major issues block execution."
+          },
+          "overall_status": {"type": "string"},
+          "validation_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Overall validation score (0-100)"
+          },
+          "can_proceed": {
+            "type": "boolean",
+            "description": "Whether work order can proceed to scheduling"
+          },
+          "validation_summary": {
+            "type": "object",
+            "properties": {
+              "total_checks_performed": {"type": "integer"},
+              "checks_passed": {"type": "integer"},
+              "critical_issues": {"type": "integer"},
+              "major_issues": {"type": "integer"},
+              "minor_issues": {"type": "integer"},
+              "warnings": {"type": "integer"}
+            }
+          },
+          "validation_categories": {
+            "type": "object",
+            "description": "Validation results by category",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "status": {"type": "string"},
+                "checks_performed": {"type": "integer"},
+                "checks_passed": {"type": "integer"},
+                "issues": {"type": "array", "items": {"type": "object"}}
+              }
+            }
+          },
+          "detailed_findings": {"type": "object"},
+          "critical_issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue_id": {"type": "string"},
+                "severity": {"type": "string"},
+                "category": {"type": "string"},
+                "field": {"type": "string"},
+                "message": {"type": "string"},
+                "details": {"type": "string"},
+                "impact": {"type": "string"},
+                "blocking": {"type": "boolean"},
+                "remediation": {"type": "string"}
+              }
+            }
+          },
+          "major_issues": {"type": "array", "items": {"type": "object"}},
+          "minor_issues": {"type": "array", "items": {"type": "object"}},
+          "warnings": {"type": "array", "items": {"type": "object"}},
+          "recommendations": {"type": "array", "items": {"type": "object"}},
+          "auto_fix_suggestions": {"type": "object"},
+          "validation_decision": {
+            "type": "object",
+            "properties": {
+              "recommendation": {"type": "string"},
+              "confidence": {"type": "number", "format": "float"},
+              "rationale": {"type": "string"},
+              "next_steps": {"type": "array", "items": {"type": "string"}},
+              "requires_human_review": {"type": "boolean"}
+            }
+          },
+          "validation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Work Order Validation",
+      "description": "Validate work order completeness and correctness"
+    }
+  ]
+}

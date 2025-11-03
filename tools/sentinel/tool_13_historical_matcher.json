@@ -1,0 +1,954 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Historical Incident Matcher",
+    "description": "Searches historical incident database to find similar past incidents based on pattern matching, equipment type, failure modes, conditions, and context. Enables learning from precedents, resolution time estimation, and best practice identification. Returns ranked list of similar incidents with outcomes, resolution strategies, timelines, costs, and lessons learned. Used by AEGIS-9 Sentinel agent for informed field assessment and decision-making.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/incident/match": {
+      "post": {
+        "summary": "Find similar historical incidents",
+        "description": "Searches historical incident database using similarity matching algorithms to find comparable past incidents. Matches on incident type, equipment, failure modes, conditions, location characteristics, and context. Returns ranked list of similar incidents with similarity scores, outcomes, resolution details, and actionable insights.",
+        "operationId": "match_incidents",
+        "tags": ["Incident Matching"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentMatchRequest"
+              },
+              "examples": {
+                "transformer_failure_match": {
+                  "summary": "Find similar transformer failure incidents",
+                  "value": {
+                    "current_incident_id": "INC-2025-10-29-0047",
+                    "search_criteria": {
+                      "incident_type": "equipment_failure",
+                      "equipment_type": "transformer",
+                      "equipment_capacity_kva": 500,
+                      "failure_mode": "winding_failure",
+                      "failure_indicators": [
+                        "high_temperature",
+                        "oil_pressure_loss",
+                        "voltage_anomaly"
+                      ],
+                      "location_type": "urban_substation",
+                      "customers_affected_range": {
+                        "min": 5000,
+                        "max": 15000
+                      },
+                      "environmental_conditions": {
+                        "weather": "clear",
+                        "temperature_celsius": 12,
+                        "season": "fall"
+                      },
+                      "equipment_age_years": 32,
+                      "criticality_level": "high"
+                    },
+                    "match_parameters": {
+                      "max_results": 10,
+                      "min_similarity_score": 0.60,
+                      "time_range_years": 5,
+                      "include_outcomes": true,
+                      "include_resolution_details": true,
+                      "include_lessons_learned": true,
+                      "prioritize_successful_outcomes": true
+                    }
+                  }
+                },
+                "storm_damage_match": {
+                  "summary": "Find similar storm damage incidents",
+                  "value": {
+                    "current_incident_id": "INC-2025-10-29-0048",
+                    "search_criteria": {
+                      "incident_type": "storm_damage",
+                      "damage_type": "downed_powerlines",
+                      "weather_severity": "high_wind",
+                      "location_type": "residential",
+                      "customers_affected_range": {
+                        "min": 1000,
+                        "max": 5000
+                      }
+                    },
+                    "match_parameters": {
+                      "max_results": 5,
+                      "min_similarity_score": 0.65
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Similar incidents found successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentMatchResponse"
+                },
+                "examples": {
+                  "matching_incidents": {
+                    "summary": "Similar transformer failure incidents",
+                    "value": {
+                      "match_id": "MATCH-2025-10-29-0047",
+                      "current_incident_id": "INC-2025-10-29-0047",
+                      "searched_at": "2025-10-29T01:26:15.234Z",
+                      "total_incidents_searched": 3847,
+                      "matches_found": 8,
+                      "search_time_ms": 342,
+                      "similar_incidents": [
+                        {
+                          "rank": 1,
+                          "incident_id": "INC-2024-06-14-0089",
+                          "similarity_score": 0.94,
+                          "match_confidence": "very_high",
+                          "incident_summary": {
+                            "title": "Transformer Failure - Eastside Substation",
+                            "incident_type": "equipment_failure",
+                            "occurred_at": "2024-06-14T23:15:00Z",
+                            "location": "Eastside Substation (Urban)",
+                            "equipment": "500 kVA Distribution Transformer",
+                            "failure_mode": "Winding insulation failure with oil leakage",
+                            "customers_affected": 9240,
+                            "priority": "critical"
+                          },
+                          "similarity_factors": {
+                            "equipment_match": 1.0,
+                            "failure_mode_match": 0.96,
+                            "scale_match": 0.92,
+                            "location_match": 0.88,
+                            "conditions_match": 0.90,
+                            "overall_similarity": 0.94
+                          },
+                          "outcome": {
+                            "resolution_status": "resolved",
+                            "resolution_approach": "Complete transformer replacement",
+                            "total_duration_hours": 9.2,
+                            "restoration_successful": true,
+                            "complications": []
+                          },
+                          "resolution_details": {
+                            "phases": [
+                              {
+                                "phase": "Isolation and Assessment",
+                                "duration_hours": 0.5,
+                                "key_actions": ["Equipment isolation", "Safety perimeter", "Damage assessment"]
+                              },
+                              {
+                                "phase": "Removal",
+                                "duration_hours": 3.5,
+                                "key_actions": ["Oil drainage", "Disconnection", "Crane removal"],
+                                "challenges": ["Oil containment required extra time"]
+                              },
+                              {
+                                "phase": "Installation",
+                                "duration_hours": 4.0,
+                                "key_actions": ["New transformer positioning", "Connections", "Oil filling"],
+                                "challenges": []
+                              },
+                              {
+                                "phase": "Testing",
+                                "duration_hours": 1.2,
+                                "key_actions": ["Insulation testing", "Load testing", "Service restoration"],
+                                "challenges": []
+                              }
+                            ],
+                            "resources_used": {
+                              "crews": 1,
+                              "personnel": 6,
+                              "equipment": ["35-ton mobile crane", "Oil containment system"],
+                              "materials": ["500 kVA transformer", "220 gal mineral oil"]
+                            },
+                            "cost_summary": {
+                              "materials_usd": 84000,
+                              "labor_usd": 11200,
+                              "equipment_usd": 3800,
+                              "total_cost_usd": 99000
+                            }
+                          },
+                          "lessons_learned": [
+                            {
+                              "lesson": "Pre-positioning oil containment equipment saved 45 minutes",
+                              "category": "logistics",
+                              "recommendation": "Stage environmental equipment before transformer work begins"
+                            },
+                            {
+                              "lesson": "Weather window planning critical - started work during clear forecast",
+                              "category": "planning",
+                              "recommendation": "Verify 6-hour weather window before mobilization"
+                            },
+                            {
+                              "lesson": "Backup transformer availability confirmed before starting removal",
+                              "category": "resource_management",
+                              "recommendation": "Always verify replacement equipment on-site before beginning removal"
+                            }
+                          ],
+                          "key_success_factors": [
+                            "All materials pre-staged",
+                            "Experienced crew with transformer specialization",
+                            "Good weather conditions throughout",
+                            "Adequate crane capacity (35-ton)"
+                          ],
+                          "warning_indicators": [
+                            "Age-related: Transformer was 28 years old",
+                            "Maintenance gap: Last inspection 18 months prior"
+                          ],
+                          "applicability_notes": "Highly applicable - very similar failure mode, equipment capacity, and urban setting. Resolution timeline should be achievable.",
+                          "relevance_explanation": "Near-identical scenario: same equipment type, capacity, failure mode (winding failure with oil leak), similar customer impact, urban substation. Resolution approach directly applicable."
+                        },
+                        {
+                          "rank": 2,
+                          "incident_id": "INC-2023-11-22-0134",
+                          "similarity_score": 0.87,
+                          "match_confidence": "high",
+                          "incident_summary": {
+                            "title": "Transformer Failure - Central Distribution Hub",
+                            "incident_type": "equipment_failure",
+                            "occurred_at": "2023-11-22T02:40:00Z",
+                            "location": "Central Distribution Hub (Urban)",
+                            "equipment": "500 kVA Distribution Transformer",
+                            "failure_mode": "Bushing failure leading to internal arcing",
+                            "customers_affected": 7850,
+                            "priority": "critical"
+                          },
+                          "similarity_factors": {
+                            "equipment_match": 1.0,
+                            "failure_mode_match": 0.78,
+                            "scale_match": 0.91,
+                            "location_match": 0.92,
+                            "conditions_match": 0.84,
+                            "overall_similarity": 0.87
+                          },
+                          "outcome": {
+                            "resolution_status": "resolved",
+                            "resolution_approach": "Complete transformer replacement",
+                            "total_duration_hours": 11.5,
+                            "restoration_successful": true,
+                            "complications": [
+                              "Delayed crane arrival (1.5 hours)",
+                              "Additional bushing damage discovered"
+                            ]
+                          },
+                          "resolution_details": {
+                            "phases": [
+                              {
+                                "phase": "Isolation and Assessment",
+                                "duration_hours": 0.8,
+                                "challenges": ["Extended assessment due to bushing damage"]
+                              },
+                              {
+                                "phase": "Removal",
+                                "duration_hours": 4.5,
+                                "challenges": ["Crane delay", "Additional safety precautions for bushing damage"]
+                              },
+                              {
+                                "phase": "Installation",
+                                "duration_hours": 4.5,
+                                "challenges": []
+                              },
+                              {
+                                "phase": "Testing",
+                                "duration_hours": 1.7,
+                                "challenges": ["Extra testing due to bushing concerns"]
+                              }
+                            ],
+                            "cost_summary": {
+                              "total_cost_usd": 107000
+                            }
+                          },
+                          "lessons_learned": [
+                            {
+                              "lesson": "Crane availability should be confirmed 24 hours ahead with backup option",
+                              "category": "logistics",
+                              "recommendation": "Always have backup crane vendor on standby"
+                            },
+                            {
+                              "lesson": "Bushing damage can indicate additional internal damage - thorough inspection critical",
+                              "category": "assessment",
+                              "recommendation": "When bushings fail, conduct comprehensive internal inspection"
+                            }
+                          ],
+                          "key_success_factors": [
+                            "Contingency time built into schedule absorbed delays",
+                            "Thorough damage assessment prevented repeat failures"
+                          ],
+                          "warning_indicators": [
+                            "Crane logistics can add 1-2 hours if not pre-confirmed",
+                            "Bushing failures may indicate broader damage"
+                          ],
+                          "applicability_notes": "Applicable with caution - different failure mode but similar equipment and resolution. Logistics lessons highly relevant.",
+                          "relevance_explanation": "Similar equipment and scale, but different failure mode (bushing vs. winding). Logistics and resource management lessons directly transferable."
+                        },
+                        {
+                          "rank": 3,
+                          "incident_id": "INC-2024-09-08-0067",
+                          "similarity_score": 0.82,
+                          "match_confidence": "high",
+                          "incident_summary": {
+                            "title": "Transformer Failure - North Industrial Substation",
+                            "incident_type": "equipment_failure",
+                            "occurred_at": "2024-09-08T14:20:00Z",
+                            "location": "North Industrial Substation (Mixed Urban/Industrial)",
+                            "equipment": "750 kVA Distribution Transformer",
+                            "failure_mode": "Overheating and winding degradation",
+                            "customers_affected": 11200,
+                            "priority": "critical"
+                          },
+                          "similarity_factors": {
+                            "equipment_match": 0.85,
+                            "failure_mode_match": 0.88,
+                            "scale_match": 0.78,
+                            "location_match": 0.75,
+                            "conditions_match": 0.84,
+                            "overall_similarity": 0.82
+                          },
+                          "outcome": {
+                            "resolution_status": "resolved",
+                            "resolution_approach": "Complete transformer replacement",
+                            "total_duration_hours": 10.8,
+                            "restoration_successful": true,
+                            "complications": []
+                          },
+                          "resolution_details": {
+                            "phases": [
+                              {
+                                "phase": "Isolation and Assessment",
+                                "duration_hours": 0.6
+                              },
+                              {
+                                "phase": "Removal",
+                                "duration_hours": 4.2
+                              },
+                              {
+                                "phase": "Installation",
+                                "duration_hours": 4.5,
+                                "key_actions": ["750 kVA transformer installation required larger crane"]
+                              },
+                              {
+                                "phase": "Testing",
+                                "duration_hours": 1.5
+                              }
+                            ],
+                            "resources_used": {
+                              "equipment": ["50-ton mobile crane - larger capacity needed"]
+                            },
+                            "cost_summary": {
+                              "materials_usd": 118000,
+                              "total_cost_usd": 136000
+                            }
+                          },
+                          "lessons_learned": [
+                            {
+                              "lesson": "Larger transformers (750+ kVA) require heavier crane capacity",
+                              "category": "resource_planning",
+                              "recommendation": "Verify crane capacity matches transformer weight plus 25% safety margin"
+                            },
+                            {
+                              "lesson": "Industrial settings may have better crane access and staging areas",
+                              "category": "logistics",
+                              "recommendation": "Leverage industrial infrastructure when available"
+                            }
+                          ],
+                          "applicability_notes": "Partially applicable - larger transformer but similar failure pattern. Resource requirements may differ.",
+                          "relevance_explanation": "Similar failure pattern (overheating/winding) but larger equipment. Useful for understanding failure progression and resource scaling."
+                        }
+                      ],
+                      "aggregate_insights": {
+                        "typical_resolution_time": {
+                          "average_hours": 10.5,
+                          "range_hours": {
+                            "min": 9.2,
+                            "max": 11.5
+                          },
+                          "confidence": 0.89,
+                          "note": "Based on 8 similar resolved incidents"
+                        },
+                        "typical_cost": {
+                          "average_usd": 104000,
+                          "range_usd": {
+                            "min": 99000,
+                            "max": 136000
+                          },
+                          "confidence": 0.85
+                        },
+                        "success_rate": {
+                          "successful_resolutions": 8,
+                          "total_incidents": 8,
+                          "success_rate_percent": 100,
+                          "complications_rate_percent": 25
+                        },
+                        "common_challenges": [
+                          {
+                            "challenge": "Crane logistics and availability",
+                            "frequency_percent": 37.5,
+                            "average_delay_hours": 1.2
+                          },
+                          {
+                            "challenge": "Oil containment and environmental cleanup",
+                            "frequency_percent": 62.5,
+                            "average_delay_minutes": 30
+                          },
+                          {
+                            "challenge": "Extended testing due to damage severity",
+                            "frequency_percent": 25,
+                            "average_delay_minutes": 45
+                          }
+                        ],
+                        "critical_success_factors": [
+                          "Pre-staged replacement equipment (100% of successful cases)",
+                          "Experienced transformer crews (87.5% of successful cases)",
+                          "Weather window planning (75% of successful cases)",
+                          "Crane capacity verification (62.5% of cases that avoided delays)"
+                        ],
+                        "recommended_approach": "Complete transformer replacement with oil containment. Estimated 9-11 hours with 2-hour buffer. Pre-stage all materials and confirm crane availability 24 hours ahead.",
+                        "risk_mitigation": [
+                          "Verify crane availability with backup vendor",
+                          "Pre-position oil containment equipment",
+                          "Confirm replacement transformer on-site before starting removal",
+                          "Monitor weather forecast - require 6-hour clear window"
+                        ]
+                      },
+                      "pattern_analysis": {
+                        "seasonal_trends": "Fall/winter incidents: 62.5% - temperature stress patterns",
+                        "equipment_age_correlation": "Average age at failure: 29.4 years - aging infrastructure risk",
+                        "failure_mode_patterns": "Winding failures: 75% involve oil leakage",
+                        "location_factors": "Urban substations: slightly longer restoration (avg +0.8 hrs) due to logistics"
+                      },
+                      "confidence_assessment": {
+                        "match_quality": "excellent",
+                        "data_completeness": 0.94,
+                        "recommendation_confidence": 0.91,
+                        "applicability_note": "Historical patterns strongly applicable to current incident. Estimated timeline and costs should be reliable."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient search criteria",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "insufficient_criteria": {
+                    "summary": "Insufficient search criteria",
+                    "value": {
+                      "error": "InsufficientSearchCriteriaError",
+                      "message": "Insufficient search criteria provided",
+                      "details": "Minimum required: incident_type and (equipment_type OR failure_mode). Received only incident_type.",
+                      "timestamp": "2025-10-29T01:26:20Z",
+                      "request_id": "req_err_match_001",
+                      "suggestions": [
+                        "Provide equipment_type for better matching",
+                        "Include failure_mode if known",
+                        "Specify customer impact range"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No similar incidents found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "no_matches": {
+                    "summary": "No similar incidents found",
+                    "value": {
+                      "error": "NoMatchesFoundError",
+                      "message": "No similar incidents found matching criteria",
+                      "details": "Searched 3847 incidents. No matches exceeded minimum similarity score of 0.60. Try lowering similarity threshold or broadening search criteria.",
+                      "timestamp": "2025-10-29T01:26:25Z",
+                      "request_id": "req_404_match_001",
+                      "suggestions": [
+                        "Lower min_similarity_score to 0.50",
+                        "Expand time_range_years to 10",
+                        "Broaden equipment_capacity_kva range"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/incident/statistics": {
+      "get": {
+        "summary": "Get incident statistics by type",
+        "description": "Returns statistical analysis of historical incidents by type, including resolution times, success rates, cost distributions, and trend analysis. Used for baseline estimation and pattern recognition.",
+        "operationId": "get_incident_statistics",
+        "tags": ["Incident Analytics"],
+        "parameters": [
+          {
+            "name": "incident_type",
+            "in": "query",
+            "description": "Incident type filter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "equipment_failure"
+            }
+          },
+          {
+            "name": "equipment_type",
+            "in": "query",
+            "description": "Equipment type filter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "transformer"
+            }
+          },
+          {
+            "name": "time_range_years",
+            "in": "query",
+            "description": "Years of historical data",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Statistics retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentStatisticsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "IncidentMatchRequest": {
+        "type": "object",
+        "required": ["current_incident_id", "search_criteria"],
+        "properties": {
+          "current_incident_id": {
+            "type": "string",
+            "description": "Current incident identifier",
+            "example": "INC-2025-10-29-0047"
+          },
+          "search_criteria": {
+            "type": "object",
+            "description": "Criteria for matching similar incidents",
+            "properties": {
+              "incident_type": {
+                "type": "string",
+                "enum": ["equipment_failure", "storm_damage", "power_outage", "fire", "accident", "planned_maintenance"],
+                "example": "equipment_failure"
+              },
+              "equipment_type": {
+                "type": "string",
+                "example": "transformer"
+              },
+              "equipment_capacity_kva": {
+                "type": "integer",
+                "example": 500
+              },
+              "failure_mode": {
+                "type": "string",
+                "example": "winding_failure"
+              },
+              "failure_indicators": {
+                "type": "array",
+                "items": {"type": "string"},
+                "example": ["high_temperature", "oil_pressure_loss"]
+              },
+              "location_type": {
+                "type": "string",
+                "enum": ["urban_substation", "rural_substation", "industrial", "residential", "commercial"],
+                "example": "urban_substation"
+              },
+              "customers_affected_range": {
+                "type": "object",
+                "properties": {
+                  "min": {"type": "integer"},
+                  "max": {"type": "integer"}
+                }
+              },
+              "environmental_conditions": {
+                "type": "object",
+                "properties": {
+                  "weather": {"type": "string"},
+                  "temperature_celsius": {"type": "number"},
+                  "season": {"type": "string"}
+                }
+              },
+              "equipment_age_years": {
+                "type": "integer",
+                "example": 32
+              },
+              "criticality_level": {
+                "type": "string",
+                "enum": ["low", "medium", "high", "critical"],
+                "example": "high"
+              }
+            }
+          },
+          "match_parameters": {
+            "type": "object",
+            "properties": {
+              "max_results": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50,
+                "default": 10
+              },
+              "min_similarity_score": {
+                "type": "number",
+                "format": "float",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.60
+              },
+              "time_range_years": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 5
+              },
+              "include_outcomes": {
+                "type": "boolean",
+                "default": true
+              },
+              "include_resolution_details": {
+                "type": "boolean",
+                "default": true
+              },
+              "include_lessons_learned": {
+                "type": "boolean",
+                "default": true
+              },
+              "prioritize_successful_outcomes": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        }
+      },
+      "IncidentMatchResponse": {
+        "type": "object",
+        "required": ["match_id", "current_incident_id", "searched_at", "matches_found", "similar_incidents"],
+        "properties": {
+          "match_id": {"type": "string"},
+          "current_incident_id": {"type": "string"},
+          "searched_at": {"type": "string", "format": "date-time"},
+          "total_incidents_searched": {"type": "integer"},
+          "matches_found": {"type": "integer"},
+          "search_time_ms": {"type": "integer"},
+          "similar_incidents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {"type": "integer"},
+                "incident_id": {"type": "string"},
+                "similarity_score": {
+                  "type": "number",
+                  "format": "float",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "match_confidence": {
+                  "type": "string",
+                  "enum": ["very_high", "high", "moderate", "low"]
+                },
+                "incident_summary": {
+                  "type": "object",
+                  "properties": {
+                    "title": {"type": "string"},
+                    "incident_type": {"type": "string"},
+                    "occurred_at": {"type": "string", "format": "date-time"},
+                    "location": {"type": "string"},
+                    "equipment": {"type": "string"},
+                    "failure_mode": {"type": "string"},
+                    "customers_affected": {"type": "integer"},
+                    "priority": {"type": "string"}
+                  }
+                },
+                "similarity_factors": {
+                  "type": "object",
+                  "properties": {
+                    "equipment_match": {"type": "number", "format": "float"},
+                    "failure_mode_match": {"type": "number", "format": "float"},
+                    "scale_match": {"type": "number", "format": "float"},
+                    "location_match": {"type": "number", "format": "float"},
+                    "conditions_match": {"type": "number", "format": "float"},
+                    "overall_similarity": {"type": "number", "format": "float"}
+                  }
+                },
+                "outcome": {
+                  "type": "object",
+                  "properties": {
+                    "resolution_status": {"type": "string"},
+                    "resolution_approach": {"type": "string"},
+                    "total_duration_hours": {"type": "number", "format": "float"},
+                    "restoration_successful": {"type": "boolean"},
+                    "complications": {
+                      "type": "array",
+                      "items": {"type": "string"}
+                    }
+                  }
+                },
+                "resolution_details": {
+                  "type": "object",
+                  "properties": {
+                    "phases": {
+                      "type": "array",
+                      "items": {"type": "object"}
+                    },
+                    "resources_used": {"type": "object"},
+                    "cost_summary": {"type": "object"}
+                  }
+                },
+                "lessons_learned": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "lesson": {"type": "string"},
+                      "category": {"type": "string"},
+                      "recommendation": {"type": "string"}
+                    }
+                  }
+                },
+                "key_success_factors": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "warning_indicators": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "applicability_notes": {"type": "string"},
+                "relevance_explanation": {"type": "string"}
+              }
+            }
+          },
+          "aggregate_insights": {
+            "type": "object",
+            "properties": {
+              "typical_resolution_time": {
+                "type": "object",
+                "properties": {
+                  "average_hours": {"type": "number", "format": "float"},
+                  "range_hours": {"type": "object"},
+                  "confidence": {"type": "number", "format": "float"},
+                  "note": {"type": "string"}
+                }
+              },
+              "typical_cost": {"type": "object"},
+              "success_rate": {"type": "object"},
+              "common_challenges": {
+                "type": "array",
+                "items": {"type": "object"}
+              },
+              "critical_success_factors": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "recommended_approach": {"type": "string"},
+              "risk_mitigation": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          },
+          "pattern_analysis": {
+            "type": "object",
+            "properties": {
+              "seasonal_trends": {"type": "string"},
+              "equipment_age_correlation": {"type": "string"},
+              "failure_mode_patterns": {"type": "string"},
+              "location_factors": {"type": "string"}
+            }
+          },
+          "confidence_assessment": {
+            "type": "object",
+            "properties": {
+              "match_quality": {"type": "string"},
+              "data_completeness": {"type": "number", "format": "float"},
+              "recommendation_confidence": {"type": "number", "format": "float"},
+              "applicability_note": {"type": "string"}
+            }
+          }
+        }
+      },
+      "IncidentStatisticsResponse": {
+        "type": "object",
+        "required": ["statistics_id", "generated_at", "incident_count"],
+        "properties": {
+          "statistics_id": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "filters_applied": {
+            "type": "object",
+            "properties": {
+              "incident_type": {"type": "string"},
+              "equipment_type": {"type": "string"},
+              "time_range_years": {"type": "integer"}
+            }
+          },
+          "incident_count": {"type": "integer"},
+          "resolution_time_statistics": {
+            "type": "object",
+            "properties": {
+              "average_hours": {"type": "number", "format": "float"},
+              "median_hours": {"type": "number", "format": "float"},
+              "min_hours": {"type": "number", "format": "float"},
+              "max_hours": {"type": "number", "format": "float"},
+              "standard_deviation": {"type": "number", "format": "float"}
+            }
+          },
+          "cost_statistics": {
+            "type": "object",
+            "properties": {
+              "average_usd": {"type": "number"},
+              "median_usd": {"type": "number"},
+              "min_usd": {"type": "number"},
+              "max_usd": {"type": "number"}
+            }
+          },
+          "success_metrics": {
+            "type": "object",
+            "properties": {
+              "resolution_success_rate": {"type": "number", "format": "float"},
+              "first_time_fix_rate": {"type": "number", "format": "float"},
+              "complication_rate": {"type": "number", "format": "float"}
+            }
+          },
+          "trend_analysis": {
+            "type": "object",
+            "properties": {
+              "incidents_per_year": {"type": "object"},
+              "trend_direction": {"type": "string"},
+              "seasonal_patterns": {"type": "object"}
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Incident Matching",
+      "description": "Find and match similar historical incidents"
+    },
+    {
+      "name": "Incident Analytics",
+      "description": "Statistical analysis of historical incident data"
+    }
+  ]
+}

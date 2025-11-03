@@ -1,0 +1,999 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Priority Scorer",
+    "description": "Calculates comprehensive incident severity and priority scores using multi-factor analysis. Evaluates population affected, time criticality, safety risk, infrastructure impact, economic factors, and regulatory requirements. Returns numerical priority score (0-100) and categorical classification (IMMEDIATE/PRIORITY/ROUTINE) for Orchestrator agent routing and resource allocation decisions.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/priority/calculate": {
+      "post": {
+        "summary": "Calculate incident priority score",
+        "description": "Performs comprehensive multi-factor analysis to calculate incident priority score (0-100) and category classification. Analyzes population impact, time criticality, safety risk, infrastructure criticality, environmental factors, regulatory requirements, and resource availability. Returns detailed scoring breakdown with explanations.",
+        "operationId": "calculate_priority",
+        "tags": ["Priority Calculation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorityCalculationRequest"
+              },
+              "examples": {
+                "transformer_failure": {
+                  "summary": "Transformer failure - high priority",
+                  "value": {
+                    "incident_id": "INC-2025-10-29-0047",
+                    "incident_type": "equipment_failure",
+                    "incident_data": {
+                      "population_impact": {
+                        "customers_affected": 8547,
+                        "critical_facilities_affected": [
+                          {
+                            "facility_type": "hospital",
+                            "facility_name": "Memorial Hospital",
+                            "criticality": "essential",
+                            "backup_power_available": true,
+                            "backup_runtime_hours": 48
+                          },
+                          {
+                            "facility_type": "data_center",
+                            "facility_name": "City Data Center",
+                            "criticality": "high",
+                            "backup_power_available": true,
+                            "backup_runtime_hours": 24
+                          }
+                        ],
+                        "vulnerable_populations": {
+                          "elderly_care_facilities": 2,
+                          "medical_equipment_dependent": 45
+                        }
+                      },
+                      "time_factors": {
+                        "time_of_day": "night",
+                        "day_of_week": "wednesday",
+                        "season": "fall",
+                        "weather_conditions": {
+                          "current": "clear",
+                          "forecast_6h": "clear",
+                          "temperature_celsius": 12
+                        },
+                        "estimated_restoration_hours": 8
+                      },
+                      "safety_risk": {
+                        "public_safety_threat": "medium",
+                        "hazmat_involved": false,
+                        "fire_risk": "low",
+                        "explosion_risk": "none",
+                        "environmental_hazard": "minor",
+                        "oil_containment_status": "contained",
+                        "road_closure_required": false,
+                        "evacuation_required": false
+                      },
+                      "infrastructure_impact": {
+                        "equipment_type": "transformer",
+                        "equipment_criticality": "high",
+                        "cascade_risk": "medium",
+                        "redundancy_available": true,
+                        "network_segment_criticality": "critical",
+                        "alternate_feed_possible": true
+                      },
+                      "economic_factors": {
+                        "estimated_economic_impact_usd": 450000,
+                        "business_district_affected": true,
+                        "peak_demand_period": false
+                      },
+                      "regulatory_compliance": {
+                        "sla_response_time_minutes": 60,
+                        "regulatory_reporting_required": true,
+                        "mandatory_notification_entities": ["State PUC", "NERC"]
+                      }
+                    },
+                    "contextual_factors": {
+                      "current_system_load": 0.72,
+                      "available_crews": 4,
+                      "available_equipment": true,
+                      "concurrent_incidents": 2,
+                      "historical_incident_frequency": "rare"
+                    }
+                  }
+                },
+                "routine_maintenance": {
+                  "summary": "Routine maintenance alert - low priority",
+                  "value": {
+                    "incident_id": "INC-2025-10-29-0048",
+                    "incident_type": "maintenance_required",
+                    "incident_data": {
+                      "population_impact": {
+                        "customers_affected": 0,
+                        "critical_facilities_affected": []
+                      },
+                      "time_factors": {
+                        "time_of_day": "night",
+                        "estimated_restoration_hours": 0.5
+                      },
+                      "safety_risk": {
+                        "public_safety_threat": "none",
+                        "hazmat_involved": false,
+                        "fire_risk": "none"
+                      },
+                      "infrastructure_impact": {
+                        "equipment_type": "sensor",
+                        "equipment_criticality": "low",
+                        "cascade_risk": "none"
+                      }
+                    }
+                  }
+                },
+                "mass_outage": {
+                  "summary": "Mass outage - immediate priority",
+                  "value": {
+                    "incident_id": "INC-2025-10-29-0049",
+                    "incident_type": "mass_outage",
+                    "incident_data": {
+                      "population_impact": {
+                        "customers_affected": 45000,
+                        "critical_facilities_affected": [
+                          {
+                            "facility_type": "hospital",
+                            "facility_name": "Regional Medical Center",
+                            "criticality": "essential",
+                            "backup_power_available": true,
+                            "backup_runtime_hours": 4
+                          },
+                          {
+                            "facility_type": "water_treatment",
+                            "facility_name": "Municipal Water Plant",
+                            "criticality": "essential",
+                            "backup_power_available": false
+                          }
+                        ]
+                      },
+                      "time_factors": {
+                        "time_of_day": "evening",
+                        "weather_conditions": {
+                          "current": "storm",
+                          "forecast_6h": "severe_weather",
+                          "temperature_celsius": 2
+                        },
+                        "estimated_restoration_hours": 18
+                      },
+                      "safety_risk": {
+                        "public_safety_threat": "high",
+                        "road_closure_required": true,
+                        "evacuation_required": false
+                      },
+                      "infrastructure_impact": {
+                        "equipment_type": "transmission_line",
+                        "equipment_criticality": "critical",
+                        "cascade_risk": "high",
+                        "redundancy_available": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Priority score calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorityCalculationResponse"
+                },
+                "examples": {
+                  "high_priority": {
+                    "summary": "High priority transformer failure",
+                    "value": {
+                      "calculation_id": "CALC-2025-10-29-0047",
+                      "incident_id": "INC-2025-10-29-0047",
+                      "calculated_at": "2025-10-29T01:05:15.234Z",
+                      "priority_score": 87,
+                      "priority_category": "IMMEDIATE",
+                      "priority_label": "Critical - Immediate Response Required",
+                      "confidence_score": 0.94,
+                      "score_breakdown": {
+                        "population_impact_score": 35,
+                        "population_impact_weight": 0.30,
+                        "population_impact_contribution": 10.5,
+                        "population_impact_factors": {
+                          "customers_affected_score": 28,
+                          "critical_facilities_score": 40,
+                          "vulnerable_populations_score": 32
+                        },
+                        "time_criticality_score": 25,
+                        "time_criticality_weight": 0.20,
+                        "time_criticality_contribution": 5.0,
+                        "time_criticality_factors": {
+                          "time_of_day_score": 15,
+                          "weather_score": 8,
+                          "restoration_duration_score": 35
+                        },
+                        "safety_risk_score": 42,
+                        "safety_risk_weight": 0.25,
+                        "safety_risk_contribution": 10.5,
+                        "safety_risk_factors": {
+                          "public_safety_score": 30,
+                          "environmental_hazard_score": 15,
+                          "infrastructure_safety_score": 45
+                        },
+                        "infrastructure_criticality_score": 78,
+                        "infrastructure_criticality_weight": 0.15,
+                        "infrastructure_criticality_contribution": 11.7,
+                        "infrastructure_criticality_factors": {
+                          "equipment_criticality_score": 85,
+                          "cascade_risk_score": 60,
+                          "redundancy_score": 50
+                        },
+                        "economic_impact_score": 55,
+                        "economic_impact_weight": 0.07,
+                        "economic_impact_contribution": 3.85,
+                        "regulatory_compliance_score": 70,
+                        "regulatory_compliance_weight": 0.03,
+                        "regulatory_compliance_contribution": 2.1
+                      },
+                      "total_weighted_score": 43.65,
+                      "normalized_score": 87,
+                      "thresholds": {
+                        "immediate_threshold": 75,
+                        "priority_threshold": 50,
+                        "routine_threshold": 0
+                      },
+                      "category_determination": {
+                        "category": "IMMEDIATE",
+                        "rationale": "Score 87 exceeds IMMEDIATE threshold of 75. Multiple critical factors: High customer impact (8,547 affected), critical facility involvement (hospital with limited backup), significant infrastructure impact (critical transformer failure), regulatory SLA requirements.",
+                        "urgency_level": "critical",
+                        "response_time_target_minutes": 15,
+                        "escalation_required": true
+                      },
+                      "risk_factors": [
+                        {
+                          "factor": "Critical Facility Impact",
+                          "severity": "high",
+                          "description": "Memorial Hospital affected with 48h backup power. Failure could impact critical medical services.",
+                          "mitigation": "Immediate verification of backup systems. Emergency generator monitoring."
+                        },
+                        {
+                          "factor": "Vulnerable Population",
+                          "severity": "medium",
+                          "description": "45 medical equipment dependent residents affected",
+                          "mitigation": "Coordinate with health services for wellness checks"
+                        },
+                        {
+                          "factor": "Infrastructure Cascade Risk",
+                          "severity": "medium",
+                          "description": "Transformer failure could cascade to adjacent substations",
+                          "mitigation": "Isolate affected segment. Monitor adjacent infrastructure."
+                        }
+                      ],
+                      "recommended_actions": [
+                        "Dispatch emergency response team immediately (ETA: <15 minutes)",
+                        "Activate incident command structure",
+                        "Notify critical facility managers (hospital, data center)",
+                        "Verify backup power systems operational",
+                        "Establish safety perimeter",
+                        "Initiate regulatory notifications (PUC, NERC)",
+                        "Coordinate with mutual aid if specialized equipment needed",
+                        "Prepare transformer replacement logistics"
+                      ],
+                      "sla_implications": {
+                        "sla_response_time_minutes": 60,
+                        "time_remaining_minutes": 55,
+                        "sla_status": "within_target",
+                        "sla_risk": "low"
+                      },
+                      "comparison_benchmarks": {
+                        "similar_incident_avg_score": 82,
+                        "this_incident_percentile": 72,
+                        "historical_immediate_category_avg": 86
+                      },
+                      "calculation_metadata": {
+                        "algorithm_version": "2.4.1",
+                        "model_name": "AEGIS_Priority_Scorer_v2",
+                        "calculation_time_ms": 47,
+                        "factors_analyzed": 23,
+                        "data_completeness": 0.96
+                      }
+                    }
+                  },
+                  "routine_priority": {
+                    "summary": "Routine maintenance - low priority",
+                    "value": {
+                      "calculation_id": "CALC-2025-10-29-0048",
+                      "incident_id": "INC-2025-10-29-0048",
+                      "calculated_at": "2025-10-29T01:05:18Z",
+                      "priority_score": 18,
+                      "priority_category": "ROUTINE",
+                      "priority_label": "Routine - Schedule During Normal Operations",
+                      "confidence_score": 0.98,
+                      "score_breakdown": {
+                        "population_impact_score": 0,
+                        "time_criticality_score": 5,
+                        "safety_risk_score": 2,
+                        "infrastructure_criticality_score": 15,
+                        "economic_impact_score": 1,
+                        "regulatory_compliance_score": 0
+                      },
+                      "normalized_score": 18,
+                      "category_determination": {
+                        "category": "ROUTINE",
+                        "rationale": "Score 18 below PRIORITY threshold of 50. No customer impact, no safety concerns, low infrastructure criticality. Suitable for scheduled maintenance.",
+                        "urgency_level": "low",
+                        "response_time_target_minutes": 1440,
+                        "escalation_required": false
+                      },
+                      "recommended_actions": [
+                        "Schedule during next planned maintenance window",
+                        "Add to routine work order queue",
+                        "No emergency resources required"
+                      ]
+                    }
+                  },
+                  "immediate_mass_outage": {
+                    "summary": "Mass outage - immediate priority",
+                    "value": {
+                      "calculation_id": "CALC-2025-10-29-0049",
+                      "incident_id": "INC-2025-10-29-0049",
+                      "calculated_at": "2025-10-29T01:05:20Z",
+                      "priority_score": 98,
+                      "priority_category": "IMMEDIATE",
+                      "priority_label": "Critical Emergency - Maximum Priority",
+                      "confidence_score": 0.97,
+                      "score_breakdown": {
+                        "population_impact_score": 95,
+                        "time_criticality_score": 88,
+                        "safety_risk_score": 85,
+                        "infrastructure_criticality_score": 92,
+                        "economic_impact_score": 78,
+                        "regulatory_compliance_score": 85
+                      },
+                      "normalized_score": 98,
+                      "category_determination": {
+                        "category": "IMMEDIATE",
+                        "rationale": "Score 98 indicates maximum priority incident. 45,000 customers affected, essential facilities without adequate backup, severe weather conditions, high cascade risk. Requires all available resources.",
+                        "urgency_level": "critical_emergency",
+                        "response_time_target_minutes": 5,
+                        "escalation_required": true
+                      },
+                      "risk_factors": [
+                        {
+                          "factor": "Essential Facility - No Backup",
+                          "severity": "critical",
+                          "description": "Municipal Water Plant has no backup power. Service disruption imminent.",
+                          "mitigation": "Emergency generator deployment critical. Coordinate with water authority immediately."
+                        },
+                        {
+                          "factor": "Mass Population Impact",
+                          "severity": "critical",
+                          "description": "45,000 customers without power during winter storm conditions",
+                          "mitigation": "Open emergency shelters. Public safety notifications. Mutual aid activation."
+                        },
+                        {
+                          "factor": "Severe Weather",
+                          "severity": "high",
+                          "description": "Ongoing storm with severe weather forecast. Restoration complicated by conditions.",
+                          "mitigation": "Weather monitoring. Crew safety protocols. Staged response based on conditions."
+                        }
+                      ],
+                      "recommended_actions": [
+                        "IMMEDIATE: Activate Emergency Operations Center",
+                        "IMMEDIATE: Deploy all available crews",
+                        "IMMEDIATE: Request mutual aid from neighboring utilities",
+                        "IMMEDIATE: Deploy emergency generators to water plant and hospital",
+                        "IMMEDIATE: Open emergency shelters",
+                        "IMMEDIATE: Issue public safety notifications",
+                        "Activate incident command - highest level",
+                        "Coordinate with emergency management",
+                        "Stage equipment and supplies",
+                        "Monitor hospital backup systems continuously",
+                        "Prepare for extended restoration operations"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient data for calculation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_data": {
+                    "summary": "Insufficient incident data",
+                    "value": {
+                      "error": "InsufficientDataError",
+                      "message": "Insufficient data for priority calculation",
+                      "details": "Minimum required fields not provided: population_impact or safety_risk. At least one impact dimension must be specified.",
+                      "timestamp": "2025-10-29T01:05:25Z",
+                      "request_id": "req_err_priority_001",
+                      "suggestions": [
+                        "Provide customers_affected count",
+                        "Specify safety_risk assessment",
+                        "Include time_factors for better accuracy"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - invalid or missing authentication token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/priority/batch": {
+      "post": {
+        "summary": "Calculate priority scores for multiple incidents",
+        "description": "Calculates priority scores for multiple incidents in batch. Supports up to 20 incidents per request. Returns array of priority calculations with comparative analysis.",
+        "operationId": "calculate_batch_priority",
+        "tags": ["Priority Calculation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchPriorityRequest"
+              },
+              "examples": {
+                "batch_calculation": {
+                  "summary": "Batch priority calculation for 3 incidents",
+                  "value": {
+                    "incidents": [
+                      {
+                        "incident_id": "INC-2025-10-29-0047",
+                        "incident_type": "equipment_failure",
+                        "incident_data": {
+                          "population_impact": {
+                            "customers_affected": 8547
+                          }
+                        }
+                      },
+                      {
+                        "incident_id": "INC-2025-10-29-0048",
+                        "incident_type": "maintenance_required",
+                        "incident_data": {
+                          "population_impact": {
+                            "customers_affected": 0
+                          }
+                        }
+                      }
+                    ],
+                    "include_comparative_analysis": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch calculation completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchPriorityResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/priority/thresholds": {
+      "get": {
+        "summary": "Get current priority thresholds and weights",
+        "description": "Returns current priority score thresholds, factor weights, and scoring algorithm configuration. Used for understanding priority calculations and system tuning.",
+        "operationId": "get_priority_thresholds",
+        "tags": ["Priority Configuration"],
+        "responses": {
+          "200": {
+            "description": "Thresholds retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorityThresholdsResponse"
+                },
+                "examples": {
+                  "thresholds": {
+                    "summary": "Current configuration",
+                    "value": {
+                      "algorithm_version": "2.4.1",
+                      "model_name": "AEGIS_Priority_Scorer_v2",
+                      "last_updated": "2025-10-15T10:00:00Z",
+                      "thresholds": {
+                        "immediate": {
+                          "min_score": 75,
+                          "max_score": 100,
+                          "label": "IMMEDIATE",
+                          "description": "Critical incidents requiring immediate response",
+                          "target_response_time_minutes": 15,
+                          "escalation_required": true
+                        },
+                        "priority": {
+                          "min_score": 50,
+                          "max_score": 74,
+                          "label": "PRIORITY",
+                          "description": "High priority incidents requiring expedited response",
+                          "target_response_time_minutes": 120,
+                          "escalation_required": false
+                        },
+                        "routine": {
+                          "min_score": 0,
+                          "max_score": 49,
+                          "label": "ROUTINE",
+                          "description": "Routine incidents for scheduled response",
+                          "target_response_time_minutes": 1440,
+                          "escalation_required": false
+                        }
+                      },
+                      "factor_weights": {
+                        "population_impact": 0.30,
+                        "time_criticality": 0.20,
+                        "safety_risk": 0.25,
+                        "infrastructure_criticality": 0.15,
+                        "economic_impact": 0.07,
+                        "regulatory_compliance": 0.03
+                      },
+                      "scoring_ranges": {
+                        "population_impact": {
+                          "min": 0,
+                          "max": 100,
+                          "factors": ["customers_affected", "critical_facilities", "vulnerable_populations"]
+                        },
+                        "time_criticality": {
+                          "min": 0,
+                          "max": 100,
+                          "factors": ["time_of_day", "weather_conditions", "restoration_duration"]
+                        },
+                        "safety_risk": {
+                          "min": 0,
+                          "max": 100,
+                          "factors": ["public_safety_threat", "hazmat", "environmental_hazard"]
+                        },
+                        "infrastructure_criticality": {
+                          "min": 0,
+                          "max": 100,
+                          "factors": ["equipment_criticality", "cascade_risk", "redundancy"]
+                        },
+                        "economic_impact": {
+                          "min": 0,
+                          "max": 100,
+                          "factors": ["estimated_losses", "business_impact", "demand_period"]
+                        },
+                        "regulatory_compliance": {
+                          "min": 0,
+                          "max": 100,
+                          "factors": ["sla_requirements", "reporting_obligations", "penalty_risk"]
+                        }
+                      },
+                      "timestamp": "2025-10-29T01:05:30Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PriorityCalculationRequest": {
+        "type": "object",
+        "required": ["incident_id", "incident_type", "incident_data"],
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Unique incident identifier",
+            "example": "INC-2025-10-29-0047"
+          },
+          "incident_type": {
+            "type": "string",
+            "description": "Type of incident",
+            "example": "equipment_failure"
+          },
+          "incident_data": {
+            "type": "object",
+            "description": "Incident details for scoring",
+            "properties": {
+              "population_impact": {
+                "type": "object",
+                "properties": {
+                  "customers_affected": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "example": 8547
+                  },
+                  "critical_facilities_affected": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "facility_type": {"type": "string"},
+                        "facility_name": {"type": "string"},
+                        "criticality": {"type": "string", "enum": ["essential", "high", "medium", "low"]},
+                        "backup_power_available": {"type": "boolean"},
+                        "backup_runtime_hours": {"type": "number"}
+                      }
+                    }
+                  },
+                  "vulnerable_populations": {
+                    "type": "object",
+                    "properties": {
+                      "elderly_care_facilities": {"type": "integer"},
+                      "medical_equipment_dependent": {"type": "integer"}
+                    }
+                  }
+                }
+              },
+              "time_factors": {
+                "type": "object",
+                "properties": {
+                  "time_of_day": {"type": "string", "enum": ["night", "morning", "afternoon", "evening"]},
+                  "day_of_week": {"type": "string"},
+                  "season": {"type": "string"},
+                  "weather_conditions": {
+                    "type": "object",
+                    "properties": {
+                      "current": {"type": "string"},
+                      "forecast_6h": {"type": "string"},
+                      "temperature_celsius": {"type": "number"}
+                    }
+                  },
+                  "estimated_restoration_hours": {"type": "number"}
+                }
+              },
+              "safety_risk": {
+                "type": "object",
+                "properties": {
+                  "public_safety_threat": {"type": "string", "enum": ["none", "low", "medium", "high", "critical"]},
+                  "hazmat_involved": {"type": "boolean"},
+                  "fire_risk": {"type": "string"},
+                  "explosion_risk": {"type": "string"},
+                  "environmental_hazard": {"type": "string"},
+                  "oil_containment_status": {"type": "string"},
+                  "road_closure_required": {"type": "boolean"},
+                  "evacuation_required": {"type": "boolean"}
+                }
+              },
+              "infrastructure_impact": {
+                "type": "object",
+                "properties": {
+                  "equipment_type": {"type": "string"},
+                  "equipment_criticality": {"type": "string", "enum": ["low", "medium", "high", "critical"]},
+                  "cascade_risk": {"type": "string", "enum": ["none", "low", "medium", "high"]},
+                  "redundancy_available": {"type": "boolean"},
+                  "network_segment_criticality": {"type": "string"},
+                  "alternate_feed_possible": {"type": "boolean"}
+                }
+              },
+              "economic_factors": {
+                "type": "object",
+                "properties": {
+                  "estimated_economic_impact_usd": {"type": "number"},
+                  "business_district_affected": {"type": "boolean"},
+                  "peak_demand_period": {"type": "boolean"}
+                }
+              },
+              "regulatory_compliance": {
+                "type": "object",
+                "properties": {
+                  "sla_response_time_minutes": {"type": "integer"},
+                  "regulatory_reporting_required": {"type": "boolean"},
+                  "mandatory_notification_entities": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "contextual_factors": {
+            "type": "object",
+            "properties": {
+              "current_system_load": {"type": "number", "format": "float"},
+              "available_crews": {"type": "integer"},
+              "available_equipment": {"type": "boolean"},
+              "concurrent_incidents": {"type": "integer"},
+              "historical_incident_frequency": {"type": "string"}
+            }
+          }
+        }
+      },
+      "PriorityCalculationResponse": {
+        "type": "object",
+        "required": ["calculation_id", "incident_id", "priority_score", "priority_category"],
+        "properties": {
+          "calculation_id": {"type": "string"},
+          "incident_id": {"type": "string"},
+          "calculated_at": {"type": "string", "format": "date-time"},
+          "priority_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Overall priority score (0-100)"
+          },
+          "priority_category": {
+            "type": "string",
+            "enum": ["IMMEDIATE", "PRIORITY", "ROUTINE"],
+            "description": "Priority category classification"
+          },
+          "priority_label": {"type": "string"},
+          "confidence_score": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "score_breakdown": {
+            "type": "object",
+            "description": "Detailed scoring breakdown by factor"
+          },
+          "category_determination": {
+            "type": "object",
+            "properties": {
+              "category": {"type": "string"},
+              "rationale": {"type": "string"},
+              "urgency_level": {"type": "string"},
+              "response_time_target_minutes": {"type": "integer"},
+              "escalation_required": {"type": "boolean"}
+            }
+          },
+          "risk_factors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "factor": {"type": "string"},
+                "severity": {"type": "string"},
+                "description": {"type": "string"},
+                "mitigation": {"type": "string"}
+              }
+            }
+          },
+          "recommended_actions": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "sla_implications": {
+            "type": "object",
+            "properties": {
+              "sla_response_time_minutes": {"type": "integer"},
+              "time_remaining_minutes": {"type": "integer"},
+              "sla_status": {"type": "string"},
+              "sla_risk": {"type": "string"}
+            }
+          },
+          "comparison_benchmarks": {
+            "type": "object",
+            "properties": {
+              "similar_incident_avg_score": {"type": "number"},
+              "this_incident_percentile": {"type": "number"},
+              "historical_immediate_category_avg": {"type": "number"}
+            }
+          },
+          "calculation_metadata": {
+            "type": "object",
+            "properties": {
+              "algorithm_version": {"type": "string"},
+              "model_name": {"type": "string"},
+              "calculation_time_ms": {"type": "integer"},
+              "factors_analyzed": {"type": "integer"},
+              "data_completeness": {"type": "number", "format": "float"}
+            }
+          }
+        }
+      },
+      "BatchPriorityRequest": {
+        "type": "object",
+        "required": ["incidents"],
+        "properties": {
+          "incidents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriorityCalculationRequest"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "include_comparative_analysis": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "BatchPriorityResponse": {
+        "type": "object",
+        "required": ["batch_id", "total_incidents", "results"],
+        "properties": {
+          "batch_id": {"type": "string"},
+          "total_incidents": {"type": "integer"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriorityCalculationResponse"
+            }
+          },
+          "comparative_analysis": {
+            "type": "object",
+            "properties": {
+              "highest_priority_incident": {"type": "string"},
+              "highest_priority_score": {"type": "integer"},
+              "priority_distribution": {
+                "type": "object",
+                "properties": {
+                  "immediate": {"type": "integer"},
+                  "priority": {"type": "integer"},
+                  "routine": {"type": "integer"}
+                }
+              },
+              "average_score": {"type": "number", "format": "float"}
+            }
+          }
+        }
+      },
+      "PriorityThresholdsResponse": {
+        "type": "object",
+        "required": ["algorithm_version", "thresholds", "factor_weights"],
+        "properties": {
+          "algorithm_version": {"type": "string"},
+          "model_name": {"type": "string"},
+          "last_updated": {"type": "string", "format": "date-time"},
+          "thresholds": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "min_score": {"type": "integer"},
+                "max_score": {"type": "integer"},
+                "label": {"type": "string"},
+                "description": {"type": "string"},
+                "target_response_time_minutes": {"type": "integer"},
+                "escalation_required": {"type": "boolean"}
+              }
+            }
+          },
+          "factor_weights": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "float"
+            }
+          },
+          "scoring_ranges": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "min": {"type": "integer"},
+                "max": {"type": "integer"},
+                "factors": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "timestamp": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Priority Calculation",
+      "description": "Calculate incident priority scores and categories"
+    },
+    {
+      "name": "Priority Configuration",
+      "description": "Query priority scoring configuration and thresholds"
+    }
+  ]
+}

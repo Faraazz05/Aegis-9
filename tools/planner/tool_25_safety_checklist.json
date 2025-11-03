@@ -1,0 +1,973 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Safety Checklist Generator",
+    "description": "Generates comprehensive safety checklists and protocols for work orders based on task analysis, hazard identification, and regulatory requirements. Applies OSHA, NFPA, IEEE, and organizational safety standards. Identifies hazards, specifies PPE requirements, safety procedures, permit requirements, emergency protocols, and training certifications. Returns customized safety checklist with regulatory compliance mappings and sign-off requirements. Used by AEGIS-9 Planner agent for safety plan generation.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/safety/generate-checklist": {
+      "post": {
+        "summary": "Generate safety checklist for work order",
+        "description": "Analyzes work order tasks and hazards to generate comprehensive safety checklist. Applies regulatory requirements (OSHA, NFPA, IEEE), organizational policies, and industry best practices. Returns customized checklist with PPE requirements, safety procedures, permits, emergency protocols, and compliance documentation.",
+        "operationId": "generate_safety_checklist",
+        "tags": ["Safety Checklist"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SafetyChecklistRequest"
+              },
+              "examples": {
+                "transformer_replacement_safety": {
+                  "summary": "Generate safety checklist for transformer replacement",
+                  "value": {
+                    "checklist_id": "SAFE-CHK-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "work_order_context": {
+                      "title": "Emergency Replacement - 500 kVA Transformer",
+                      "work_type": "equipment_replacement",
+                      "priority": "critical",
+                      "location": "Downtown Substation Alpha",
+                      "location_type": "urban_substation"
+                    },
+                    "tasks": [
+                      {
+                        "task_id": "TSK-001",
+                        "task_name": "Establish safety perimeter",
+                        "task_type": "safety_setup",
+                        "hazards": ["pedestrian_traffic", "vehicle_traffic"]
+                      },
+                      {
+                        "task_id": "TSK-002",
+                        "task_name": "Verify isolation and de-energization",
+                        "task_type": "electrical_verification",
+                        "hazards": ["electrical_shock", "arc_flash"],
+                        "voltage_level_kv": 11
+                      },
+                      {
+                        "task_id": "TSK-003",
+                        "task_name": "Deploy oil containment",
+                        "task_type": "environmental_setup",
+                        "hazards": ["oil_spill", "chemical_exposure"]
+                      },
+                      {
+                        "task_id": "TSK-004",
+                        "task_name": "Drain transformer oil",
+                        "task_type": "fluid_handling",
+                        "hazards": ["oil_spill", "slip_hazard", "chemical_exposure"],
+                        "volume_gallons": 150
+                      },
+                      {
+                        "task_id": "TSK-005",
+                        "task_name": "Disconnect electrical connections",
+                        "task_type": "electrical_work",
+                        "hazards": ["electrical_shock", "arc_flash", "stored_energy"],
+                        "voltage_level_kv": 11
+                      },
+                      {
+                        "task_id": "TSK-006",
+                        "task_name": "Position crane and attach rigging",
+                        "task_type": "heavy_equipment",
+                        "hazards": ["crane_operation", "falling_objects", "pinch_points"]
+                      },
+                      {
+                        "task_id": "TSK-007",
+                        "task_name": "Remove failed transformer",
+                        "task_type": "heavy_lift",
+                        "hazards": ["suspended_load", "crush_hazard", "crane_operation"],
+                        "equipment_weight_lbs": 7500,
+                        "lift_height_feet": 8
+                      },
+                      {
+                        "task_id": "TSK-008",
+                        "task_name": "Install replacement transformer",
+                        "task_type": "heavy_lift",
+                        "hazards": ["suspended_load", "crush_hazard", "precision_positioning"],
+                        "equipment_weight_lbs": 7500
+                      },
+                      {
+                        "task_id": "TSK-009",
+                        "task_name": "Connect electrical connections",
+                        "task_type": "electrical_work",
+                        "hazards": ["electrical_shock", "arc_flash"],
+                        "voltage_level_kv": 11
+                      },
+                      {
+                        "task_id": "TSK-010",
+                        "task_name": "Fill transformer with oil",
+                        "task_type": "fluid_handling",
+                        "hazards": ["oil_spill", "chemical_exposure"],
+                        "volume_gallons": 220
+                      },
+                      {
+                        "task_id": "TSK-011",
+                        "task_name": "Perform testing",
+                        "task_type": "testing",
+                        "hazards": ["electrical_shock", "high_voltage_testing"]
+                      },
+                      {
+                        "task_id": "TSK-012",
+                        "task_name": "Energize and verify",
+                        "task_type": "commissioning",
+                        "hazards": ["electrical_shock", "arc_flash", "equipment_malfunction"],
+                        "voltage_level_kv": 11
+                      }
+                    ],
+                    "identified_hazards": [
+                      "high_voltage_electrical",
+                      "arc_flash",
+                      "crane_operations",
+                      "suspended_loads",
+                      "oil_spill",
+                      "chemical_exposure",
+                      "heavy_equipment"
+                    ],
+                    "generation_options": {
+                      "include_regulatory_references": true,
+                      "include_emergency_procedures": true,
+                      "include_training_requirements": true,
+                      "format": "detailed"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Safety checklist generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyChecklistResponse"
+                },
+                "examples": {
+                  "transformer_safety_checklist": {
+                    "summary": "Complete safety checklist",
+                    "value": {
+                      "checklist_id": "SAFE-CHK-2025-10-29-0047",
+                      "generated_at": "2025-10-29T12:37:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "checklist_summary": {
+                        "total_hazards_identified": 12,
+                        "regulatory_standards_applied": 5,
+                        "ppe_items_required": 15,
+                        "permits_required": 2,
+                        "training_certifications_required": 4,
+                        "emergency_procedures": 6,
+                        "checklist_items": 47,
+                        "compliance_level": "comprehensive"
+                      },
+                      "hazard_analysis": {
+                        "primary_hazards": [
+                          {
+                            "hazard_id": "HAZ-001",
+                            "hazard_type": "Electrical - High Voltage",
+                            "hazard_description": "Work on 11 kV equipment presents electrical shock and electrocution hazard",
+                            "severity": "catastrophic",
+                            "probability": "likely_if_uncontrolled",
+                            "risk_level": "high",
+                            "affected_tasks": ["TSK-002", "TSK-005", "TSK-009", "TSK-011", "TSK-012"],
+                            "regulatory_classification": "OSHA 29 CFR 1910.269 - Electric Power Generation, Transmission, Distribution",
+                            "controls_required": [
+                              "Verified isolation and de-energization",
+                              "Lockout/Tagout procedures",
+                              "Test before touch protocol",
+                              "Qualified personnel only",
+                              "Appropriate PPE (Arc flash Category 4)"
+                            ]
+                          },
+                          {
+                            "hazard_id": "HAZ-002",
+                            "hazard_type": "Arc Flash",
+                            "hazard_description": "Potential for arc flash event during electrical work on 11 kV system",
+                            "severity": "catastrophic",
+                            "probability": "unlikely_with_controls",
+                            "risk_level": "high",
+                            "arc_flash_boundary_feet": 8.5,
+                            "arc_flash_category": 4,
+                            "incident_energy_cal_cm2": 28,
+                            "affected_tasks": ["TSK-002", "TSK-005", "TSK-009", "TSK-012"],
+                            "regulatory_classification": "NFPA 70E - Electrical Safety in the Workplace",
+                            "controls_required": [
+                              "Arc flash PPE Category 4",
+                              "Verified de-energized state",
+                              "Maintain approach boundaries",
+                              "Arc flash qualified personnel",
+                              "Safety briefing on arc flash procedures"
+                            ]
+                          },
+                          {
+                            "hazard_id": "HAZ-003",
+                            "hazard_type": "Crane Operations / Suspended Loads",
+                            "hazard_description": "7,500 lb suspended load presents crush and struck-by hazards",
+                            "severity": "critical",
+                            "probability": "unlikely_with_controls",
+                            "risk_level": "moderate",
+                            "affected_tasks": ["TSK-006", "TSK-007", "TSK-008"],
+                            "regulatory_classification": "OSHA 29 CFR 1926.1400 - Cranes and Derricks",
+                            "controls_required": [
+                              "Certified crane operator",
+                              "Qualified rigger and signal person",
+                              "Load calculations verified",
+                              "Exclusion zone established (1.5x load height)",
+                              "Daily crane inspection",
+                              "Rigging inspection before each lift"
+                            ]
+                          },
+                          {
+                            "hazard_id": "HAZ-004",
+                            "hazard_type": "Hazardous Materials - Transformer Oil",
+                            "hazard_description": "150 gallons contaminated oil requires proper handling and disposal",
+                            "severity": "moderate",
+                            "probability": "likely_without_controls",
+                            "risk_level": "moderate",
+                            "material": "Mineral insulating oil (may contain PCBs)",
+                            "quantity": "150 gallons (removal) + 220 gallons (new)",
+                            "affected_tasks": ["TSK-003", "TSK-004", "TSK-010"],
+                            "regulatory_classification": "EPA 40 CFR 110 - Discharge of Oil; OSHA 29 CFR 1910.120 HAZWOPER",
+                            "controls_required": [
+                              "Oil containment equipment deployed",
+                              "HAZWOPER trained personnel",
+                              "Spill response kit available",
+                              "EPA notification procedures documented",
+                              "Proper disposal containers"
+                            ]
+                          },
+                          {
+                            "hazard_id": "HAZ-005",
+                            "hazard_type": "Working at Height / Fall Hazard",
+                            "hazard_description": "Personnel working at elevation during crane operations and equipment positioning",
+                            "severity": "critical",
+                            "probability": "unlikely_with_controls",
+                            "risk_level": "moderate",
+                            "fall_distance_feet": 8,
+                            "affected_tasks": ["TSK-006", "TSK-007", "TSK-008"],
+                            "regulatory_classification": "OSHA 29 CFR 1926.501 - Fall Protection",
+                            "controls_required": [
+                              "Fall protection if working >6 feet",
+                              "Guardrails or safety harnesses",
+                              "Stable work platforms",
+                              "No standing under suspended loads"
+                            ]
+                          }
+                        ],
+                        "secondary_hazards": [
+                          {
+                            "hazard_type": "Slip/Trip/Fall",
+                            "description": "Oil spills create slip hazards",
+                            "controls": ["Absorbent materials", "Caution signage", "Housekeeping"]
+                          },
+                          {
+                            "hazard_type": "Pinch Points",
+                            "description": "Heavy equipment movement creates pinch points",
+                            "controls": ["Keep hands clear", "Spotters", "Slow deliberate movements"]
+                          },
+                          {
+                            "hazard_type": "Noise Exposure",
+                            "description": "Crane operations and equipment may exceed 85 dBA",
+                            "controls": ["Hearing protection", "Noise monitoring if extended exposure"]
+                          }
+                        ]
+                      },
+                      "ppe_requirements": {
+                        "mandatory_ppe_all_tasks": [
+                          {
+                            "ppe_item": "Hard Hat",
+                            "specification": "ANSI Z89.1 Class E (Electrical)",
+                            "regulatory_reference": "OSHA 29 CFR 1910.135",
+                            "required_for": "All personnel on site"
+                          },
+                          {
+                            "ppe_item": "Safety Glasses",
+                            "specification": "ANSI Z87.1 impact rated with side shields",
+                            "regulatory_reference": "OSHA 29 CFR 1910.133",
+                            "required_for": "All personnel on site"
+                          },
+                          {
+                            "ppe_item": "Safety Boots",
+                            "specification": "Steel toe, electrical hazard rated, oil resistant sole",
+                            "regulatory_reference": "OSHA 29 CFR 1910.136",
+                            "required_for": "All personnel on site"
+                          },
+                          {
+                            "ppe_item": "High-Visibility Vest",
+                            "specification": "ANSI/ISEA 107 Class 2 or 3",
+                            "regulatory_reference": "OSHA 29 CFR 1926.200",
+                            "required_for": "All personnel on site"
+                          }
+                        ],
+                        "task_specific_ppe": [
+                          {
+                            "task_ids": ["TSK-002", "TSK-005", "TSK-009", "TSK-012"],
+                            "task_description": "Electrical work on 11 kV equipment",
+                            "ppe_required": [
+                              {
+                                "ppe_item": "Arc Flash Suit",
+                                "specification": "NFPA 70E Category 4 (40 cal/cm²)",
+                                "regulatory_reference": "NFPA 70E Table 130.7(C)(15)(a)",
+                                "includes": ["Arc-rated face shield", "Arc-rated hood", "Arc-rated jacket and pants", "Arc-rated gloves"]
+                              },
+                              {
+                                "ppe_item": "Insulated Gloves",
+                                "specification": "Class 2 (17,000V rated) rubber insulating gloves with leather protectors",
+                                "regulatory_reference": "OSHA 29 CFR 1910.137",
+                                "inspection_required": "Before each use - air test and visual"
+                              },
+                              {
+                                "ppe_item": "Dielectric Overshoes",
+                                "specification": "Insulating footwear for additional electrical protection",
+                                "regulatory_reference": "NFPA 70E"
+                              }
+                            ]
+                          },
+                          {
+                            "task_ids": ["TSK-003", "TSK-004", "TSK-010"],
+                            "task_description": "Oil handling operations",
+                            "ppe_required": [
+                              {
+                                "ppe_item": "Chemical Resistant Gloves",
+                                "specification": "Nitrile or neoprene, oil resistant",
+                                "regulatory_reference": "OSHA 29 CFR 1910.138"
+                              },
+                              {
+                                "ppe_item": "Chemical Resistant Boots",
+                                "specification": "Oil resistant, chemical protective",
+                                "regulatory_reference": "OSHA 29 CFR 1910.136"
+                              },
+                              {
+                                "ppe_item": "Face Shield",
+                                "specification": "Full face shield for splash protection",
+                                "regulatory_reference": "OSHA 29 CFR 1910.133"
+                              }
+                            ]
+                          },
+                          {
+                            "task_ids": ["TSK-006", "TSK-007", "TSK-008"],
+                            "task_description": "Crane and rigging operations",
+                            "ppe_required": [
+                              {
+                                "ppe_item": "Work Gloves",
+                                "specification": "Leather work gloves for hand protection",
+                                "regulatory_reference": "OSHA 29 CFR 1910.138"
+                              },
+                              {
+                                "ppe_item": "Fall Protection",
+                                "specification": "Full-body harness with shock-absorbing lanyard (if working >6 feet)",
+                                "regulatory_reference": "OSHA 29 CFR 1926.502",
+                                "required_if": "Working at height >6 feet"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "safety_procedures": {
+                        "pre_work_procedures": [
+                          {
+                            "procedure_id": "PROC-001",
+                            "procedure_name": "Pre-Job Safety Briefing",
+                            "description": "Mandatory safety briefing covering hazards, controls, emergency procedures",
+                            "required": true,
+                            "timing": "Before work begins",
+                            "participants": "All crew members",
+                            "duration_minutes": 20,
+                            "topics": [
+                              "Work scope and task sequence",
+                              "Identified hazards and controls",
+                              "PPE requirements",
+                              "Emergency procedures and evacuation routes",
+                              "Communication protocols",
+                              "Stop work authority"
+                            ],
+                            "documentation": "Tailboard meeting attendance sheet required",
+                            "regulatory_reference": "OSHA 29 CFR 1910.269(c) - Job briefing"
+                          },
+                          {
+                            "procedure_id": "PROC-002",
+                            "procedure_name": "Site Inspection and Hazard Walk-down",
+                            "description": "Physical inspection of work area for additional hazards",
+                            "required": true,
+                            "timing": "Before work begins",
+                            "checklist_items": [
+                              "Verify electrical isolation status",
+                              "Identify underground utilities",
+                              "Check overhead clearances for crane",
+                              "Verify stable ground conditions",
+                              "Identify environmental hazards",
+                              "Confirm access and egress routes"
+                            ]
+                          },
+                          {
+                            "procedure_id": "PROC-003",
+                            "procedure_name": "Equipment Inspection",
+                            "description": "Pre-use inspection of all safety equipment and tools",
+                            "required": true,
+                            "inspections": [
+                              "Crane daily inspection per manufacturer (documented)",
+                              "Rigging inspection (slings, shackles, spreader bar)",
+                              "Insulated gloves air test and visual inspection",
+                              "Arc flash PPE visual inspection",
+                              "Test equipment functionality check",
+                              "Voltage detectors operational check"
+                            ],
+                            "documentation": "Inspection logs required"
+                          }
+                        ],
+                        "work_procedures": [
+                          {
+                            "procedure_id": "PROC-004",
+                            "procedure_name": "Lockout/Tagout (LOTO) Procedures",
+                            "description": "Energy isolation and verification procedures",
+                            "required": true,
+                            "applicable_tasks": ["TSK-002", "TSK-005", "TSK-009"],
+                            "steps": [
+                              "1. Notify affected personnel of shutdown",
+                              "2. Identify all energy sources (electrical, stored energy)",
+                              "3. Open circuit breakers and disconnect switches",
+                              "4. Apply individual padlocks and tags",
+                              "5. Attempt to operate equipment (verify de-energized)",
+                              "6. Test with voltage detector (Test-Verify Dead-Test)",
+                              "7. Install grounding if required",
+                              "8. Post danger tags at all control points"
+                            ],
+                            "regulatory_reference": "OSHA 29 CFR 1910.147 - LOTO; 29 CFR 1910.269(m)",
+                            "verification_required": "Two-person verification of de-energized state"
+                          },
+                          {
+                            "procedure_id": "PROC-005",
+                            "procedure_name": "Approach Boundaries - Electrical Safety",
+                            "description": "Maintain proper approach distances to energized equipment",
+                            "required": true,
+                            "applicable_tasks": ["TSK-002", "TSK-005", "TSK-009", "TSK-011", "TSK-012"],
+                            "boundaries": {
+                              "limited_approach_boundary_11kv": "3 feet 6 inches",
+                              "restricted_approach_boundary_11kv": "1 foot 2 inches",
+                              "arc_flash_boundary": "8 feet 6 inches"
+                            },
+                            "requirements": [
+                              "Only qualified persons beyond limited approach boundary",
+                              "Arc flash PPE required within arc flash boundary",
+                              "Insulated gloves required for restricted approach"
+                            ],
+                            "regulatory_reference": "NFPA 70E Table 130.4(D)(a)"
+                          },
+                          {
+                            "procedure_id": "PROC-006",
+                            "procedure_name": "Crane Lift Plan and Execution",
+                            "description": "Safe crane operation procedures",
+                            "required": true,
+                            "applicable_tasks": ["TSK-006", "TSK-007", "TSK-008"],
+                            "requirements": [
+                              "Documented lift plan with load weight, rigging, and clearances",
+                              "Certified crane operator",
+                              "Qualified rigger and signal person",
+                              "Load capacity verified (max 7,500 lbs, crane rated 30 tons = 60,000 lbs capacity)",
+                              "Exclusion zone established: 12 feet radius (1.5x lift height)",
+                              "Barricades and warning signs posted",
+                              "No personnel under suspended load at any time",
+                              "Signal person maintains constant communication",
+                              "Slow, controlled movements"
+                            ],
+                            "regulatory_reference": "OSHA 29 CFR 1926.1417 - Operation"
+                          },
+                          {
+                            "procedure_id": "PROC-007",
+                            "procedure_name": "Oil Spill Prevention and Response",
+                            "description": "Procedures for handling transformer oil",
+                            "required": true,
+                            "applicable_tasks": ["TSK-003", "TSK-004", "TSK-010"],
+                            "prevention_measures": [
+                              "Deploy containment booms before draining",
+                              "Containment berms in place (500-gallon capacity)",
+                              "Approved disposal containers properly labeled",
+                              "Drip pans under all connections",
+                              "Absorbent materials readily available"
+                            ],
+                            "response_procedures": [
+                              "Stop source of spill immediately",
+                              "Deploy additional absorbent materials",
+                              "Contain spill within berms/booms",
+                              "Notify environmental coordinator",
+                              "EPA notification if >50 gallons to ground (within 24 hours)",
+                              "Document spill in incident report"
+                            ],
+                            "regulatory_reference": "EPA 40 CFR 110 - Oil Spill Reporting"
+                          }
+                        ],
+                        "emergency_procedures": [
+                          {
+                            "emergency_type": "Electrical Shock / Electrocution",
+                            "immediate_actions": [
+                              "DO NOT TOUCH VICTIM until power verified off",
+                              "De-energize circuit immediately if possible",
+                              "Call 911 immediately",
+                              "Begin CPR if trained and victim not breathing",
+                              "Use AED if available",
+                              "Treat for burns and shock",
+                              "Keep victim warm and calm"
+                            ],
+                            "emergency_contacts": [
+                              "911 - Emergency Services",
+                              "Operations Center: +1-555-0100",
+                              "Site Safety Officer: +1-555-0199"
+                            ]
+                          },
+                          {
+                            "emergency_type": "Crane Accident / Suspended Load Drop",
+                            "immediate_actions": [
+                              "Stop all crane operations immediately",
+                              "Evacuate area around crane",
+                              "Account for all personnel",
+                              "Call 911 if injuries",
+                              "Secure area - no entry until investigated",
+                              "Notify operations management",
+                              "Document incident and preserve evidence"
+                            ]
+                          },
+                          {
+                            "emergency_type": "Major Oil Spill (>50 gallons)",
+                            "immediate_actions": [
+                              "Stop spill source if safe to do so",
+                              "Deploy all available containment",
+                              "Evacuate unnecessary personnel from spill area",
+                              "Call Environmental Coordinator: +1-555-0250",
+                              "EPA National Response Center notification required within 24 hours: 1-800-424-8802",
+                              "Initiate spill response per SOP-ENV-012",
+                              "Document with photos and measurements"
+                            ]
+                          },
+                          {
+                            "emergency_type": "Medical Emergency / Injury",
+                            "immediate_actions": [
+                              "Call 911 immediately for serious injuries",
+                              "Provide first aid if trained",
+                              "Do not move injured person unless immediate danger",
+                              "Control bleeding with direct pressure",
+                              "Keep victim calm and comfortable",
+                              "Notify Site Safety Officer",
+                              "Preserve incident scene for investigation"
+                            ],
+                            "first_aid_location": "First aid kit in crew truck and operations trailer"
+                          },
+                          {
+                            "emergency_type": "Fire / Explosion",
+                            "immediate_actions": [
+                              "Activate fire alarm if available",
+                              "Call 911 immediately",
+                              "Evacuate all personnel",
+                              "Use fire extinguisher only if fire is small and you are trained",
+                              "Never fight electrical fires with water",
+                              "Muster at designated assembly point: Parking lot northwest corner",
+                              "Account for all personnel",
+                              "Do not re-enter until cleared by fire department"
+                            ],
+                            "fire_extinguisher_location": "Crew truck and operations building"
+                          },
+                          {
+                            "emergency_type": "Severe Weather (Lightning, High Winds)",
+                            "immediate_actions": [
+                              "Cease all crane operations immediately if winds >20 mph or lightning within 10 miles",
+                              "Lower suspended loads safely to ground",
+                              "Secure all equipment and materials",
+                              "Evacuate personnel to operations building or vehicles",
+                              "Wait 30 minutes after last lightning before resuming",
+                              "Reassess site conditions before resuming work"
+                            ],
+                            "weather_monitoring": "Monitor NOAA weather radio and weather app"
+                          }
+                        ]
+                      },
+                      "permits_required": [
+                        {
+                          "permit_type": "Energized Electrical Work Permit",
+                          "regulatory_basis": "NFPA 70E Section 130.2(B)",
+                          "required_for": "Any work on or near energized electrical equipment >50V",
+                          "applicable_tasks": ["TSK-002", "TSK-005", "TSK-009", "TSK-011", "TSK-012"],
+                          "permit_contents": [
+                            "Description of circuit/equipment",
+                            "Justification for energized work",
+                            "Assessment of shock and arc flash hazards",
+                            "Required PPE",
+                            "Qualified person authorization",
+                            "Approver signature (Electrical Supervisor)"
+                          ],
+                          "validity": "Single work session",
+                          "approver": "Electrical Engineering Supervisor",
+                          "note": "De-energized work preferred - energized work permit only if de-energization creates greater hazard"
+                        },
+                        {
+                          "permit_type": "Crane / Critical Lift Permit",
+                          "regulatory_basis": "OSHA 29 CFR 1926.1417; Company Policy",
+                          "required_for": "Lifts >5,000 lbs or within 20 feet of energized lines",
+                          "applicable_tasks": ["TSK-006", "TSK-007", "TSK-008"],
+                          "permit_contents": [
+                            "Load weight and dimensions",
+                            "Crane capacity and configuration",
+                            "Rigging plan and calculations",
+                            "Hazard analysis",
+                            "Clearances to obstructions/energized equipment",
+                            "Qualified personnel assignments",
+                            "Approver signature (Operations Manager)"
+                          ],
+                          "validity": "Single shift",
+                          "approver": "Operations Manager"
+                        }
+                      ],
+                      "training_certifications_required": [
+                        {
+                          "certification": "NFPA 70E Qualified Person",
+                          "required_for_roles": ["HV Electrician", "Electrical Supervisor"],
+                          "description": "Training on electrical safety, arc flash hazards, shock protection",
+                          "regulatory_basis": "NFPA 70E Section 110.2(D)(1)",
+                          "validity_period": "3 years",
+                          "verification": "Training records must be available on-site"
+                        },
+                        {
+                          "certification": "OSHA 10 or 30-Hour Construction Safety",
+                          "required_for_roles": ["All crew members"],
+                          "description": "General construction safety training",
+                          "regulatory_basis": "Company requirement; OSHA recommended",
+                          "validity_period": "5 years"
+                        },
+                        {
+                          "certification": "Crane Operator Certification",
+                          "required_for_roles": ["Crane Operator"],
+                          "description": "NCCCO or equivalent crane operator certification",
+                          "regulatory_basis": "OSHA 29 CFR 1926.1427",
+                          "validity_period": "5 years",
+                          "type_specific": "Mobile crane certification required"
+                        },
+                        {
+                          "certification": "Qualified Rigger",
+                          "required_for_roles": ["Rigging Specialist"],
+                          "description": "Rigging safety, load calculations, inspection",
+                          "regulatory_basis": "OSHA 29 CFR 1926.1428",
+                          "validity_period": "3 years"
+                        },
+                        {
+                          "certification": "HAZWOPER 40-Hour",
+                          "required_for_roles": ["Environmental Technician"],
+                          "description": "Hazardous waste operations and emergency response",
+                          "regulatory_basis": "OSHA 29 CFR 1910.120",
+                          "validity_period": "Annual 8-hour refresher",
+                          "required_for_tasks": "Handling contaminated transformer oil"
+                        },
+                        {
+                          "certification": "First Aid / CPR",
+                          "required_for_roles": ["At least 1 crew member"],
+                          "description": "Basic first aid and CPR training",
+                          "regulatory_basis": "OSHA 29 CFR 1910.151; Best practice",
+                          "validity_period": "2 years"
+                        }
+                      ],
+                      "regulatory_compliance_summary": {
+                        "applicable_regulations": [
+                          {
+                            "regulation": "OSHA 29 CFR 1910.269",
+                            "title": "Electric Power Generation, Transmission, and Distribution",
+                            "applicability": "Primary regulation for electrical utility work",
+                            "key_requirements": [
+                              "Job briefing required",
+                              "Qualified workers for electrical tasks",
+                              "De-energization procedures",
+                              "Grounding requirements"
+                            ]
+                          },
+                          {
+                            "regulation": "NFPA 70E",
+                            "title": "Standard for Electrical Safety in the Workplace",
+                            "applicability": "Electrical safety practices and PPE requirements",
+                            "key_requirements": [
+                              "Arc flash hazard analysis",
+                              "PPE categories and requirements",
+                              "Energized work permits",
+                              "Approach boundaries"
+                            ]
+                          },
+                          {
+                            "regulation": "OSHA 29 CFR 1926.1400",
+                            "title": "Cranes and Derricks in Construction",
+                            "applicability": "Crane operations",
+                            "key_requirements": [
+                              "Operator certification",
+                              "Daily inspection",
+                              "Load calculations",
+                              "Signal person required"
+                            ]
+                          },
+                          {
+                            "regulation": "EPA 40 CFR 110",
+                            "title": "Discharge of Oil",
+                            "applicability": "Oil spill prevention and reporting",
+                            "key_requirements": [
+                              "Spill prevention measures",
+                              "Spill reporting >50 gallons within 24 hours",
+                              "Proper disposal of contaminated materials"
+                            ]
+                          },
+                          {
+                            "regulation": "OSHA 29 CFR 1910.120",
+                            "title": "Hazardous Waste Operations (HAZWOPER)",
+                            "applicability": "Handling potentially contaminated transformer oil",
+                            "key_requirements": [
+                              "HAZWOPER training for personnel handling contaminated materials",
+                              "PPE requirements",
+                              "Spill response procedures"
+                            ]
+                          }
+                        ],
+                        "compliance_status": "All requirements addressed in safety checklist"
+                      },
+                      "pre_work_checklist": {
+                        "section_1_documentation": [
+                          {"item": "Work order reviewed and understood by all crew", "responsible": "Crew Supervisor", "verify": "checkbox"},
+                          {"item": "Job Safety Analysis (JSA) completed and signed", "responsible": "Crew Supervisor", "verify": "signature"},
+                          {"item": "Tailboard safety briefing conducted (20 minutes minimum)", "responsible": "Crew Supervisor", "verify": "attendance_sheet"},
+                          {"item": "All crew certifications verified current", "responsible": "Crew Supervisor", "verify": "checklist"},
+                          {"item": "Required permits obtained and posted", "responsible": "Crew Supervisor", "verify": "permit_numbers"}
+                        ],
+                        "section_2_site_preparation": [
+                          {"item": "Safety perimeter established with cones and barrier tape", "responsible": "General Laborer", "verify": "checkbox"},
+                          {"item": "Warning signs posted (DANGER - HIGH VOLTAGE, CRANE OPERATIONS)", "responsible": "General Laborer", "verify": "checkbox"},
+                          {"item": "Emergency equipment staged (fire extinguisher, first aid kit, spill kit)", "responsible": "Safety Officer", "verify": "checkbox"},
+                          {"item": "Emergency contact list posted and distributed", "responsible": "Crew Supervisor", "verify": "checkbox"},
+                          {"item": "Muster point identified and communicated", "responsible": "Crew Supervisor", "verify": "checkbox"}
+                        ],
+                        "section_3_electrical_safety": [
+                          {"item": "Electrical isolation verified by qualified person", "responsible": "HV Electrician", "verify": "signature"},
+                          {"item": "Lockout/Tagout applied with personal locks", "responsible": "Each worker", "verify": "lock_count"},
+                          {"item": "Test-Verify Dead-Test procedure completed", "responsible": "HV Electrician", "verify": "signature"},
+                          {"item": "Voltage detector operational check completed", "responsible": "HV Electrician", "verify": "checkbox"},
+                          {"item": "Arc flash PPE inspected and ready", "responsible": "Each worker", "verify": "checkbox"},
+                          {"item": "Insulated gloves air tested and inspected", "responsible": "HV Electrician", "verify": "checkbox"}
+                        ],
+                        "section_4_crane_operations": [
+                          {"item": "Crane daily inspection completed and documented", "responsible": "Crane Operator", "verify": "inspection_log"},
+                          {"item": "Crane load chart reviewed for configuration", "responsible": "Crane Operator", "verify": "checkbox"},
+                          {"item": "Ground conditions verified stable for crane outriggers", "responsible": "Crane Operator", "verify": "checkbox"},
+                          {"item": "Overhead clearances verified (power lines, structures)", "responsible": "Crane Operator", "verify": "checkbox"},
+                          {"item": "Rigging inspected (slings, shackles, spreader bar)", "responsible": "Rigger", "verify": "inspection_log"},
+                          {"item": "Load weight verified: 7,500 lbs", "responsible": "Rigger", "verify": "checkbox"},
+                          {"item": "Exclusion zone established: 12-foot radius", "responsible": "Rigger", "verify": "checkbox"},
+                          {"item": "Signal person assigned and communication established", "responsible": "Crew Supervisor", "verify": "checkbox"}
+                        ],
+                        "section_5_environmental_protection": [
+                          {"item": "Oil containment equipment deployed (booms, berms)", "responsible": "Environmental Tech", "verify": "checkbox"},
+                          {"item": "Absorbent materials and spill kit ready", "responsible": "Environmental Tech", "verify": "checkbox"},
+                          {"item": "Disposal drums labeled and staged (4 drums for removal)", "responsible": "Environmental Tech", "verify": "checkbox"},
+                          {"item": "EPA notification procedures reviewed", "responsible": "Environmental Tech", "verify": "checkbox"},
+                          {"item": "Spill response phone numbers posted", "responsible": "Environmental Tech", "verify": "checkbox"}
+                        ],
+                        "section_6_ppe_verification": [
+                          {"item": "All personnel have required basic PPE (hard hat, safety glasses, boots, vest)", "responsible": "Each worker", "verify": "checkbox"},
+                          {"item": "Arc flash suits available and inspected (Category 4)", "responsible": "HV Electrician", "verify": "checkbox"},
+                          {"item": "Chemical protective gear ready (gloves, boots, face shield)", "responsible": "Environmental Tech", "verify": "checkbox"},
+                          {"item": "Work gloves available for all crew", "responsible": "Each worker", "verify": "checkbox"},
+                          {"item": "Fall protection equipment available if needed", "responsible": "Rigger", "verify": "checkbox"}
+                        ]
+                      },
+                      "sign_off_requirements": {
+                        "pre_work_sign_offs": [
+                          {"role": "Crew Supervisor", "name": "_________________", "signature": "_________________", "date": "_____"},
+                          {"role": "HV Electrician Lead", "name": "_________________", "signature": "_________________", "date": "_____"},
+                          {"role": "Crane Operator", "name": "_________________", "signature": "_________________", "date": "_____"},
+                          {"role": "Site Safety Officer", "name": "_________________", "signature": "_________________", "date": "_____"}
+                        ],
+                        "post_work_sign_offs": [
+                          {"role": "Crew Supervisor", "confirmation": "All work completed safely, site restored", "signature": "_________________"},
+                          {"role": "Site Safety Officer", "confirmation": "No incidents, all safety procedures followed", "signature": "_________________"}
+                        ]
+                      },
+                      "generation_metadata": {
+                        "generation_time_ms": 534,
+                        "safety_rules_applied": 47,
+                        "regulatory_standards_referenced": 5,
+                        "checklist_template": "Heavy Electrical Work with Crane Operations",
+                        "customization_level": "comprehensive",
+                        "review_recommended_by": "Site Safety Officer before work begins"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - insufficient data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_tasks": {
+                    "summary": "Missing task data",
+                    "value": {
+                      "error": "InvalidRequestError",
+                      "message": "Invalid safety checklist request",
+                      "details": "Missing required field: tasks. Cannot generate safety checklist without task information.",
+                      "timestamp": "2025-10-29T12:37:20Z",
+                      "request_id": "req_err_safe_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SafetyChecklistRequest": {
+        "type": "object",
+        "required": ["checklist_id", "work_order_id", "tasks"],
+        "properties": {
+          "checklist_id": {
+            "type": "string",
+            "example": "SAFE-CHK-2025-10-29-0047"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-2025-10-29-0047"
+          },
+          "work_order_context": {
+            "type": "object",
+            "properties": {
+              "title": {"type": "string"},
+              "work_type": {"type": "string"},
+              "priority": {"type": "string"}
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "description": "List of tasks with hazards",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["task_id", "task_name", "task_type"],
+              "properties": {
+                "task_id": {"type": "string"},
+                "task_name": {"type": "string"},
+                "task_type": {"type": "string"},
+                "hazards": {"type": "array", "items": {"type": "string"}},
+                "voltage_level_kv": {"type": "number"}
+              }
+            }
+          },
+          "identified_hazards": {
+            "type": "array",
+            "description": "Known hazards",
+            "items": {"type": "string"}
+          },
+          "generation_options": {
+            "type": "object",
+            "properties": {
+              "include_regulatory_references": {"type": "boolean", "default": true},
+              "include_emergency_procedures": {"type": "boolean", "default": true},
+              "include_training_requirements": {"type": "boolean", "default": true},
+              "format": {"type": "string", "enum": ["detailed", "summary"], "default": "detailed"}
+            }
+          }
+        }
+      },
+      "SafetyChecklistResponse": {
+        "type": "object",
+        "required": ["checklist_id", "generated_at", "checklist_summary"],
+        "properties": {
+          "checklist_id": {"type": "string"},
+          "generated_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "checklist_summary": {
+            "type": "object",
+            "properties": {
+              "total_hazards_identified": {"type": "integer"},
+              "regulatory_standards_applied": {"type": "integer"},
+              "ppe_items_required": {"type": "integer"},
+              "permits_required": {"type": "integer"},
+              "training_certifications_required": {"type": "integer"},
+              "checklist_items": {"type": "integer"}
+            }
+          },
+          "hazard_analysis": {"type": "object"},
+          "ppe_requirements": {"type": "object"},
+          "safety_procedures": {"type": "object"},
+          "permits_required": {"type": "array", "items": {"type": "object"}},
+          "training_certifications_required": {"type": "array", "items": {"type": "object"}},
+          "regulatory_compliance_summary": {"type": "object"},
+          "pre_work_checklist": {"type": "object"},
+          "sign_off_requirements": {"type": "object"},
+          "generation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Safety Checklist",
+      "description": "Generate comprehensive safety checklists"
+    }
+  ]
+}

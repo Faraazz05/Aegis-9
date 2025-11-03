@@ -1,0 +1,707 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Crew Availability Checker",
+    "description": "Queries real-time crew availability based on scheduling calendar, certification requirements, current assignments, location, and work hour regulations. Checks crew status, qualifications match, travel time feasibility, overtime limits, and union rules compliance. Returns ranked list of available crews with qualification scores, availability windows, and mobilization estimates. Supports emergency callout scenarios and overtime authorization. Used by AEGIS-9 Scheduler agent for crew assignment.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/crew/check-availability": {
+      "post": {
+        "summary": "Check crew availability for work assignment",
+        "description": "Queries crew scheduling system to identify available crews matching requirements. Checks certifications, current assignments, location, travel time, overtime status, and union compliance. Returns ranked list of available crews with mobilization estimates.",
+        "operationId": "check_crew_availability",
+        "tags": ["Crew Availability"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrewAvailabilityRequest"
+              },
+              "examples": {
+                "transformer_replacement_crew": {
+                  "summary": "Check availability for transformer replacement crew",
+                  "value": {
+                    "query_id": "CREW-AVL-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "requirements": {
+                      "crew_size": 6,
+                      "required_roles": [
+                        {
+                          "role": "Crew Supervisor",
+                          "quantity": 1,
+                          "required_certifications": ["supervisory_certification", "hv_certification"],
+                          "required_skills": ["electrical_trades", "safety_oversight"]
+                        },
+                        {
+                          "role": "HV Electrician",
+                          "quantity": 2,
+                          "required_certifications": ["hv_certification", "nfpa_70e_qualified"],
+                          "required_skills": ["electrical_trades", "high_voltage_work"]
+                        },
+                        {
+                          "role": "Crane Operator",
+                          "quantity": 1,
+                          "required_certifications": ["crane_operator_license", "nccco_certified"],
+                          "required_skills": ["crane_operation", "mobile_crane"]
+                        },
+                        {
+                          "role": "Rigging Specialist",
+                          "quantity": 1,
+                          "required_certifications": ["qualified_rigger"],
+                          "required_skills": ["rigging", "load_calculations"]
+                        },
+                        {
+                          "role": "Environmental Technician",
+                          "quantity": 1,
+                          "required_certifications": ["hazwoper_40hr"],
+                          "required_skills": ["hazmat_handling", "environmental_compliance"]
+                        }
+                      ],
+                      "specialty_requirements": ["transformer_replacement_experience"],
+                      "minimum_experience_years": 2
+                    },
+                    "time_requirements": {
+                      "start_time": "2025-10-29T14:00:00Z",
+                      "estimated_duration_hours": 10,
+                      "end_time": "2025-10-30T00:00:00Z",
+                      "shift_type": "day_into_evening",
+                      "emergency_work": true
+                    },
+                    "location": {
+                      "work_site": "Downtown Substation Alpha",
+                      "address": "1234 Main Street, Downtown",
+                      "coordinates": {
+                        "latitude": 40.7589,
+                        "longitude": -73.9851
+                      },
+                      "maximum_travel_distance_miles": 50
+                    },
+                    "availability_options": {
+                      "include_on_call_crews": true,
+                      "include_overtime_eligible": true,
+                      "allow_split_crews": false,
+                      "emergency_callout": true,
+                      "check_current_location": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Crew availability checked successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewAvailabilityResponse"
+                },
+                "examples": {
+                  "available_crews_found": {
+                    "summary": "Multiple crews available",
+                    "value": {
+                      "query_id": "CREW-AVL-2025-10-29-0047",
+                      "queried_at": "2025-10-29T13:09:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "availability_summary": {
+                        "crews_checked": 24,
+                        "crews_available": 3,
+                        "crews_partially_available": 2,
+                        "crews_unavailable": 19,
+                        "best_match_score": 98,
+                        "recommendation": "Crew A-3 (Emergency Response Team 3) - Excellent match, available immediately"
+                      },
+                      "available_crews": [
+                        {
+                          "crew_id": "CREW-A-3",
+                          "crew_name": "Emergency Response Team 3",
+                          "availability_status": "available",
+                          "match_score": 98,
+                          "match_quality": "excellent",
+                          "crew_composition": [
+                            {
+                              "employee_id": "EMP-1047",
+                              "name": "John Anderson",
+                              "role": "Crew Supervisor",
+                              "certifications": ["supervisory_certification", "hv_certification", "nfpa_70e_qualified"],
+                              "experience_years": 12,
+                              "specialties": ["transformer_work", "emergency_response"],
+                              "current_status": "on_call",
+                              "last_completed_shift": "2025-10-28T18:00:00Z"
+                            },
+                            {
+                              "employee_id": "EMP-2134",
+                              "name": "Maria Garcia",
+                              "role": "HV Electrician",
+                              "certifications": ["hv_certification", "nfpa_70e_qualified", "electrical_trades_license"],
+                              "experience_years": 8,
+                              "specialties": ["high_voltage_work", "transformer_maintenance"],
+                              "current_status": "on_call"
+                            },
+                            {
+                              "employee_id": "EMP-2187",
+                              "name": "David Chen",
+                              "role": "HV Electrician",
+                              "certifications": ["hv_certification", "nfpa_70e_qualified", "electrical_trades_license"],
+                              "experience_years": 6,
+                              "specialties": ["substation_work", "testing"],
+                              "current_status": "on_call"
+                            },
+                            {
+                              "employee_id": "EMP-3021",
+                              "name": "Robert Johnson",
+                              "role": "Crane Operator",
+                              "certifications": ["crane_operator_license", "nccco_certified_mobile_crane"],
+                              "experience_years": 15,
+                              "specialties": ["transformer_lifts", "substation_work"],
+                              "current_status": "on_call"
+                            },
+                            {
+                              "employee_id": "EMP-3145",
+                              "name": "James Wilson",
+                              "role": "Rigging Specialist",
+                              "certifications": ["qualified_rigger", "signal_person_qualified"],
+                              "experience_years": 10,
+                              "specialties": ["heavy_equipment_rigging", "transformer_lifts"],
+                              "current_status": "on_call"
+                            },
+                            {
+                              "employee_id": "EMP-4087",
+                              "name": "Lisa Martinez",
+                              "role": "Environmental Technician",
+                              "certifications": ["hazwoper_40hr", "hazwoper_refresher_current", "environmental_compliance"],
+                              "experience_years": 5,
+                              "specialties": ["oil_spill_response", "environmental_compliance"],
+                              "current_status": "on_call"
+                            }
+                          ],
+                          "qualification_analysis": {
+                            "all_certifications_met": true,
+                            "experience_requirements_met": true,
+                            "specialty_match": "excellent",
+                            "crew_cohesion": "high",
+                            "previous_work_together": 47,
+                            "notes": "This crew has worked together extensively on 47 previous incidents including 12 transformer replacements. Excellent track record."
+                          },
+                          "availability_details": {
+                            "available_from": "2025-10-29T13:30:00Z",
+                            "available_until": "2025-10-30T06:00:00Z",
+                            "availability_window_hours": 16.5,
+                            "sufficient_for_work_duration": true,
+                            "current_location": "District Office North",
+                            "travel_time_minutes": 25,
+                            "mobilization_time_minutes": 30,
+                            "ready_to_start_by": "2025-10-29T14:00:00Z",
+                            "meets_start_time": true
+                          },
+                          "work_hour_compliance": {
+                            "hours_worked_last_24h": 0,
+                            "hours_worked_this_week": 32,
+                            "overtime_hours_this_week": 0,
+                            "consecutive_days_worked": 4,
+                            "rest_period_compliant": true,
+                            "overtime_authorized": true,
+                            "max_additional_hours_allowed": 16,
+                            "union_rules_compliant": true,
+                            "fatigue_risk": "low"
+                          },
+                          "logistics": {
+                            "crew_vehicle_available": true,
+                            "vehicle_id": "TRUCK-A-12",
+                            "estimated_arrival_time": "2025-10-29T13:55:00Z",
+                            "travel_distance_miles": 18,
+                            "staging_location": "Can stage at site 30 minutes before start"
+                          },
+                          "recommendation_rank": 1,
+                          "recommendation_rationale": "Ideal crew match. All certifications and experience requirements met. Crew has excellent transformer replacement experience and strong cohesion. Available immediately with on-call status. Travel time acceptable. No work hour concerns."
+                        },
+                        {
+                          "crew_id": "CREW-B-7",
+                          "crew_name": "Substation Maintenance Team 7",
+                          "availability_status": "available",
+                          "match_score": 92,
+                          "match_quality": "very_good",
+                          "crew_composition": [
+                            {
+                              "employee_id": "EMP-1098",
+                              "name": "Michael Rodriguez",
+                              "role": "Crew Supervisor",
+                              "certifications": ["supervisory_certification", "hv_certification"],
+                              "experience_years": 10
+                            },
+                            {
+                              "employee_id": "EMP-2201",
+                              "name": "Sarah Thompson",
+                              "role": "HV Electrician",
+                              "certifications": ["hv_certification", "nfpa_70e_qualified"],
+                              "experience_years": 7
+                            },
+                            {
+                              "employee_id": "EMP-2298",
+                              "name": "Kevin Brown",
+                              "role": "HV Electrician",
+                              "certifications": ["hv_certification", "nfpa_70e_qualified"],
+                              "experience_years": 5
+                            },
+                            {
+                              "employee_id": "EMP-3087",
+                              "name": "Patricia Davis",
+                              "role": "Crane Operator",
+                              "certifications": ["crane_operator_license", "nccco_certified_mobile_crane"],
+                              "experience_years": 12
+                            },
+                            {
+                              "employee_id": "EMP-3201",
+                              "name": "Thomas Miller",
+                              "role": "Rigging Specialist",
+                              "certifications": ["qualified_rigger"],
+                              "experience_years": 8
+                            },
+                            {
+                              "employee_id": "EMP-4102",
+                              "name": "Jennifer White",
+                              "role": "Environmental Technician",
+                              "certifications": ["hazwoper_40hr", "environmental_compliance"],
+                              "experience_years": 4
+                            }
+                          ],
+                          "qualification_analysis": {
+                            "all_certifications_met": true,
+                            "experience_requirements_met": true,
+                            "specialty_match": "good",
+                            "crew_cohesion": "moderate",
+                            "previous_work_together": 23,
+                            "notes": "Solid crew with good qualifications. Less transformer-specific experience than Crew A-3 but fully capable."
+                          },
+                          "availability_details": {
+                            "available_from": "2025-10-29T14:30:00Z",
+                            "available_until": "2025-10-30T06:00:00Z",
+                            "availability_window_hours": 15.5,
+                            "sufficient_for_work_duration": true,
+                            "current_location": "District Office East",
+                            "travel_time_minutes": 45,
+                            "mobilization_time_minutes": 30,
+                            "ready_to_start_by": "2025-10-29T15:15:00Z",
+                            "meets_start_time": false,
+                            "delay_minutes": 75
+                          },
+                          "work_hour_compliance": {
+                            "hours_worked_last_24h": 8,
+                            "hours_worked_this_week": 40,
+                            "overtime_hours_this_week": 0,
+                            "consecutive_days_worked": 5,
+                            "rest_period_compliant": true,
+                            "overtime_authorized": true,
+                            "max_additional_hours_allowed": 10,
+                            "union_rules_compliant": true,
+                            "fatigue_risk": "moderate"
+                          },
+                          "recommendation_rank": 2,
+                          "recommendation_rationale": "Good backup option. Fully qualified crew but 75-minute delay to start and longer travel time. Crew worked full shift today so fatigue consideration. Acceptable if Crew A-3 unavailable."
+                        },
+                        {
+                          "crew_id": "CREW-C-2",
+                          "crew_name": "Distribution Emergency Team 2",
+                          "availability_status": "available",
+                          "match_score": 87,
+                          "match_quality": "good",
+                          "crew_composition": [
+                            {
+                              "employee_id": "EMP-1156",
+                              "name": "Christopher Lee",
+                              "role": "Crew Supervisor",
+                              "certifications": ["supervisory_certification", "hv_certification"],
+                              "experience_years": 9
+                            },
+                            {
+                              "employee_id": "EMP-2334",
+                              "name": "Amanda Jackson",
+                              "role": "HV Electrician",
+                              "certifications": ["hv_certification", "nfpa_70e_qualified"],
+                              "experience_years": 6
+                            },
+                            {
+                              "employee_id": "EMP-2401",
+                              "name": "Brian Taylor",
+                              "role": "Electrician",
+                              "certifications": ["electrical_trades_license"],
+                              "experience_years": 4,
+                              "notes": "Has electrical trades license but NOT HV certified"
+                            },
+                            {
+                              "employee_id": "EMP-3134",
+                              "name": "Daniel Moore",
+                              "role": "Crane Operator",
+                              "certifications": ["crane_operator_license", "nccco_certified_mobile_crane"],
+                              "experience_years": 11
+                            },
+                            {
+                              "employee_id": "EMP-3267",
+                              "name": "Michelle Harris",
+                              "role": "Rigging Specialist",
+                              "certifications": ["qualified_rigger", "signal_person_qualified"],
+                              "experience_years": 7
+                            },
+                            {
+                              "employee_id": "EMP-4145",
+                              "name": "William Clark",
+                              "role": "General Laborer",
+                              "certifications": ["osha_10"],
+                              "experience_years": 3,
+                              "notes": "NOT environmental technician - lacks HAZWOPER certification"
+                            }
+                          ],
+                          "qualification_analysis": {
+                            "all_certifications_met": false,
+                            "certification_gaps": [
+                              "Second HV Electrician position filled by electrician without HV certification",
+                              "Environmental Technician position filled by general laborer without HAZWOPER"
+                            ],
+                            "experience_requirements_met": true,
+                            "specialty_match": "fair",
+                            "crew_cohesion": "moderate",
+                            "notes": "Crew has certification gaps. Would require substitution of 2 members OR acceptance of reduced qualifications with additional supervision."
+                          },
+                          "availability_details": {
+                            "available_from": "2025-10-29T13:00:00Z",
+                            "available_until": "2025-10-30T05:00:00Z",
+                            "current_location": "District Office West",
+                            "travel_time_minutes": 35,
+                            "ready_to_start_by": "2025-10-29T13:35:00Z"
+                          },
+                          "work_hour_compliance": {
+                            "hours_worked_last_24h": 0,
+                            "hours_worked_this_week": 28,
+                            "rest_period_compliant": true,
+                            "overtime_authorized": true,
+                            "union_rules_compliant": true,
+                            "fatigue_risk": "low"
+                          },
+                          "recommendation_rank": 3,
+                          "recommendation_rationale": "Third choice due to certification gaps. Available quickly but would require personnel substitutions to meet all requirements. Consider only if top two crews unavailable and substitutions can be arranged."
+                        }
+                      ],
+                      "partially_available_crews": [
+                        {
+                          "crew_id": "CREW-A-1",
+                          "crew_name": "Emergency Response Team 1",
+                          "availability_status": "partially_available",
+                          "reason": "4 of 6 members available, 2 currently assigned to WO-2025-10-29-0032",
+                          "available_members": 4,
+                          "unavailable_members": 2,
+                          "could_supplement_from_other_crews": true
+                        },
+                        {
+                          "crew_id": "CREW-B-4",
+                          "crew_name": "Substation Maintenance Team 4",
+                          "availability_status": "partially_available",
+                          "reason": "Available but 3 members exceed weekly hour limits (44+ hours worked)",
+                          "requires_overtime_waiver": true
+                        }
+                      ],
+                      "unavailability_reasons": {
+                        "currently_assigned": 8,
+                        "insufficient_certifications": 4,
+                        "exceeds_work_hours": 3,
+                        "on_leave": 2,
+                        "out_of_service_area": 1,
+                        "mandatory_rest_period": 1
+                      },
+                      "alternative_options": {
+                        "individual_assignment": {
+                          "possible": true,
+                          "description": "Assemble crew from individually available qualified personnel across multiple teams",
+                          "estimated_assembly_time_hours": 2,
+                          "cohesion_risk": "moderate"
+                        },
+                        "overtime_callout": {
+                          "possible": true,
+                          "eligible_crews": 2,
+                          "requires_authorization": "Operations Manager approval for emergency overtime",
+                          "cost_multiplier": 1.5
+                        },
+                        "contractor_support": {
+                          "possible": true,
+                          "contracted_crews_available": 1,
+                          "estimated_response_time_hours": 4,
+                          "cost_multiplier": 2.2
+                        }
+                      },
+                      "query_metadata": {
+                        "query_time_ms": 187,
+                        "data_sources": ["HR scheduling system", "Certification database", "GPS fleet tracking", "Time tracking system"],
+                        "data_freshness": "Real-time (updated within 5 minutes)",
+                        "crews_in_database": 24
+                      }
+                    }
+                  },
+                  "no_crews_available": {
+                    "summary": "No crews currently available",
+                    "value": {
+                      "query_id": "CREW-AVL-2025-10-29-0048",
+                      "queried_at": "2025-10-29T13:09:20Z",
+                      "availability_summary": {
+                        "crews_checked": 24,
+                        "crews_available": 0,
+                        "crews_partially_available": 1,
+                        "crews_unavailable": 23,
+                        "recommendation": "No fully qualified crews available. Consider alternatives."
+                      },
+                      "available_crews": [],
+                      "unavailability_reasons": {
+                        "currently_assigned": 15,
+                        "insufficient_certifications": 5,
+                        "exceeds_work_hours": 2,
+                        "on_leave": 1
+                      },
+                      "alternative_options": {
+                        "next_available_crew": {
+                          "crew_id": "CREW-A-3",
+                          "available_at": "2025-10-29T18:00:00Z",
+                          "hours_until_available": 5
+                        },
+                        "overtime_callout": {
+                          "possible": true,
+                          "description": "Emergency overtime callout for off-duty qualified crew",
+                          "response_time_hours": 2,
+                          "requires_authorization": true
+                        },
+                        "contractor_support": {
+                          "possible": true,
+                          "estimated_response_time_hours": 4
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid requirements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_requirements": {
+                    "summary": "Missing crew requirements",
+                    "value": {
+                      "error": "InvalidRequestError",
+                      "message": "Invalid crew availability request",
+                      "details": "Missing required field: requirements.required_roles. Cannot check availability without role specifications.",
+                      "timestamp": "2025-10-29T13:09:25Z",
+                      "request_id": "req_err_crew_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CrewAvailabilityRequest": {
+        "type": "object",
+        "required": ["query_id", "requirements", "time_requirements", "location"],
+        "properties": {
+          "query_id": {
+            "type": "string",
+            "example": "CREW-AVL-2025-10-29-0047"
+          },
+          "work_order_id": {
+            "type": "string",
+            "example": "WO-2025-10-29-0047"
+          },
+          "requirements": {
+            "type": "object",
+            "required": ["crew_size", "required_roles"],
+            "properties": {
+              "crew_size": {"type": "integer"},
+              "required_roles": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["role", "quantity"],
+                  "properties": {
+                    "role": {"type": "string"},
+                    "quantity": {"type": "integer"},
+                    "required_certifications": {"type": "array", "items": {"type": "string"}},
+                    "required_skills": {"type": "array", "items": {"type": "string"}}
+                  }
+                }
+              },
+              "specialty_requirements": {"type": "array", "items": {"type": "string"}},
+              "minimum_experience_years": {"type": "integer"}
+            }
+          },
+          "time_requirements": {
+            "type": "object",
+            "required": ["start_time", "estimated_duration_hours"],
+            "properties": {
+              "start_time": {"type": "string", "format": "date-time"},
+              "estimated_duration_hours": {"type": "number"},
+              "end_time": {"type": "string", "format": "date-time"},
+              "shift_type": {"type": "string"},
+              "emergency_work": {"type": "boolean"}
+            }
+          },
+          "location": {
+            "type": "object",
+            "required": ["work_site"],
+            "properties": {
+              "work_site": {"type": "string"},
+              "address": {"type": "string"},
+              "coordinates": {
+                "type": "object",
+                "properties": {
+                  "latitude": {"type": "number"},
+                  "longitude": {"type": "number"}
+                }
+              },
+              "maximum_travel_distance_miles": {"type": "number"}
+            }
+          },
+          "availability_options": {
+            "type": "object",
+            "properties": {
+              "include_on_call_crews": {"type": "boolean", "default": true},
+              "include_overtime_eligible": {"type": "boolean", "default": true},
+              "allow_split_crews": {"type": "boolean", "default": false},
+              "emergency_callout": {"type": "boolean", "default": false},
+              "check_current_location": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "CrewAvailabilityResponse": {
+        "type": "object",
+        "required": ["query_id", "queried_at", "availability_summary"],
+        "properties": {
+          "query_id": {"type": "string"},
+          "queried_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "availability_summary": {
+            "type": "object",
+            "properties": {
+              "crews_checked": {"type": "integer"},
+              "crews_available": {"type": "integer"},
+              "crews_partially_available": {"type": "integer"},
+              "crews_unavailable": {"type": "integer"},
+              "best_match_score": {"type": "integer"},
+              "recommendation": {"type": "string"}
+            }
+          },
+          "available_crews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "crew_id": {"type": "string"},
+                "crew_name": {"type": "string"},
+                "availability_status": {"type": "string"},
+                "match_score": {"type": "integer"},
+                "match_quality": {"type": "string"},
+                "crew_composition": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "employee_id": {"type": "string"},
+                      "name": {"type": "string"},
+                      "role": {"type": "string"},
+                      "certifications": {"type": "array", "items": {"type": "string"}},
+                      "experience_years": {"type": "integer"},
+                      "current_status": {"type": "string"}
+                    }
+                  }
+                },
+                "qualification_analysis": {"type": "object"},
+                "availability_details": {"type": "object"},
+                "work_hour_compliance": {"type": "object"},
+                "recommendation_rank": {"type": "integer"},
+                "recommendation_rationale": {"type": "string"}
+              }
+            }
+          },
+          "partially_available_crews": {"type": "array", "items": {"type": "object"}},
+          "unavailability_reasons": {"type": "object"},
+          "alternative_options": {"type": "object"},
+          "query_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token authentication. Include token in Authorization header as: Bearer <token>"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Crew Availability",
+      "description": "Check real-time crew availability and qualifications"
+    }
+  ]
+}

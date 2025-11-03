@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* AEGIS-9 NeuroGlass Dark Theme */
+    --background: 207 85% 6%;
+    --foreground: 207 50% 92%;
+
+    --card: 207 60% 8%;
+    --card-foreground: 207 50% 92%;
+
+    --popover: 207 70% 6%;
+    --popover-foreground: 207 50% 92%;
+
+    /* IBM Blue Primary */
+    --primary: 214 100% 53%;
+    --primary-foreground: 207 50% 98%;
+
+    /* Deep Ocean Secondary */
+    --secondary: 207 45% 15%;
+    --secondary-foreground: 207 50% 92%;
+
+    /* Muted Glass */
+    --muted: 207 30% 18%;
+    --muted-foreground: 207 15% 65%;
+
+    /* Cyan Accent */
+    --accent: 159 70% 52%;
+    --accent-foreground: 207 50% 98%;
+
+    /* Alert Red */
+    --destructive: 0 100% 64%;
+    --destructive-foreground: 207 50% 98%;
+
+    /* Warning Yellow */
+    --warning: 45 100% 70%;
+    --warning-foreground: 207 85% 10%;
+
+    /* Info Blue */
+    --info: 212 100% 68%;
+    --info-foreground: 207 50% 98%;
+
+    --border: 207 40% 20%;
+    --input: 207 40% 15%;
+    --ring: 214 100% 53%;
+
+    --radius: 0.75rem;
+
+    /* Glass effect colors */
+    --glass-bg: 207 60% 8% / 0.4;
+    --glass-border: 207 50% 25% / 0.3;
+    --glow-primary: 214 100% 53% / 0.4;
+    --glow-accent: 159 70% 52% / 0.4;
+    --glow-alert: 0 100% 64% / 0.5;
+  }
+}
+
+@layer base {
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+  
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    background: radial-gradient(ellipse at center, hsl(207 85% 6%) 0%, hsl(207 70% 13%) 60%, hsl(207 50% 20%) 100%);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headers;
+  }
+}
+
+@layer utilities {
+  .bg-background {
+    background-color: hsl(var(--background));
+  }
+}
+  /* Glass Morphism */
+  .glass {
+    background: rgba(8, 30, 50, 0.4);
+    backdrop-filter: blur(16px) brightness(1.15);
+    border: 1px solid rgba(15, 98, 254, 0.15);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+                0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .glass-hover {
+    @apply glass transition-all duration-300;
+  }
+
+  .glass-hover:hover {
+    border-color: hsl(var(--primary) / 0.4);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+                0 4px 16px rgba(0, 0, 0, 0.3),
+                0 0 20px hsl(var(--glow-primary));
+  }
+
+  /* Agent Status Indicators */
+  .status-active {
+    @apply bg-accent;
+    box-shadow: 0 0 12px hsl(var(--glow-accent));
+  }
+
+  .status-idle {
+    @apply bg-muted;
+  }
+
+  .status-error {
+    @apply bg-destructive;
+    box-shadow: 0 0 12px hsl(var(--glow-alert));
+  }
+
+  /* Critical Pulse Animation */
+  .pulse-critical {
+    animation: pulse-critical 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-critical {
+    0%, 100% {
+      box-shadow: 0 0 8px hsl(var(--glow-alert)),
+                  inset 0 0 8px hsl(var(--glow-alert));
+    }
+    50% {
+      box-shadow: 0 0 24px hsl(var(--glow-alert)),
+                  inset 0 0 16px hsl(var(--glow-alert));
+    }
+  }
+
+  /* Smooth Transitions */
+  .transition-smooth {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Fade In Up Animation */
+  .fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

@@ -1,0 +1,610 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Procurement Cost Calculator",
+    "description": "Comprehensive procurement cost estimation and budgeting system. Calculates total costs including parts, materials, shipping, handling, taxes, fees, and contingencies. Provides detailed cost breakdowns by category, identifies budget variances, applies markup/discount rules, and checks approval thresholds. Supports multi-currency conversions, tax calculations, and cost allocation to work orders. Integrates with financial systems for budget validation and approval workflow routing. Used by AEGIS-9 Supply agent for cost estimation and budget compliance.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/procurement/calculate-cost": {
+      "post": {
+        "summary": "Calculate total procurement cost",
+        "description": "Calculates comprehensive procurement costs including all parts, materials, shipping, taxes, fees, and contingencies. Returns detailed cost breakdown with approval requirements and budget validation.",
+        "operationId": "calculate_procurement_cost",
+        "tags": ["Cost Calculation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostCalculationRequest"
+              },
+              "examples": {
+                "transformer_replacement_cost": {
+                  "summary": "Calculate cost for transformer replacement",
+                  "value": {
+                    "calculation_id": "COST-CALC-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "work_order_priority": "critical",
+                    "items": [
+                      {
+                        "item_id": "PART-TRF-500-ABB-001",
+                        "part_number": "ABB-DTR-500-11KV-415V",
+                        "description": "ABB Distribution Transformer 500 kVA",
+                        "category": "equipment",
+                        "quantity": 1,
+                        "unit_cost_usd": 82000,
+                        "source": "internal_inventory"
+                      },
+                      {
+                        "item_id": "MAT-OIL-001",
+                        "part_number": "TRANSF-OIL-MINERAL",
+                        "description": "Transformer Oil - Mineral Grade",
+                        "category": "materials",
+                        "quantity": 220,
+                        "unit": "gallons",
+                        "unit_cost_usd": 18,
+                        "source": "internal_inventory"
+                      },
+                      {
+                        "item_id": "PART-CONN-001",
+                        "part_number": "ELEC-CONN-11KV-KIT",
+                        "description": "Electrical Connection Kit - 11 kV",
+                        "category": "parts",
+                        "quantity": 1,
+                        "unit_cost_usd": 450,
+                        "source": "internal_inventory"
+                      },
+                      {
+                        "item_id": "MAT-ABSORBENT-001",
+                        "part_number": "OIL-ABSORBENT-BOOM",
+                        "description": "Oil Absorbent Boom - 5ft",
+                        "category": "materials",
+                        "quantity": 10,
+                        "unit_cost_usd": 15,
+                        "source": "internal_inventory"
+                      }
+                    ],
+                    "shipping_details": {
+                      "shipping_method": "specialized_heavy_equipment",
+                      "origin": "Warehouse A",
+                      "destination": "Downtown Substation Alpha, 1234 Main Street",
+                      "distance_miles": 18,
+                      "estimated_shipping_cost_usd": 1200,
+                      "expedited": false
+                    },
+                    "labor_costs": {
+                      "crew_size": 6,
+                      "estimated_hours": 10,
+                      "standard_labor_rate_usd_per_hour": 85,
+                      "overtime_hours": 2,
+                      "overtime_rate_usd_per_hour": 127.5
+                    },
+                    "calculation_options": {
+                      "include_contingency": true,
+                      "contingency_percentage": 10,
+                      "apply_tax": true,
+                      "tax_rate_percentage": 8.5,
+                      "check_budget_limits": true,
+                      "work_order_budget_usd": 120000
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cost calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCalculationResponse"
+                },
+                "examples": {
+                  "cost_breakdown": {
+                    "summary": "Detailed cost breakdown",
+                    "value": {
+                      "calculation_id": "COST-CALC-2025-10-29-0047",
+                      "calculated_at": "2025-10-29T15:06:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "cost_summary": {
+                        "subtotal_usd": 86560,
+                        "shipping_usd": 1200,
+                        "handling_usd": 450,
+                        "labor_usd": 5355,
+                        "contingency_usd": 9356.50,
+                        "tax_usd": 8730.59,
+                        "total_cost_usd": 111652.09,
+                        "currency": "USD"
+                      },
+                      "detailed_breakdown": {
+                        "parts_and_materials": {
+                          "equipment": [
+                            {
+                              "item_id": "PART-TRF-500-ABB-001",
+                              "part_number": "ABB-DTR-500-11KV-415V",
+                              "description": "ABB Distribution Transformer 500 kVA",
+                              "quantity": 1,
+                              "unit_cost_usd": 82000,
+                              "extended_cost_usd": 82000,
+                              "percentage_of_total": 73.4
+                            }
+                          ],
+                          "materials": [
+                            {
+                              "item_id": "MAT-OIL-001",
+                              "part_number": "TRANSF-OIL-MINERAL",
+                              "description": "Transformer Oil - Mineral Grade",
+                              "quantity": 220,
+                              "unit": "gallons",
+                              "unit_cost_usd": 18,
+                              "extended_cost_usd": 3960,
+                              "percentage_of_total": 3.5
+                            },
+                            {
+                              "item_id": "MAT-ABSORBENT-001",
+                              "part_number": "OIL-ABSORBENT-BOOM",
+                              "description": "Oil Absorbent Boom - 5ft",
+                              "quantity": 10,
+                              "unit_cost_usd": 15,
+                              "extended_cost_usd": 150,
+                              "percentage_of_total": 0.1
+                            }
+                          ],
+                          "parts": [
+                            {
+                              "item_id": "PART-CONN-001",
+                              "part_number": "ELEC-CONN-11KV-KIT",
+                              "description": "Electrical Connection Kit - 11 kV",
+                              "quantity": 1,
+                              "unit_cost_usd": 450,
+                              "extended_cost_usd": 450,
+                              "percentage_of_total": 0.4
+                            }
+                          ],
+                          "subtotal_by_category": {
+                            "equipment": 82000,
+                            "materials": 4110,
+                            "parts": 450,
+                            "total": 86560
+                          }
+                        },
+                        "shipping_and_handling": {
+                          "shipping": {
+                            "method": "specialized_heavy_equipment",
+                            "origin": "Warehouse A",
+                            "destination": "Downtown Substation Alpha",
+                            "distance_miles": 18,
+                            "base_shipping_cost_usd": 1200,
+                            "fuel_surcharge_usd": 0,
+                            "total_shipping_usd": 1200
+                          },
+                          "handling": {
+                            "warehouse_handling_usd": 200,
+                            "loading_unloading_usd": 150,
+                            "special_equipment_usd": 100,
+                            "total_handling_usd": 450,
+                            "notes": "Includes crane service for 7,500 lb transformer"
+                          },
+                          "shipping_handling_subtotal": 1650
+                        },
+                        "labor_costs": {
+                          "crew_size": 6,
+                          "standard_hours": 8,
+                          "standard_rate_per_hour_usd": 85,
+                          "standard_labor_cost_usd": 4080,
+                          "overtime_hours": 2,
+                          "overtime_rate_per_hour_usd": 127.5,
+                          "overtime_labor_cost_usd": 1275,
+                          "total_labor_hours": 10,
+                          "total_labor_cost_usd": 5355,
+                          "labor_breakdown": [
+                            {
+                              "role": "Crew Supervisor",
+                              "hours": 10,
+                              "rate_usd": 95,
+                              "cost_usd": 950
+                            },
+                            {
+                              "role": "HV Electrician",
+                              "count": 2,
+                              "hours": 10,
+                              "rate_usd": 85,
+                              "cost_usd": 1700
+                            },
+                            {
+                              "role": "Crane Operator",
+                              "hours": 10,
+                              "rate_usd": 90,
+                              "cost_usd": 900
+                            },
+                            {
+                              "role": "Rigging Specialist",
+                              "hours": 10,
+                              "rate_usd": 80,
+                              "cost_usd": 800
+                            },
+                            {
+                              "role": "Environmental Technician",
+                              "hours": 10,
+                              "rate_usd": 75,
+                              "cost_usd": 750
+                            },
+                            {
+                              "role": "Overtime Premium (all crew, 2 hours)",
+                              "cost_usd": 1275
+                            }
+                          ],
+                          "notes": "Labor costs include 2 hours overtime at 1.5x rate"
+                        },
+                        "contingency": {
+                          "applied": true,
+                          "percentage": 10,
+                          "base_amount_usd": 93565,
+                          "contingency_amount_usd": 9356.50,
+                          "rationale": "10% contingency for critical emergency work and potential complications"
+                        },
+                        "taxes_and_fees": {
+                          "sales_tax": {
+                            "taxable_amount_usd": 86560,
+                            "tax_rate_percentage": 8.5,
+                            "tax_amount_usd": 7357.60
+                          },
+                          "environmental_fees": {
+                            "oil_disposal_fee_usd": 550,
+                            "environmental_compliance_usd": 200,
+                            "total_environmental_fees_usd": 750
+                          },
+                          "permit_fees": {
+                            "crane_permit_usd": 350,
+                            "street_closure_permit_usd": 150,
+                            "total_permit_fees_usd": 500
+                          },
+                          "other_fees": {
+                            "inspection_fee_usd": 122.99,
+                            "description": "Post-installation inspection"
+                          },
+                          "total_taxes_fees_usd": 8730.59
+                        }
+                      },
+                      "cost_allocation": {
+                        "direct_costs": {
+                          "parts_materials": 86560,
+                          "shipping_handling": 1650,
+                          "labor": 5355,
+                          "total_direct": 93565,
+                          "percentage": 83.8
+                        },
+                        "indirect_costs": {
+                          "contingency": 9356.50,
+                          "taxes_fees": 8730.59,
+                          "total_indirect": 18087.09,
+                          "percentage": 16.2
+                        },
+                        "grand_total": 111652.09
+                      },
+                      "budget_analysis": {
+                        "work_order_budget_usd": 120000,
+                        "estimated_cost_usd": 111652.09,
+                        "budget_remaining_usd": 8347.91,
+                        "budget_utilization_percentage": 93.04,
+                        "within_budget": true,
+                        "variance_usd": 8347.91,
+                        "variance_percentage": 6.96,
+                        "budget_status": "within_budget",
+                        "budget_notes": "Estimated cost within budget. $8,348 margin remaining (7% buffer)."
+                      },
+                      "approval_requirements": {
+                        "approval_required": true,
+                        "approval_level": "operations_manager",
+                        "approval_threshold_usd": 100000,
+                        "exceeds_threshold": true,
+                        "amount_over_threshold_usd": 11652.09,
+                        "approval_reason": "Total cost exceeds $100,000 threshold requiring Operations Manager approval",
+                        "recommended_approvers": [
+                          {
+                            "role": "Operations Manager",
+                            "name": "Sarah Johnson",
+                            "email": "sjohnson@utility.com",
+                            "approval_limit_usd": 250000,
+                            "required": true
+                          }
+                        ],
+                        "approval_process": "Submit cost estimate for review. Expected approval time: 2-4 hours for critical work orders.",
+                        "expedited_approval_available": true,
+                        "expedited_approval_reason": "Critical priority incident - 8,547 customers affected"
+                      },
+                      "cost_optimization_suggestions": [
+                        {
+                          "suggestion": "Consider refurbished transformer",
+                          "potential_savings_usd": 26000,
+                          "impact": "Reduces equipment cost from $82,000 to $56,000",
+                          "trade_off": "Refurbished unit with 3-year warranty vs 5-year for new",
+                          "recommended": false,
+                          "reason": "Critical incident requires highest reliability - new equipment preferred"
+                        },
+                        {
+                          "suggestion": "Standard shipping instead of specialized",
+                          "potential_savings_usd": 400,
+                          "impact": "Reduces shipping from $1,200 to $800",
+                          "trade_off": "May add 1-2 days delivery time",
+                          "recommended": false,
+                          "reason": "Critical timeline requires specialized transport"
+                        },
+                        {
+                          "suggestion": "Reduce contingency to 5%",
+                          "potential_savings_usd": 4678.25,
+                          "impact": "Reduces contingency buffer",
+                          "trade_off": "Less margin for unexpected complications",
+                          "recommended": false,
+                          "reason": "10% contingency appropriate for critical transformer replacement"
+                        }
+                      ],
+                      "cost_comparison": {
+                        "estimated_total": 111652.09,
+                        "typical_cost_for_work_type": 105000,
+                        "variance_from_typical": 6652.09,
+                        "variance_percentage": 6.3,
+                        "cost_drivers": [
+                          "Emergency/critical priority work (premium labor rates)",
+                          "Specialized heavy equipment transport",
+                          "10% contingency for complications",
+                          "Overtime labor costs (2 hours per crew member)"
+                        ]
+                      },
+                      "payment_schedule": {
+                        "payment_terms": "Net 30 for materials; labor paid bi-weekly",
+                        "milestone_payments": [
+                          {
+                            "milestone": "Materials procurement",
+                            "amount_usd": 86560,
+                            "timing": "Upon delivery",
+                            "percentage": 77.5
+                          },
+                          {
+                            "milestone": "Labor and expenses",
+                            "amount_usd": 15735.59,
+                            "timing": "Upon work completion",
+                            "percentage": 14.1
+                          },
+                          {
+                            "milestone": "Contingency (if used)",
+                            "amount_usd": 9356.50,
+                            "timing": "As incurred",
+                            "percentage": 8.4
+                          }
+                        ]
+                      },
+                      "calculation_metadata": {
+                        "calculated_by": "supply_agent",
+                        "calculation_source": "aegis9_supply_agent",
+                        "pricing_date": "2025-10-29",
+                        "prices_valid_until": "2025-11-05",
+                        "calculation_confidence": 0.92,
+                        "assumptions": [
+                          "Labor rates based on current union contract",
+                          "Material costs from inventory system (last updated Oct 28)",
+                          "Tax rate: 8.5% (state + local)",
+                          "10% contingency standard for critical work",
+                          "Shipping quote valid for 7 days"
+                        ],
+                        "calculation_time_ms": 187
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid cost data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Budget exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "over_budget": {
+                    "summary": "Estimated cost exceeds budget",
+                    "value": {
+                      "error": "BudgetExceededError",
+                      "message": "Estimated cost exceeds work order budget",
+                      "details": "Estimated cost of $111,652 exceeds work order budget of $100,000 by $11,652 (11.7%).",
+                      "timestamp": "2025-10-29T15:06:20Z",
+                      "request_id": "req_422_cost_001",
+                      "budget_analysis": {
+                        "work_order_budget_usd": 100000,
+                        "estimated_cost_usd": 111652.09,
+                        "budget_excess_usd": 11652.09,
+                        "budget_excess_percentage": 11.7
+                      },
+                      "recommendations": [
+                        "Request budget increase approval from Finance Director",
+                        "Consider cost optimization options (refurbished equipment saves $26K)",
+                        "Reduce contingency from 10% to 5% (saves $4,678)",
+                        "Use standard shipping instead of specialized (saves $400)"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CostCalculationRequest": {
+        "type": "object",
+        "required": ["calculation_id", "work_order_id", "items"],
+        "properties": {
+          "calculation_id": {"type": "string", "example": "COST-CALC-2025-10-29-0047"},
+          "work_order_id": {"type": "string"},
+          "work_order_priority": {"type": "string"},
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["item_id", "quantity", "unit_cost_usd"],
+              "properties": {
+                "item_id": {"type": "string"},
+                "part_number": {"type": "string"},
+                "description": {"type": "string"},
+                "category": {"type": "string"},
+                "quantity": {"type": "number"},
+                "unit": {"type": "string"},
+                "unit_cost_usd": {"type": "number"},
+                "source": {"type": "string"}
+              }
+            }
+          },
+          "shipping_details": {
+            "type": "object",
+            "properties": {
+              "shipping_method": {"type": "string"},
+              "origin": {"type": "string"},
+              "destination": {"type": "string"},
+              "distance_miles": {"type": "number"},
+              "estimated_shipping_cost_usd": {"type": "number"},
+              "expedited": {"type": "boolean"}
+            }
+          },
+          "labor_costs": {
+            "type": "object",
+            "properties": {
+              "crew_size": {"type": "integer"},
+              "estimated_hours": {"type": "number"},
+              "standard_labor_rate_usd_per_hour": {"type": "number"},
+              "overtime_hours": {"type": "number"},
+              "overtime_rate_usd_per_hour": {"type": "number"}
+            }
+          },
+          "calculation_options": {
+            "type": "object",
+            "properties": {
+              "include_contingency": {"type": "boolean", "default": true},
+              "contingency_percentage": {"type": "number", "default": 10},
+              "apply_tax": {"type": "boolean", "default": true},
+              "tax_rate_percentage": {"type": "number"},
+              "check_budget_limits": {"type": "boolean", "default": true},
+              "work_order_budget_usd": {"type": "number"}
+            }
+          }
+        }
+      },
+      "CostCalculationResponse": {
+        "type": "object",
+        "required": ["calculation_id", "calculated_at", "cost_summary"],
+        "properties": {
+          "calculation_id": {"type": "string"},
+          "calculated_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "cost_summary": {
+            "type": "object",
+            "properties": {
+              "subtotal_usd": {"type": "number"},
+              "shipping_usd": {"type": "number"},
+              "handling_usd": {"type": "number"},
+              "labor_usd": {"type": "number"},
+              "contingency_usd": {"type": "number"},
+              "tax_usd": {"type": "number"},
+              "total_cost_usd": {"type": "number"},
+              "currency": {"type": "string"}
+            }
+          },
+          "detailed_breakdown": {"type": "object"},
+          "cost_allocation": {"type": "object"},
+          "budget_analysis": {
+            "type": "object",
+            "properties": {
+              "work_order_budget_usd": {"type": "number"},
+              "estimated_cost_usd": {"type": "number"},
+              "budget_remaining_usd": {"type": "number"},
+              "budget_utilization_percentage": {"type": "number"},
+              "within_budget": {"type": "boolean"}
+            }
+          },
+          "approval_requirements": {"type": "object"},
+          "cost_optimization_suggestions": {"type": "array", "items": {"type": "object"}},
+          "payment_schedule": {"type": "object"},
+          "calculation_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "budget_analysis": {"type": "object"},
+          "recommendations": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Cost Calculation", "description": "Calculate comprehensive procurement costs"}]
+}

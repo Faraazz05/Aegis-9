@@ -1,0 +1,606 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Inventory Search Engine",
+    "description": "Advanced inventory search engine for parts catalog with full-text search, specification filtering, and intelligent matching. Searches across part types, manufacturers, specifications, compatibility, and cross-references. Provides real-time inventory availability, location tracking, pricing, and alternative/substitute parts recommendations. Supports fuzzy matching, synonym detection, and specification range queries. Used by AEGIS-9 Supply agent for rapid parts identification and sourcing.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/inventory/search": {
+      "post": {
+        "summary": "Search inventory for parts",
+        "description": "Searches parts catalog using full-text search and specification filters. Returns matching parts with availability, location, pricing, and compatibility information. Supports advanced filtering, fuzzy matching, and alternative parts suggestions.",
+        "operationId": "search_inventory",
+        "tags": ["Inventory Search"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventorySearchRequest"
+              },
+              "examples": {
+                "transformer_search": {
+                  "summary": "Search for replacement transformer",
+                  "value": {
+                    "search_id": "INV-SEARCH-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "search_query": {
+                      "part_type": "distribution_transformer",
+                      "specifications": {
+                        "capacity_kva": 500,
+                        "primary_voltage_kv": 11,
+                        "secondary_voltage_v": 415,
+                        "phase": "three_phase",
+                        "cooling_type": "oil_immersed",
+                        "mounting": "pad_mounted"
+                      },
+                      "keywords": ["transformer", "500 kVA", "11 kV", "distribution"],
+                      "manufacturer_preference": ["ABB", "Siemens", "GE"],
+                      "compatibility_required": true,
+                      "equipment_replacing": {
+                        "manufacturer": "ABB",
+                        "model": "DTR-500-11KV",
+                        "serial_number": "ABB-DT-1993-04782",
+                        "installation_year": 1993
+                      }
+                    },
+                    "search_filters": {
+                      "availability_status": ["in_stock", "available_soon"],
+                      "condition": ["new", "refurbished"],
+                      "max_price_usd": 100000,
+                      "warehouse_locations": ["Warehouse A", "Warehouse B", "Regional Storage"],
+                      "max_lead_time_days": 7
+                    },
+                    "search_options": {
+                      "include_alternatives": true,
+                      "include_substitutes": true,
+                      "fuzzy_matching": true,
+                      "max_results": 20,
+                      "sort_by": "availability_then_price"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventorySearchResponse"
+                },
+                "examples": {
+                  "parts_found": {
+                    "summary": "Matching parts found",
+                    "value": {
+                      "search_id": "INV-SEARCH-2025-10-29-0047",
+                      "searched_at": "2025-10-29T14:48:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "search_summary": {
+                        "total_results": 8,
+                        "exact_matches": 3,
+                        "compatible_alternatives": 3,
+                        "substitute_options": 2,
+                        "in_stock_count": 5,
+                        "requires_procurement_count": 3,
+                        "search_time_ms": 234
+                      },
+                      "exact_matches": [
+                        {
+                          "result_rank": 1,
+                          "match_score": 100,
+                          "match_type": "exact",
+                          "part": {
+                            "part_id": "PART-TRF-500-ABB-001",
+                            "part_number": "ABB-DTR-500-11KV-415V",
+                            "part_name": "ABB Distribution Transformer 500 kVA",
+                            "description": "Pad-mounted distribution transformer, 500 kVA, 11 kV primary / 415V secondary, three-phase, oil-immersed natural cooling",
+                            "manufacturer": "ABB",
+                            "model": "DTR-500-11KV",
+                            "category": "Distribution Transformers",
+                            "specifications": {
+                              "capacity_kva": 500,
+                              "primary_voltage_kv": 11.0,
+                              "secondary_voltage_v": 415,
+                              "phase": "three_phase",
+                              "frequency_hz": 60,
+                              "cooling_type": "oil_immersed_natural",
+                              "cooling_class": "ONAN",
+                              "insulation_class": "Class A",
+                              "temperature_rise_c": 65,
+                              "impedance_percentage": 5.5,
+                              "mounting": "pad_mounted",
+                              "enclosure": "NEMA 3R",
+                              "weight_lbs": 7500,
+                              "dimensions_inches": {
+                                "length": 96,
+                                "width": 72,
+                                "height": 84
+                              }
+                            },
+                            "compatibility": {
+                              "replaces": ["ABB-DTR-500-11KV (1993 model)", "ABB-DT-500 (legacy)"],
+                              "compatible_with": ["ABB mounting hardware", "Standard pad mount foundations"],
+                              "notes": "Direct replacement for 1993 ABB DTR-500 model. Mounting holes compatible."
+                            }
+                          },
+                          "inventory": {
+                            "availability_status": "in_stock",
+                            "total_quantity": 1,
+                            "locations": [
+                              {
+                                "warehouse": "Warehouse A",
+                                "warehouse_location": "Bay 3, Rack 12-A",
+                                "quantity": 1,
+                                "condition": "new",
+                                "receipt_date": "2025-09-15",
+                                "inspection_status": "inspected",
+                                "inspection_date": "2025-09-16",
+                                "reserved": false,
+                                "available_for_immediate_dispatch": true
+                              }
+                            ],
+                            "lead_time_days": 0,
+                            "can_ship_today": true
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 82000,
+                            "list_price_usd": 95000,
+                            "discount_percentage": 14,
+                            "currency": "USD",
+                            "price_includes": ["Standard warranty (5 years)", "Factory testing certificate", "Installation manual"],
+                            "shipping_cost_estimate_usd": 1200,
+                            "total_cost_usd": 83200
+                          },
+                          "warranty": {
+                            "warranty_period_years": 5,
+                            "warranty_type": "manufacturer_comprehensive",
+                            "coverage": "Full parts and labor for manufacturing defects",
+                            "warranty_start": "Upon installation"
+                          },
+                          "documentation": {
+                            "datasheet_url": "https://docs.aegis9.example.com/parts/ABB-DTR-500-datasheet.pdf",
+                            "installation_manual_url": "https://docs.aegis9.example.com/parts/ABB-DTR-500-install.pdf",
+                            "test_certificate_available": true,
+                            "nameplate_rating": "500 kVA, 11000V / 415V, 3-phase, 60Hz"
+                          },
+                          "recommendation": {
+                            "recommended": true,
+                            "confidence": 0.98,
+                            "rationale": "Exact replacement part. Same manufacturer and model line. In stock for immediate delivery. Matches all specifications perfectly.",
+                            "pros": [
+                              "Exact specification match",
+                              "Same manufacturer (ABB)",
+                              "In stock - immediate availability",
+                              "Direct mounting compatibility",
+                              "Comprehensive 5-year warranty"
+                            ],
+                            "cons": [],
+                            "installation_notes": "Drop-in replacement. No modifications required. Mounting bolt pattern identical to 1993 model."
+                          }
+                        },
+                        {
+                          "result_rank": 2,
+                          "match_score": 98,
+                          "match_type": "exact",
+                          "part": {
+                            "part_id": "PART-TRF-500-ABB-002",
+                            "part_number": "ABB-DTR-500-11KV-415V-REF",
+                            "part_name": "ABB Distribution Transformer 500 kVA (Refurbished)",
+                            "description": "Factory refurbished pad-mounted distribution transformer, 500 kVA",
+                            "manufacturer": "ABB",
+                            "model": "DTR-500-11KV",
+                            "condition": "refurbished",
+                            "specifications": {
+                              "capacity_kva": 500,
+                              "primary_voltage_kv": 11.0,
+                              "secondary_voltage_v": 415,
+                              "phase": "three_phase"
+                            }
+                          },
+                          "inventory": {
+                            "availability_status": "in_stock",
+                            "total_quantity": 1,
+                            "locations": [
+                              {
+                                "warehouse": "Refurbishment Center",
+                                "quantity": 1,
+                                "condition": "refurbished",
+                                "refurbishment_date": "2025-08-20",
+                                "testing_date": "2025-08-25",
+                                "testing_status": "passed_full_load_test"
+                              }
+                            ],
+                            "lead_time_days": 2
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 54000,
+                            "list_price_usd": 62000,
+                            "discount_percentage": 13,
+                            "total_cost_usd": 55200
+                          },
+                          "warranty": {
+                            "warranty_period_years": 3,
+                            "warranty_type": "refurbished_limited",
+                            "coverage": "Parts and labor for manufacturing and refurbishment defects"
+                          },
+                          "recommendation": {
+                            "recommended": true,
+                            "confidence": 0.92,
+                            "rationale": "Factory refurbished unit. Significant cost savings ($27,000 less). Tested to full specifications. Good option if budget constrained.",
+                            "pros": [
+                              "34% cost savings vs new unit",
+                              "Factory refurbished by ABB",
+                              "Full load tested and certified",
+                              "3-year warranty",
+                              "Available in 2 days"
+                            ],
+                            "cons": [
+                              "Refurbished (not new)",
+                              "2-year shorter warranty than new",
+                              "2-day lead time vs immediate"
+                            ],
+                            "installation_notes": "Identical installation to new unit."
+                          }
+                        },
+                        {
+                          "result_rank": 3,
+                          "match_score": 95,
+                          "match_type": "exact",
+                          "part": {
+                            "part_id": "PART-TRF-500-ABB-003",
+                            "part_number": "ABB-DTR-500-11KV-415V-ECO",
+                            "part_name": "ABB Eco-Design Distribution Transformer 500 kVA",
+                            "description": "High-efficiency eco-design transformer with reduced losses",
+                            "manufacturer": "ABB",
+                            "model": "DTR-500-ECO",
+                            "specifications": {
+                              "capacity_kva": 500,
+                              "primary_voltage_kv": 11.0,
+                              "secondary_voltage_v": 415,
+                              "phase": "three_phase",
+                              "efficiency_percentage": 99.2,
+                              "losses_w": 3200
+                            }
+                          },
+                          "inventory": {
+                            "availability_status": "available_soon",
+                            "total_quantity": 0,
+                            "incoming_shipments": [
+                              {
+                                "expected_date": "2025-11-05",
+                                "quantity": 2,
+                                "source": "ABB Factory Direct"
+                              }
+                            ],
+                            "lead_time_days": 7
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 89000,
+                            "total_cost_usd": 90200
+                          },
+                          "recommendation": {
+                            "recommended": true,
+                            "confidence": 0.85,
+                            "rationale": "Newer eco-design model with higher efficiency. 7-day wait. Energy savings may offset higher cost over time.",
+                            "pros": [
+                              "Higher efficiency (99.2% vs 98.5%)",
+                              "Lower operating losses",
+                              "Energy cost savings over lifetime",
+                              "Latest ABB technology"
+                            ],
+                            "cons": [
+                              "7-day lead time",
+                              "$7,000 higher cost than standard",
+                              "Incoming shipment (not in stock)"
+                            ],
+                            "installation_notes": "Compatible mounting. May require minor adjustments."
+                          }
+                        }
+                      ],
+                      "compatible_alternatives": [
+                        {
+                          "result_rank": 4,
+                          "match_score": 92,
+                          "match_type": "compatible_alternative",
+                          "part": {
+                            "part_id": "PART-TRF-500-SIE-001",
+                            "part_number": "SIEMENS-TRP-500-11/0.415",
+                            "part_name": "Siemens Distribution Transformer 500 kVA",
+                            "manufacturer": "Siemens",
+                            "model": "TRP-500",
+                            "specifications": {
+                              "capacity_kva": 500,
+                              "primary_voltage_kv": 11.0,
+                              "secondary_voltage_v": 415
+                            }
+                          },
+                          "inventory": {
+                            "availability_status": "in_stock",
+                            "total_quantity": 1,
+                            "locations": [
+                              {
+                                "warehouse": "Warehouse B",
+                                "quantity": 1
+                              }
+                            ]
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 78000,
+                            "total_cost_usd": 79200
+                          },
+                          "compatibility": {
+                            "mounting_compatibility": "requires_adapter_plate",
+                            "electrical_compatibility": "fully_compatible",
+                            "notes": "Different mounting bolt pattern. Adapter plate required ($450, 1-day lead time)."
+                          },
+                          "recommendation": {
+                            "recommended": true,
+                            "confidence": 0.88,
+                            "rationale": "Different manufacturer but electrically compatible. Lower cost. Requires mounting adapter.",
+                            "pros": [
+                              "$4,000 less than ABB new",
+                              "In stock",
+                              "Siemens quality/reputation"
+                            ],
+                            "cons": [
+                              "Different manufacturer (may affect future parts compatibility)",
+                              "Requires mounting adapter plate ($450)",
+                              "1 additional day for adapter procurement"
+                            ],
+                            "installation_notes": "Adapter plate installation adds 30 minutes to mounting time."
+                          }
+                        }
+                      ],
+                      "substitute_options": [
+                        {
+                          "result_rank": 5,
+                          "match_score": 78,
+                          "match_type": "substitute",
+                          "part": {
+                            "part_id": "PART-TRF-750-ABB-001",
+                            "part_number": "ABB-DTR-750-11KV-415V",
+                            "part_name": "ABB Distribution Transformer 750 kVA",
+                            "manufacturer": "ABB",
+                            "model": "DTR-750-11KV",
+                            "specifications": {
+                              "capacity_kva": 750,
+                              "primary_voltage_kv": 11.0,
+                              "secondary_voltage_v": 415
+                            }
+                          },
+                          "inventory": {
+                            "availability_status": "in_stock",
+                            "total_quantity": 1
+                          },
+                          "pricing": {
+                            "unit_cost_usd": 105000,
+                            "total_cost_usd": 106200
+                          },
+                          "recommendation": {
+                            "recommended": false,
+                            "confidence": 0.65,
+                            "rationale": "Higher capacity than required (750 kVA vs 500 kVA). Over-specification and higher cost. Consider only if growth anticipated.",
+                            "pros": [
+                              "Same manufacturer (ABB)",
+                              "In stock",
+                              "Future capacity headroom (50% oversized)"
+                            ],
+                            "cons": [
+                              "Over-specified (750 kVA vs 500 kVA needed)",
+                              "$23,000 more expensive",
+                              "Larger/heavier (may not fit existing pad)",
+                              "Higher no-load losses (less efficient at low loads)"
+                            ],
+                            "installation_notes": "May require foundation reinforcement. Weight 10,500 lbs vs 7,500 lbs."
+                          }
+                        }
+                      ],
+                      "search_metadata": {
+                        "total_catalog_items_searched": 12847,
+                        "search_algorithm": "Elasticsearch with fuzzy matching",
+                        "search_time_ms": 234,
+                        "filters_applied": [
+                          "Part type: distribution_transformer",
+                          "Capacity: 500 kVA",
+                          "Primary voltage: 11 kV",
+                          "Availability: in_stock or available_soon",
+                          "Max price: $100,000",
+                          "Max lead time: 7 days"
+                        ],
+                        "fuzzy_matches_included": true,
+                        "synonym_expansion_used": true
+                      },
+                      "recommendations_summary": {
+                        "top_recommendation": {
+                          "part_id": "PART-TRF-500-ABB-001",
+                          "part_number": "ABB-DTR-500-11KV-415V",
+                          "reason": "Exact match, in stock, direct replacement",
+                          "estimated_delivery": "Same day"
+                        },
+                        "budget_option": {
+                          "part_id": "PART-TRF-500-ABB-002",
+                          "part_number": "ABB-DTR-500-11KV-415V-REF",
+                          "reason": "Refurbished, $27K savings",
+                          "estimated_delivery": "2 days"
+                        },
+                        "procurement_actions": [
+                          "Reserve PART-TRF-500-ABB-001 immediately for same-day dispatch",
+                          "Verify mounting compatibility at site",
+                          "Arrange crane for 7,500 lb lift",
+                          "Order shipping (estimated $1,200)"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid search parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No results found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "no_matches": {
+                    "summary": "No matching parts found",
+                    "value": {
+                      "error": "NoResultsFoundError",
+                      "message": "No matching parts found",
+                      "details": "No parts found matching specifications: 500 kVA, 11 kV transformer. Consider broadening search criteria or checking alternative specifications.",
+                      "timestamp": "2025-10-29T14:48:20Z",
+                      "request_id": "req_404_inv_001",
+                      "suggestions": [
+                        "Try searching for 'distribution transformer' without specific kVA",
+                        "Check if specifications are correct",
+                        "Consider alternative capacity ratings (450-550 kVA range)",
+                        "Search for compatible manufacturers beyond preference list"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "InventorySearchRequest": {
+        "type": "object",
+        "required": ["search_id", "search_query"],
+        "properties": {
+          "search_id": {"type": "string", "example": "INV-SEARCH-2025-10-29-0047"},
+          "work_order_id": {"type": "string"},
+          "search_query": {
+            "type": "object",
+            "properties": {
+              "part_type": {"type": "string"},
+              "specifications": {"type": "object"},
+              "keywords": {"type": "array", "items": {"type": "string"}},
+              "manufacturer_preference": {"type": "array", "items": {"type": "string"}},
+              "compatibility_required": {"type": "boolean"},
+              "equipment_replacing": {"type": "object"}
+            }
+          },
+          "search_filters": {
+            "type": "object",
+            "properties": {
+              "availability_status": {"type": "array", "items": {"type": "string"}},
+              "condition": {"type": "array", "items": {"type": "string"}},
+              "max_price_usd": {"type": "number"},
+              "warehouse_locations": {"type": "array", "items": {"type": "string"}},
+              "max_lead_time_days": {"type": "integer"}
+            }
+          },
+          "search_options": {
+            "type": "object",
+            "properties": {
+              "include_alternatives": {"type": "boolean", "default": true},
+              "include_substitutes": {"type": "boolean", "default": true},
+              "fuzzy_matching": {"type": "boolean", "default": true},
+              "max_results": {"type": "integer", "default": 20},
+              "sort_by": {"type": "string", "enum": ["relevance", "price", "availability", "availability_then_price"], "default": "relevance"}
+            }
+          }
+        }
+      },
+      "InventorySearchResponse": {
+        "type": "object",
+        "required": ["search_id", "searched_at", "search_summary"],
+        "properties": {
+          "search_id": {"type": "string"},
+          "searched_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "search_summary": {
+            "type": "object",
+            "properties": {
+              "total_results": {"type": "integer"},
+              "exact_matches": {"type": "integer"},
+              "compatible_alternatives": {"type": "integer"},
+              "substitute_options": {"type": "integer"},
+              "in_stock_count": {"type": "integer"},
+              "search_time_ms": {"type": "integer"}
+            }
+          },
+          "exact_matches": {"type": "array", "items": {"$ref": "#/components/schemas/PartResult"}},
+          "compatible_alternatives": {"type": "array", "items": {"$ref": "#/components/schemas/PartResult"}},
+          "substitute_options": {"type": "array", "items": {"$ref": "#/components/schemas/PartResult"}},
+          "search_metadata": {"type": "object"},
+          "recommendations_summary": {"type": "object"}
+        }
+      },
+      "PartResult": {
+        "type": "object",
+        "properties": {
+          "result_rank": {"type": "integer"},
+          "match_score": {"type": "integer"},
+          "match_type": {"type": "string"},
+          "part": {"type": "object"},
+          "inventory": {"type": "object"},
+          "pricing": {"type": "object"},
+          "warranty": {"type": "object"},
+          "recommendation": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"},
+          "suggestions": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Inventory Search", "description": "Search parts catalog with advanced filtering"}]
+}

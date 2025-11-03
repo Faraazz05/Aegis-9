@@ -1,0 +1,680 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Stock Level Checker",
+    "description": "Real-time inventory stock level verification system. Queries inventory database for current quantity on hand, reserved quantities, available quantities, storage locations, bin assignments, and lead times. Provides multi-location visibility, reservation status, reorder point alerts, and incoming shipment tracking. Supports batch queries for multiple items. Integrates with warehouse management systems (WMS) and ERP systems. Used by AEGIS-9 Supply agent for inventory availability confirmation before reservations.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AEGIS-9 API Support",
+      "email": "sp_mohdfaraz@outlook.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://aegis9-backend.example.com/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/inventory/check-stock": {
+      "post": {
+        "summary": "Check stock levels for items",
+        "description": "Retrieves real-time stock levels for specified items. Returns quantity on hand, reserved quantities, available quantities, warehouse locations, bin assignments, reorder status, and lead times. Supports single or batch item queries.",
+        "operationId": "check_stock_levels",
+        "tags": ["Stock Level Checking"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockCheckRequest"
+              },
+              "examples": {
+                "transformer_stock_check": {
+                  "summary": "Check stock for transformer and materials",
+                  "value": {
+                    "check_id": "STOCK-CHK-2025-10-29-0047",
+                    "work_order_id": "WO-2025-10-29-0047",
+                    "items": [
+                      {
+                        "item_id": "PART-TRF-500-ABB-001",
+                        "part_number": "ABB-DTR-500-11KV-415V",
+                        "quantity_requested": 1
+                      },
+                      {
+                        "item_id": "MAT-OIL-001",
+                        "part_number": "TRANSF-OIL-MINERAL",
+                        "quantity_requested": 220,
+                        "unit": "gallons"
+                      },
+                      {
+                        "item_id": "PART-CONN-001",
+                        "part_number": "ELEC-CONN-11KV-KIT",
+                        "quantity_requested": 1
+                      },
+                      {
+                        "item_id": "MAT-ABSORBENT-001",
+                        "part_number": "OIL-ABSORBENT-BOOM",
+                        "quantity_requested": 10
+                      }
+                    ],
+                    "check_options": {
+                      "include_reserved_quantities": true,
+                      "include_locations": true,
+                      "include_incoming_shipments": true,
+                      "check_reorder_status": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stock levels retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockCheckResponse"
+                },
+                "examples": {
+                  "stock_levels_result": {
+                    "summary": "Stock levels with availability",
+                    "value": {
+                      "check_id": "STOCK-CHK-2025-10-29-0047",
+                      "checked_at": "2025-10-29T14:54:15.234Z",
+                      "work_order_id": "WO-2025-10-29-0047",
+                      "check_summary": {
+                        "items_checked": 4,
+                        "items_in_stock": 3,
+                        "items_out_of_stock": 0,
+                        "items_low_stock": 1,
+                        "all_items_available": true,
+                        "requires_procurement": false
+                      },
+                      "stock_levels": [
+                        {
+                          "item_id": "PART-TRF-500-ABB-001",
+                          "part_number": "ABB-DTR-500-11KV-415V",
+                          "part_name": "ABB Distribution Transformer 500 kVA",
+                          "category": "Distribution Transformers",
+                          "quantity_requested": 1,
+                          "stock_status": {
+                            "availability_status": "in_stock",
+                            "quantity_on_hand": 1,
+                            "quantity_reserved": 0,
+                            "quantity_available": 1,
+                            "quantity_committed": 0,
+                            "quantity_in_transit": 0,
+                            "can_fulfill_request": true,
+                            "sufficient_quantity": true
+                          },
+                          "locations": [
+                            {
+                              "warehouse_id": "WH-A",
+                              "warehouse_name": "Warehouse A - Main Storage",
+                              "warehouse_address": "1500 Storage Drive, Industrial District",
+                              "quantity": 1,
+                              "location_details": {
+                                "aisle": "3",
+                                "bay": "Bay 3",
+                                "rack": "12-A",
+                                "bin": "Large Item Storage",
+                                "coordinates": "A3-B3-R12A"
+                              },
+                              "storage_conditions": {
+                                "indoor": true,
+                                "climate_controlled": true,
+                                "temperature_range_f": "60-80",
+                                "humidity_controlled": true
+                              },
+                              "item_condition": "new",
+                              "last_inventory_count": "2025-10-25",
+                              "receipt_date": "2025-09-15",
+                              "inspection_status": "passed",
+                              "inspection_date": "2025-09-16",
+                              "ready_for_dispatch": true,
+                              "picking_priority": 1
+                            }
+                          ],
+                          "reservation_status": {
+                            "reserved": false,
+                            "can_reserve": true,
+                            "reservation_duration_hours": 48,
+                            "auto_release_after_hours": 48
+                          },
+                          "lead_time": {
+                            "availability": "immediate",
+                            "warehouse_processing_hours": 2,
+                            "estimated_dispatch_time": "2025-10-29T16:54:15Z",
+                            "can_ship_today": true,
+                            "shipping_cutoff_time": "2025-10-29T17:00:00Z"
+                          },
+                          "reorder_status": {
+                            "below_reorder_point": false,
+                            "reorder_point": 2,
+                            "current_quantity": 1,
+                            "safety_stock_level": 1,
+                            "reorder_recommended": true,
+                            "notes": "Stock level at minimum. Reorder recommended after this dispatch."
+                          },
+                          "pricing_reference": {
+                            "unit_cost_usd": 82000,
+                            "total_cost_usd": 82000
+                          }
+                        },
+                        {
+                          "item_id": "MAT-OIL-001",
+                          "part_number": "TRANSF-OIL-MINERAL",
+                          "part_name": "Transformer Oil - Mineral Insulating Grade",
+                          "category": "Fluids & Lubricants",
+                          "quantity_requested": 220,
+                          "unit": "gallons",
+                          "stock_status": {
+                            "availability_status": "in_stock",
+                            "quantity_on_hand": 850,
+                            "quantity_reserved": 120,
+                            "quantity_available": 730,
+                            "quantity_committed": 0,
+                            "quantity_in_transit": 500,
+                            "can_fulfill_request": true,
+                            "sufficient_quantity": true
+                          },
+                          "locations": [
+                            {
+                              "warehouse_id": "WH-A",
+                              "warehouse_name": "Warehouse A - Bulk Storage",
+                              "quantity": 850,
+                              "location_details": {
+                                "storage_type": "bulk_tank",
+                                "tank_id": "TANK-002",
+                                "tank_capacity_gallons": 2000,
+                                "current_fill_percentage": 42.5
+                              },
+                              "storage_conditions": {
+                                "indoor": true,
+                                "temperature_controlled": true,
+                                "contamination_protected": true
+                              },
+                              "item_condition": "new",
+                              "last_inventory_count": "2025-10-28",
+                              "quality_status": "tested_certified",
+                              "test_date": "2025-10-15",
+                              "ready_for_dispatch": true
+                            }
+                          ],
+                          "reservation_status": {
+                            "reserved": false,
+                            "existing_reservations": [
+                              {
+                                "reservation_id": "RES-2025-10-29-0012",
+                                "quantity_reserved": 120,
+                                "work_order_id": "WO-2025-10-28-0023",
+                                "reserved_until": "2025-10-31T12:00:00Z"
+                              }
+                            ],
+                            "can_reserve": true
+                          },
+                          "lead_time": {
+                            "availability": "immediate",
+                            "bulk_dispensing_hours": 1,
+                            "estimated_dispatch_time": "2025-10-29T15:54:15Z",
+                            "can_ship_today": true
+                          },
+                          "reorder_status": {
+                            "below_reorder_point": false,
+                            "reorder_point": 500,
+                            "current_quantity": 850,
+                            "safety_stock_level": 300,
+                            "reorder_recommended": false,
+                            "notes": "Stock level adequate. 500-gallon replenishment shipment arriving Nov 2."
+                          },
+                          "incoming_shipments": [
+                            {
+                              "shipment_id": "SHIP-2025-11-001",
+                              "quantity": 500,
+                              "expected_date": "2025-11-02",
+                              "supplier": "Industrial Fluids Inc.",
+                              "tracking_number": "IFI-2025-1047"
+                            }
+                          ],
+                          "pricing_reference": {
+                            "unit_cost_usd": 18,
+                            "total_cost_usd": 3960
+                          }
+                        },
+                        {
+                          "item_id": "PART-CONN-001",
+                          "part_number": "ELEC-CONN-11KV-KIT",
+                          "part_name": "Electrical Connection Kit - 11 kV Transformer",
+                          "category": "Electrical Components",
+                          "quantity_requested": 1,
+                          "stock_status": {
+                            "availability_status": "in_stock",
+                            "quantity_on_hand": 8,
+                            "quantity_reserved": 2,
+                            "quantity_available": 6,
+                            "can_fulfill_request": true,
+                            "sufficient_quantity": true
+                          },
+                          "locations": [
+                            {
+                              "warehouse_id": "WH-A",
+                              "warehouse_name": "Warehouse A - Parts Room",
+                              "quantity": 8,
+                              "location_details": {
+                                "aisle": "7",
+                                "bay": "B2",
+                                "rack": "5",
+                                "shelf": "3",
+                                "bin": "CONN-11KV",
+                                "coordinates": "A7-B2-R5-S3"
+                              },
+                              "item_condition": "new",
+                              "last_inventory_count": "2025-10-26",
+                              "ready_for_dispatch": true
+                            }
+                          ],
+                          "reservation_status": {
+                            "reserved": false,
+                            "can_reserve": true
+                          },
+                          "lead_time": {
+                            "availability": "immediate",
+                            "picking_time_minutes": 15,
+                            "estimated_dispatch_time": "2025-10-29T15:09:15Z",
+                            "can_ship_today": true
+                          },
+                          "reorder_status": {
+                            "below_reorder_point": false,
+                            "reorder_point": 5,
+                            "current_quantity": 8,
+                            "reorder_recommended": false
+                          },
+                          "pricing_reference": {
+                            "unit_cost_usd": 450,
+                            "total_cost_usd": 450
+                          }
+                        },
+                        {
+                          "item_id": "MAT-ABSORBENT-001",
+                          "part_number": "OIL-ABSORBENT-BOOM",
+                          "part_name": "Oil Absorbent Boom - 5ft",
+                          "category": "Environmental Protection",
+                          "quantity_requested": 10,
+                          "stock_status": {
+                            "availability_status": "low_stock",
+                            "quantity_on_hand": 15,
+                            "quantity_reserved": 0,
+                            "quantity_available": 15,
+                            "can_fulfill_request": true,
+                            "sufficient_quantity": true,
+                            "stock_warning": "Low stock - only 5 units remaining after this allocation"
+                          },
+                          "locations": [
+                            {
+                              "warehouse_id": "WH-A",
+                              "warehouse_name": "Warehouse A - Environmental Supplies",
+                              "quantity": 15,
+                              "location_details": {
+                                "aisle": "12",
+                                "bay": "E1",
+                                "rack": "3",
+                                "shelf": "2",
+                                "bin": "ABSORBENT",
+                                "coordinates": "A12-E1-R3-S2"
+                              },
+                              "item_condition": "new",
+                              "last_inventory_count": "2025-10-27",
+                              "ready_for_dispatch": true
+                            }
+                          ],
+                          "reservation_status": {
+                            "reserved": false,
+                            "can_reserve": true
+                          },
+                          "lead_time": {
+                            "availability": "immediate",
+                            "picking_time_minutes": 10,
+                            "estimated_dispatch_time": "2025-10-29T15:04:15Z",
+                            "can_ship_today": true
+                          },
+                          "reorder_status": {
+                            "below_reorder_point": true,
+                            "reorder_point": 20,
+                            "current_quantity": 15,
+                            "safety_stock_level": 15,
+                            "reorder_recommended": true,
+                            "reorder_urgency": "high",
+                            "notes": "Below reorder point. After this allocation, only 5 units remain. Automatic reorder triggered."
+                          },
+                          "incoming_shipments": [
+                            {
+                              "shipment_id": "SHIP-2025-10-030",
+                              "quantity": 50,
+                              "expected_date": "2025-10-30",
+                              "supplier": "Environmental Safety Supply Co.",
+                              "purchase_order": "PO-2025-1234",
+                              "status": "in_transit"
+                            }
+                          ],
+                          "pricing_reference": {
+                            "unit_cost_usd": 15,
+                            "total_cost_usd": 150
+                          }
+                        }
+                      ],
+                      "fulfillment_analysis": {
+                        "can_fulfill_all_items": true,
+                        "total_items_requested": 4,
+                        "items_available_from_stock": 4,
+                        "items_requiring_procurement": 0,
+                        "estimated_total_cost_usd": 86560,
+                        "estimated_fulfillment_time": {
+                          "warehouse_processing_hours": 2,
+                          "ready_for_dispatch_by": "2025-10-29T16:54:15Z",
+                          "can_dispatch_today": true
+                        },
+                        "stock_warnings": [
+                          {
+                            "item_id": "MAT-ABSORBENT-001",
+                            "warning": "Low stock - only 5 units remaining after allocation",
+                            "severity": "moderate",
+                            "action": "Reorder automatically triggered"
+                          },
+                          {
+                            "item_id": "PART-TRF-500-ABB-001",
+                            "warning": "Last unit in stock - reorder recommended",
+                            "severity": "moderate",
+                            "action": "Manual reorder recommended"
+                          }
+                        ]
+                      },
+                      "recommended_actions": [
+                        "Reserve PART-TRF-500-ABB-001 immediately (last unit in stock)",
+                        "Reserve all items within next 2 hours to ensure availability",
+                        "Initiate reorder for PART-TRF-500-ABB-001 after dispatch",
+                        "Monitor incoming shipment for MAT-ABSORBENT-001 (due Oct 30)"
+                      ],
+                      "check_metadata": {
+                        "data_source": "SAP ERP Inventory Module",
+                        "last_sync": "2025-10-29T14:53:00Z",
+                        "data_freshness_seconds": 75,
+                        "query_time_ms": 87,
+                        "inventory_accuracy": 0.995
+                      }
+                    }
+                  },
+                  "out_of_stock": {
+                    "summary": "Item out of stock",
+                    "value": {
+                      "check_id": "STOCK-CHK-2025-10-29-0048",
+                      "checked_at": "2025-10-29T14:54:20Z",
+                      "check_summary": {
+                        "items_checked": 1,
+                        "items_in_stock": 0,
+                        "items_out_of_stock": 1,
+                        "all_items_available": false,
+                        "requires_procurement": true
+                      },
+                      "stock_levels": [
+                        {
+                          "item_id": "PART-TRF-750-GE-001",
+                          "part_number": "GE-DTR-750-11KV-415V",
+                          "quantity_requested": 1,
+                          "stock_status": {
+                            "availability_status": "out_of_stock",
+                            "quantity_on_hand": 0,
+                            "quantity_available": 0,
+                            "can_fulfill_request": false,
+                            "sufficient_quantity": false
+                          },
+                          "locations": [],
+                          "lead_time": {
+                            "availability": "procurement_required",
+                            "estimated_procurement_days": 14,
+                            "supplier": "GE Grid Solutions",
+                            "estimated_delivery_date": "2025-11-12"
+                          },
+                          "incoming_shipments": [],
+                          "alternatives_available": [
+                            {
+                              "item_id": "PART-TRF-750-ABB-001",
+                              "part_number": "ABB-DTR-750-11KV-415V",
+                              "availability": "in_stock",
+                              "quantity": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid item data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "item_not_found": {
+                    "summary": "Item ID not in catalog",
+                    "value": {
+                      "error": "ItemNotFoundError",
+                      "message": "Item not found in inventory",
+                      "details": "Item ID 'PART-XYZ-999' does not exist in inventory catalog. Verify part number or item ID.",
+                      "timestamp": "2025-10-29T14:54:25Z",
+                      "request_id": "req_404_stock_001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/inventory/items/{item_id}/stock": {
+      "get": {
+        "summary": "Get stock level for single item",
+        "description": "Retrieves real-time stock level for specified item by item ID.",
+        "operationId": "get_item_stock",
+        "tags": ["Stock Level Checking"],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "PART-TRF-500-ABB-001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stock level retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "item_id": {"type": "string"},
+                    "checked_at": {"type": "string", "format": "date-time"},
+                    "stock_status": {"type": "object"},
+                    "locations": {"type": "array", "items": {"type": "object"}},
+                    "lead_time": {"type": "object"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StockCheckRequest": {
+        "type": "object",
+        "required": ["check_id", "items"],
+        "properties": {
+          "check_id": {"type": "string", "example": "STOCK-CHK-2025-10-29-0047"},
+          "work_order_id": {"type": "string"},
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["item_id", "quantity_requested"],
+              "properties": {
+                "item_id": {"type": "string"},
+                "part_number": {"type": "string"},
+                "quantity_requested": {"type": "number"},
+                "unit": {"type": "string"}
+              }
+            }
+          },
+          "check_options": {
+            "type": "object",
+            "properties": {
+              "include_reserved_quantities": {"type": "boolean", "default": true},
+              "include_locations": {"type": "boolean", "default": true},
+              "include_incoming_shipments": {"type": "boolean", "default": true},
+              "check_reorder_status": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      },
+      "StockCheckResponse": {
+        "type": "object",
+        "required": ["check_id", "checked_at", "check_summary", "stock_levels"],
+        "properties": {
+          "check_id": {"type": "string"},
+          "checked_at": {"type": "string", "format": "date-time"},
+          "work_order_id": {"type": "string"},
+          "check_summary": {
+            "type": "object",
+            "properties": {
+              "items_checked": {"type": "integer"},
+              "items_in_stock": {"type": "integer"},
+              "items_out_of_stock": {"type": "integer"},
+              "items_low_stock": {"type": "integer"},
+              "all_items_available": {"type": "boolean"},
+              "requires_procurement": {"type": "boolean"}
+            }
+          },
+          "stock_levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_id": {"type": "string"},
+                "part_number": {"type": "string"},
+                "part_name": {"type": "string"},
+                "quantity_requested": {"type": "number"},
+                "stock_status": {
+                  "type": "object",
+                  "properties": {
+                    "availability_status": {"type": "string", "enum": ["in_stock", "low_stock", "out_of_stock", "available_soon"]},
+                    "quantity_on_hand": {"type": "number"},
+                    "quantity_reserved": {"type": "number"},
+                    "quantity_available": {"type": "number"},
+                    "can_fulfill_request": {"type": "boolean"}
+                  }
+                },
+                "locations": {"type": "array", "items": {"type": "object"}},
+                "reservation_status": {"type": "object"},
+                "lead_time": {"type": "object"},
+                "reorder_status": {"type": "object"},
+                "incoming_shipments": {"type": "array", "items": {"type": "object"}},
+                "pricing_reference": {"type": "object"}
+              }
+            }
+          },
+          "fulfillment_analysis": {"type": "object"},
+          "recommended_actions": {"type": "array", "items": {"type": "string"}},
+          "check_metadata": {"type": "object"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "timestamp"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "details": {"type": "string"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "request_id": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [{"name": "Stock Level Checking", "description": "Check real-time inventory stock levels"}]
+}
